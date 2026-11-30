@@ -1,12 +1,12 @@
 name: Trends sync (demanda · Share of Search)
 
 # Módulo A de Inteligencia Competitiva: volúmenes absolutos + Google Trends desde
-# DataForSEO → search_volume + trends_interest. MENSUAL, día 5 (los volúmenes de Google Ads son mensuales:
+# DataForSEO → search_volume + trends_interest. MENSUAL, día 20 (los volúmenes de Google Ads son mensuales:
 # semanal pagaba 4 veces el mismo número; Trends trae 12 meses de puntos semanales en cada corrida). Oct-2026.
 on:
   schedule:
-    - cron: "20 6 5 * *"  # día 5 de cada mes, 06:20 UTC
-    - cron: "40 6 5 * *"  # interés por provincia (mapa), mensual: ~32 pedidos ≈ US$0,35
+    - cron: "20 6 20 * *"  # día 20: la corrida del 5-nov solo trajo hasta septiembre (octubre no estaba publicado todavía)
+    - cron: "40 6 20 * *"  # interés por provincia (mapa), mensual: ~32 pedidos ≈ US$0,35
   workflow_dispatch:
     inputs:
       only:
@@ -26,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           ONLY="${ONLY_INPUT:-}"
-          if [ "${SCHEDULE:-}" = "40 6 5 * *" ]; then ONLY="region"; fi
+          if [ "${SCHEDULE:-}" = "40 6 20 * *" ]; then ONLY="region"; fi
           URL="https://dashboard-mkt-seven.vercel.app/api/cron/trends-sync"
           if [ -n "$ONLY" ]; then URL="${URL}?only=${ONLY}"; fi
           echo "GET $URL"
