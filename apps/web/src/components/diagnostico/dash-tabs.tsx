@@ -65,8 +65,8 @@ function Badge({ v, on }: { v: number | string; on: boolean }) {
 
 /** Renglón único de pestañas. `items` = vistas propias (sin href = botón "Tablero"); `after` = herramientas
  *  que van después de Diagnóstico (ej. Pauta Competencia / Simulador). `active` = key de la vista actual. */
-export function DashTabBar({ items = [{ key: "tablero", label: "Tablero" }], active, after = [], diagBadge }: {
-  items?: DashTabItem[]; active?: string; after?: DashTabItem[]; diagBadge?: number | string;
+export function DashTabBar({ items = [{ key: "tablero", label: "Tablero" }], active, after = [], diagBadge, diagLabel = "Plan de Mejora" }: {
+  items?: DashTabItem[]; active?: string; after?: DashTabItem[]; diagBadge?: number | string; diagLabel?: string;
 }) {
   const ctx = useContext(Ctx);
   const diag = ctx?.vista === "diagnostico";
@@ -88,7 +88,7 @@ export function DashTabBar({ items = [{ key: "tablero", label: "Tablero" }], act
       {items.map(render)}
       {ctx && (
         <button type="button" onClick={() => ctx.setVista("diagnostico")} className={cls(diag)}>
-          Plan de Mejora{diagBadge != null && <Badge v={diagBadge} on={diag} />}
+          {diagLabel}{diagBadge != null && <Badge v={diagBadge} on={diag} />}
         </button>
       )}
       {after.map(render)}
