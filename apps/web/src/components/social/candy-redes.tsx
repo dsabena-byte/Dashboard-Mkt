@@ -34,14 +34,14 @@ export async function CandyRedes({ range }: { range: { from: string; to: string 
           {c.avisos.length > 0 && (
             <ul className="list-disc pl-5 text-xs text-muted-foreground">{c.avisos.map((a) => <li key={a}>{a}</li>)}</ul>
           )}
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            <KpiCard title="Seguidores Instagram" value={n(c.igSeguidores)} hint="Hoy" />
-            <KpiCard title="Seguidores Facebook" value={n(c.fb.seguidores)} hint="Hoy" />
-            <KpiCard title="Posteos Facebook" value={n(c.fb.posts)} hint="En el período" />
-            <KpiCard title="Reacciones Facebook" value={n(c.fb.reacciones)} hint={`${n(c.fb.comentarios)} comentarios`} />
-            <KpiCard title="Compartidos Facebook" value={n(c.fb.compartidos)} hint="En el período" />
-          </div>
           {c.ig && <IgOrganicSection data={c.ig} cuenta={c.igUsuario ?? c.pagina} seguidores={c.igSeguidores} />}
+          <h4 className="pt-2 text-base font-semibold">Facebook · {c.pagina}</h4>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <KpiCard title="Seguidores" value={n(c.fb.seguidores)} hint="Hoy" />
+            <KpiCard title="Posteos" value={n(c.fb.posts)} hint="En el período" />
+            <KpiCard title="Reacciones" value={n(c.fb.reacciones)} hint={`${n(c.fb.comentarios)} comentarios`} />
+            <KpiCard title="Compartidos" value={n(c.fb.compartidos)} hint="En el período" />
+          </div>
         </section>
       ))}
     </div>
