@@ -1,8 +1,7 @@
-import { KpiCard } from "@/components/kpi-card";
+import { FbOrganicSection } from "@/components/social/fb-organic-section";
 import { IgOrganicSection } from "@/components/social/ig-organic-section";
 import { getCandyRedes } from "@/lib/candy-redes";
 
-const n = (v: number | null) => (v == null ? "—" : v.toLocaleString("es-AR"));
 
 export async function CandyRedes({ range, pais }: { range: { from: string; to: string }; pais: "ar" | "py" }) {
   const r = await getCandyRedes(range, pais);
@@ -35,13 +34,7 @@ export async function CandyRedes({ range, pais }: { range: { from: string; to: s
             <ul className="list-disc pl-5 text-xs text-muted-foreground">{c.avisos.map((a) => <li key={a}>{a}</li>)}</ul>
           )}
           {c.ig && <IgOrganicSection data={c.ig} cuenta={c.igUsuario ?? c.pagina} seguidores={c.igSeguidores} />}
-          <h4 className="pt-2 text-base font-semibold">Facebook · {c.pagina}</h4>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <KpiCard title="Seguidores" value={n(c.fb.seguidores)} hint="Hoy" />
-            <KpiCard title="Posteos" value={n(c.fb.posts)} hint="En el período" />
-            <KpiCard title="Reacciones" value={n(c.fb.reacciones)} hint={`${n(c.fb.comentarios)} comentarios`} />
-            <KpiCard title="Compartidos" value={n(c.fb.compartidos)} hint="En el período" />
-          </div>
+          <FbOrganicSection data={c.fb} pagina={c.pagina} />
         </section>
       ))}
     </div>

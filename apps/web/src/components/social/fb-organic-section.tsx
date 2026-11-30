@@ -60,7 +60,7 @@ function HorizontalBars({
   );
 }
 
-export function FbOrganicSection({ data, metaAlc, metaEng }: { data: FbOrganicSummary; metaAlc?: MetaKpiData; metaEng?: MetaKpiData }) {
+export function FbOrganicSection({ data, metaAlc, metaEng, pagina = "Drean" }: { data: FbOrganicSummary; metaAlc?: MetaKpiData; metaEng?: MetaKpiData; pagina?: string }) {
   const hasAnyData = data.totals.diasConData > 0 || data.topPosts.length > 0;
   // De a 12 posts (pedido del user, 20-nov-2026: «no los 200 de una»).
   const [cantPosts, setCantPosts] = useState(12);
@@ -140,7 +140,7 @@ export function FbOrganicSection({ data, metaAlc, metaEng }: { data: FbOrganicSu
         <div className="flex h-8 w-8 items-center justify-center rounded-lg text-white text-xs font-bold" style={{ backgroundColor: "#1877F2" }}>FB</div>
         <div>
           <h3 className="flex items-center gap-1.5 text-base font-semibold tracking-tight">
-            Facebook organico &mdash; Page Drean <LearnButton k="fb_organico_pago" />
+            Facebook organico &mdash; Page {pagina} <LearnButton k="fb_organico_pago" />
           </h3>
           <p className="text-xs text-muted-foreground">
             KPIs del periodo{" "}
@@ -190,7 +190,7 @@ export function FbOrganicSection({ data, metaAlc, metaEng }: { data: FbOrganicSu
             <div className="flex flex-col justify-center rounded-xl border bg-card p-4 shadow-sm">
               <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Fans (followers)</div>
               <div className="mt-2 text-3xl font-bold tracking-tight tabular-nums">{fmtK(data.totals.fans_total)}</div>
-              <div className="mt-1 text-[10px] text-muted-foreground/70">{`${data.totals.fan_delta >= 0 ? "+" : ""}${fmtK(data.totals.fan_delta)} en el período`}</div>
+              {data.totals.diasConData > 0 && <div className="mt-1 text-[10px] text-muted-foreground/70">{`${data.totals.fan_delta >= 0 ? "+" : ""}${fmtK(data.totals.fan_delta)} en el período`}</div>}
             </div>
           </div>
 
