@@ -141,6 +141,7 @@ async function leerFb(pageId: string, pt: string, from: string, to: string, avis
   };
 }
 
+// La Página se llama «Candy» en los dos países: el país sale del usuario de IG (@candyparaguay / @candy.arg).
 const esPy = (nombre: string) => /paraguay|\bpy\b/i.test(nombre);
 
 export async function getCandyRedes(range: { from: string; to: string }, pais?: "ar" | "py"): Promise<CandyResultado> {
@@ -150,7 +151,7 @@ export async function getCandyRedes(range: { from: string; to: string }, pais?: 
     `${GRAPH}/me/accounts?fields=id,name,access_token,instagram_business_account{id,username,followers_count}&limit=100&access_token=${token}`, 500,
   );
   if (r.error && r.items.length === 0) return { ok: false, motivo: "error", detalle: r.error };
-  const candy = r.items.filter((p) => /candy/i.test(p.name) && p.access_token && (!pais || esPy(p.name) === (pais === "py")));
+  const candy = r.items.filter((p) => /candy/i.test(p.name) && p.access_token && (!pais || esPy(`${p.name} ${p.instagram_business_account?.username ?? ""}`) === (pais === "py")));
   if (candy.length === 0) return { ok: false, motivo: "sin_acceso", paginasVistas: r.items.length };
   const cuentas = await Promise.all(candy.map(async (p): Promise<CandyCuenta> => {
     const avisos: string[] = [];
