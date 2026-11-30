@@ -4,8 +4,8 @@ import { getCandyRedes } from "@/lib/candy-redes";
 
 const n = (v: number | null) => (v == null ? "—" : v.toLocaleString("es-AR"));
 
-export async function CandyRedes({ range }: { range: { from: string; to: string } }) {
-  const r = await getCandyRedes(range);
+export async function CandyRedes({ range, pais }: { range: { from: string; to: string }; pais: "ar" | "py" }) {
+  const r = await getCandyRedes(range, pais);
   if (!r.ok) {
     return (
       <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm">
