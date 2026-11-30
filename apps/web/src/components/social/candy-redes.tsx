@@ -41,7 +41,7 @@ export async function CandyRedes({ range }: { range: { from: string; to: string 
             <KpiCard title="Reacciones Facebook" value={n(c.fb.reacciones)} hint={`${n(c.fb.comentarios)} comentarios`} />
             <KpiCard title="Compartidos Facebook" value={n(c.fb.compartidos)} hint="En el período" />
           </div>
-          {c.ig && <IgOrganicSection data={c.ig} />}
+          {c.ig && <IgOrganicSection data={c.ig} cuenta={c.igUsuario ?? c.pagina} seguidores={c.igSeguidores} />}
         </section>
       ))}
     </div>

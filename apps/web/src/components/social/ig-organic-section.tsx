@@ -60,12 +60,19 @@ function HorizontalBars({
   );
 }
 
+const fmtSeg = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n));
+
 export function IgOrganicSection({
   data,
   metaAlc,
   metaEng,
+  cuenta = "dreanargentina",
+  seguidores,
 }: {
   data: IgOrganicSummary;
+  cuenta?: string;
+  /** Sin dato = la cifra fija de Drean de siempre. */
+  seguidores?: number | null;
   metaAlc?: MetaKpiData; // valores + config de la meta de Alcance
   metaEng?: MetaKpiData; // valores + config de la meta de Engagement rate (%)
 }) {
@@ -103,7 +110,7 @@ export function IgOrganicSection({
   if (data.postCount === 0 && data.demoAge.length === 0) {
     return (
       <section className="rounded-lg border bg-card p-6">
-        <h3 className="text-base font-semibold tracking-tight">Instagram org&aacute;nico &mdash; @dreanargentina</h3>
+        <h3 className="text-base font-semibold tracking-tight">Instagram org&aacute;nico &mdash; @{cuenta}</h3>
         <div className="mt-3 rounded-lg border bg-amber-50 p-4 text-sm text-amber-900">
           <strong>Sin datos de Instagram.</strong> Ejecut&aacute; <code>/api/cron/ig-sync?days=148</code> para cargar datos.
         </div>
@@ -164,7 +171,7 @@ export function IgOrganicSection({
         <div className="flex h-8 w-8 items-center justify-center rounded-lg text-white text-xs font-bold" style={{ background: "linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888)" }}>IG</div>
         <div>
         <h3 className="text-base font-semibold tracking-tight">
-          Instagram organico &mdash; @dreanargentina
+          Instagram organico &mdash; @{cuenta}
         </h3>
         <p className="text-xs text-muted-foreground">
           KPIs del periodo <span className="text-muted-foreground/70">({data.rangeLabel})</span>
@@ -205,8 +212,8 @@ export function IgOrganicSection({
         />
         <div className="flex flex-col justify-center rounded-xl border bg-card p-4 shadow-sm">
           <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Followers</div>
-          <div className="mt-2 text-3xl font-bold tracking-tight tabular-nums">145.7K</div>
-          <div className="mt-1 text-[10px] text-muted-foreground/70">@dreanargentina</div>
+          <div className="mt-2 text-3xl font-bold tracking-tight tabular-nums">{seguidores != null ? fmtSeg(seguidores) : "145.7K"}</div>
+          <div className="mt-1 text-[10px] text-muted-foreground/70">@{cuenta}</div>
         </div>
       </div>
 
