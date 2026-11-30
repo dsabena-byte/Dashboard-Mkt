@@ -50,6 +50,7 @@ import { toPostSentiment } from "@/lib/post-sentiment";
 import { formatBenchmarks, bestTimes } from "@/lib/redes-contenido";
 import { comparableEr, erComparablePorMarca, trendMaduro, ER_METODO_TXT, ER_METODO_EDAD_TXT } from "@/lib/redes-competencia";
 import { LearnButton } from "@/components/knowledge/learn-button";
+import { CandyRedes } from "@/components/social/candy-redes";
 
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
@@ -74,7 +75,25 @@ export default async function RedesPage({ searchParams }: PageProps) {
   const marca = getParam(searchParams, "marca", "all");
   const red = getParam(searchParams, "red", "all");
   const tab = getParam(searchParams, "tab", "analitica");
-  const planTab = { key: "plan", label: `Plan anual ${anioPlan()}`, href: "/redes?tab=plan" };
+  const planTab = { key: "plan", label: `Plan Anual Drean ${anioPlan()}`, href: "/redes?tab=plan" };
+  const after = [planTab, { key: "candy", label: "Candy", href: "/redes?tab=candy" }];
+  const tabDrean = { key: "analitica", label: "Drean", href: "/redes" };
+  const diagLabel = "Plan de Mejora Drean";
+  if (tab === "candy") {
+    const yr = new Date().getFullYear();
+    const r = parseDateRange(searchParams, { from: `${yr}-01-01`, to: new Date().toISOString().slice(0, 10) });
+    return (
+      <DashTabs dash="redes" className="space-y-4">
+        <header>
+          <h2 className="text-2xl font-semibold tracking-tight">Redes Sociales</h2>
+          <p className="text-sm text-muted-foreground">Redes orgánicas de Candy (Instagram y Facebook), leídas en vivo de Meta.</p>
+        </header>
+        <DashTabBar items={[tabDrean]} after={after} active="candy" diagLabel={diagLabel} />
+        <div className="flex justify-end"><DateRangePicker initialFrom={r.from} initialTo={r.to} /></div>
+        <CandyRedes range={r} />
+      </DashTabs>
+    );
+  }
   if (tab === "plan") {
     return (
       <DashTabs dash="redes" className="space-y-4">
@@ -83,7 +102,7 @@ export default async function RedesPage({ searchParams }: PageProps) {
           <p className="text-sm text-muted-foreground">Calendario de campañas y metas proyectadas del año que viene.</p>
         </header>
         <HowToRead slug="redes" />
-        <DashTabBar items={[{ key: "analitica", label: "Analítica", href: "/redes" }]} after={[planTab]} active="plan" />
+        <DashTabBar items={[tabDrean]} after={after} active="plan" diagLabel={diagLabel} />
         <PlanOtrosDash area="redes" />
       </DashTabs>
     );
@@ -248,7 +267,7 @@ export default async function RedesPage({ searchParams }: PageProps) {
       <DataHealth dash="redes" className="-mt-2" />
       <HowToRead slug="redes" />
 
-      <DashTabBar items={[{ key: "analitica", label: "Analítica" }]} after={[planTab]} />
+      <DashTabBar items={[{ key: "analitica", label: "Drean" }]} after={after} diagLabel={diagLabel} />
 
       {(
         <>
