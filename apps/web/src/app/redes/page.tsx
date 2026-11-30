@@ -82,7 +82,7 @@ export default async function RedesPage({ searchParams }: PageProps) {
   if (tab === "candy" || tab === "candy-ar" || tab === "candy-py") {
     const pais = tab === "candy-py" ? "py" : "ar";
     const yr = new Date().getFullYear();
-    const r = parseDateRange(searchParams, { from: `${yr}-01-01`, to: new Date().toISOString().slice(0, 10) });
+    const r = { from: `${yr}-01-01`, to: new Date().toISOString().slice(0, 10) }; // año en curso, sin filtro (pedido del user)
     return (
       <DashTabs dash="redes" className="space-y-4">
         <header>
@@ -90,7 +90,6 @@ export default async function RedesPage({ searchParams }: PageProps) {
           <p className="text-sm text-muted-foreground">Redes orgánicas de Candy {pais === "py" ? "Paraguay" : "Argentina"} (Instagram y Facebook), leídas en vivo de Meta.</p>
         </header>
         <DashTabBar items={[tabDrean]} after={after} active={`candy-${pais}`} diagLabel={diagLabel} />
-        <div className="flex justify-end"><DateRangePicker initialFrom={r.from} initialTo={r.to} /></div>
         <CandyRedes range={r} pais={pais} />
       </DashTabs>
     );
