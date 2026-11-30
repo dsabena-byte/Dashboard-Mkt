@@ -1,5 +1,6 @@
 import "server-only";
 import type { IgOrganicSummary, IgPostRow, IgMonthlyDatum } from "@/lib/meta-ig-queries";
+import type { FbOrganicSummary, FbPostRow, FbMonthlyDatum, FbKpiTotals } from "@/lib/meta-fb-queries";
 
 // Redes orgánicas de Candy (AR / PY) leídas EN VIVO de Graph con el mismo token del sync de Drean.
 // No se guardan en meta_posts: esa tabla la leen ~10 lectores de Drean sin filtrar por cuenta.
@@ -9,13 +10,12 @@ const GRAPH = "https://graph.facebook.com/v22.0";
 const MES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
 const MAX_POSTS = 150;
 
-export interface CandyFb { posts: number; reacciones: number; comentarios: number; compartidos: number; seguidores: number | null }
 export interface CandyCuenta {
   pagina: string;
   igUsuario: string | null;
   igSeguidores: number | null;
   ig: IgOrganicSummary | null;
-  fb: CandyFb;
+  fb: FbOrganicSummary;
   avisos: string[];
 }
 export type CandyResultado =
@@ -123,22 +123,61 @@ async function leerIg(igId: string, pt: string, from: string, to: string, avisos
   };
 }
 
-interface FbPost { id: string; reactions?: { summary?: { total_count?: number } }; comments?: { summary?: { total_count?: number } }; shares?: { count?: number } }
+interface FbPost {
+  id: string; created_time: string; message?: string; permalink_url?: string; shares?: { count?: number };
+  attachments?: { data?: Array<{ media_type?: string; media?: { image?: { src?: string } } }> };
+  reactions?: { summary?: { total_count?: number } }; comments?: { summary?: { total_count?: number } };
+}
 
-async function leerFb(pageId: string, pt: string, from: string, to: string, avisos: string[]): Promise<CandyFb> {
-  const fields = "id,reactions.summary(true).limit(0),comments.summary(true).limit(0),shares";
+// Mismo armado que el FB de Drean (lib/meta-fb-queries): alcance = vistas únicas lifetime por post
+// (post_total_media_view_unique), interacciones = reacciones + comentarios + compartidos. Sin datos diarios de la Página.
+async function leerFb(pageId: string, pt: string, from: string, to: string, avisos: string[]): Promise<FbOrganicSummary> {
+  const since = Math.floor(Date.parse(`${from}T00:00:00Z`) / 1000);
+  const until = Math.floor(Date.parse(`${to}T23:59:59Z`) / 1000);
+  const fields = "id,created_time,message,permalink_url,shares,attachments{media_type,media{image{src}}},reactions.summary(true).limit(0),comments.summary(true).limit(0)";
   const [{ items, error }, page] = await Promise.all([
-    pages<FbPost>(`${GRAPH}/${pageId}/posts?fields=${fields}&since=${from}&until=${to}&limit=100&access_token=${pt}`, 500),
+    pages<FbPost>(`${GRAPH}/${pageId}/published_posts?fields=${fields}&since=${since}&until=${until}&limit=100&access_token=${pt}`, MAX_POSTS),
     get<{ followers_count?: number }>(`${GRAPH}/${pageId}?fields=followers_count&access_token=${pt}`),
   ]);
   if (error) avisos.push(`Facebook: ${error}`);
-  return {
-    posts: items.length,
-    reacciones: items.reduce((s, p) => s + (p.reactions?.summary?.total_count ?? 0), 0),
-    comentarios: items.reduce((s, p) => s + (p.comments?.summary?.total_count ?? 0), 0),
-    compartidos: items.reduce((s, p) => s + (p.shares?.count ?? 0), 0),
-    seguidores: page.ok ? page.data.followers_count ?? null : null,
+  let fallas = 0;
+  const posts: FbPostRow[] = await enLotes(items, 8, async (p) => {
+    const r = await get<{ data: Array<{ name: string; period?: string; values?: Array<{ value: number }> }> }>(
+      `${GRAPH}/${p.id}/insights?metric=post_total_media_view_unique&period=lifetime&access_token=${pt}`,
+    );
+    let reach = 0;
+    if (r.ok) reach = r.data.data.find((d) => d.period === "lifetime")?.values?.[0]?.value ?? r.data.data[0]?.values?.[0]?.value ?? 0;
+    else fallas++;
+    const coment = p.comments?.summary?.total_count ?? 0;
+    const shares = p.shares?.count ?? 0;
+    return {
+      post_id: p.id, fecha_post: p.created_time, permalink: p.permalink_url ?? null, message: p.message ?? null,
+      media_type: p.attachments?.data?.[0]?.media_type ?? null,
+      thumbnail_url: p.attachments?.data?.[0]?.media?.image?.src ?? null,
+      impressions: 0, reach, engagement: coment + shares, reactions: p.reactions?.summary?.total_count ?? 0,
+      video_views: 0, clicks: 0, categoria: null, pilar_contenido: null,
+    };
+  });
+  if (fallas) avisos.push(`Facebook: ${fallas} posteos sin alcance (Meta no lo devolvió).`);
+  posts.sort((a, b) => b.reactions + b.engagement - (a.reactions + a.engagement));
+  const anio = to.slice(0, 4);
+  const monthlyData: FbMonthlyDatum[] = MES.map((mes, i) => {
+    const k = `${anio}-${String(i + 1).padStart(2, "0")}`;
+    const ps = posts.filter((p) => p.fecha_post.startsWith(k));
+    if (!ps.length) return { mes: `${mes} ${anio.slice(2)}`, alcance: null, engagement: null, reacciones: null, commentsShares: null, clicks: null };
+    const reac = ps.reduce((s, p) => s + p.reactions, 0);
+    const cs = ps.reduce((s, p) => s + p.engagement, 0);
+    return { mes: `${mes} ${anio.slice(2)}`, alcance: ps.reduce((s, p) => s + p.reach, 0), engagement: reac + cs, reacciones: reac, commentsShares: cs, clicks: 0 };
+  });
+  const reac = posts.reduce((s, p) => s + p.reactions, 0);
+  const totals: FbKpiTotals = {
+    impressions: 0, impressions_unique: 0, impressions_organic: 0, reach_organic: posts.reduce((s, p) => s + p.reach, 0),
+    engaged_users: 0, post_engagements: reac + posts.reduce((s, p) => s + p.engagement, 0), page_views: 0, video_views: 0,
+    fan_adds: 0, fan_removes: 0, fan_delta: 0, fans_total: page.ok ? page.data.followers_count ?? null : null,
+    reactions_total: reac, reactions_like: 0, reactions_love: 0, reactions_wow: 0, reactions_haha: 0, reactions_sorry: 0, reactions_anger: 0,
+    clicks: 0, diasConData: 0,
   };
+  return { totals, topPosts: posts, fansByAgeGender: [], fansByCountry: [], fansByCity: [], reachedByAgeGender: [], monthlyData, rangeLabel: `${from} → ${to}` };
 }
 
 // La Página se llama «Candy» en los dos países: el país sale del usuario de IG (@candyparaguay / @candy.arg).
