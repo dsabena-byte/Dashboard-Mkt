@@ -57,12 +57,20 @@ interface IgMedia {
 }
 
 async function leerIg(igId: string, pt: string, from: string, to: string, avisos: string[]): Promise<IgOrganicSummary> {
-  const since = Math.floor(Date.parse(`${from}T00:00:00Z`) / 1000);
-  const until = Math.floor(Date.parse(`${to}T23:59:59Z`) / 1000);
   const fields = "id,timestamp,caption,permalink,media_type,media_product_type,media_url,thumbnail_url,like_count,comments_count";
-  const { items, error } = await pages<IgMedia>(
-    `${GRAPH}/${igId}/media?fields=${fields}&since=${since}&until=${until}&limit=100&access_token=${pt}`, MAX_POSTS,
-  );
+  // Paginación por cursor (como el ig-sync de Drean), del más nuevo al más viejo, cortando al pasar `from`:
+  // con since/until el edge /media devolvía meses salteados.
+  const desde = `${from}T00:00:00`, hasta = `${to}T23:59:59`;
+  const items: IgMedia[] = [];
+  let error: string | undefined;
+  let url: string | undefined = `${GRAPH}/${igId}/media?fields=${fields}&limit=100&access_token=${pt}`;
+  for (let vueltas = 0; url && vueltas < 20 && items.length < MAX_POSTS; vueltas++) {
+    const r: Awaited<ReturnType<typeof get<{ data: IgMedia[]; paging?: { next?: string } }>>> = await get(url);
+    if (!r.ok) { error = r.error; break; }
+    for (const m of r.data.data) if (m.timestamp >= desde && m.timestamp <= hasta) items.push(m);
+    const ultimo: string | undefined = r.data.data.at(-1)?.timestamp;
+    url = ultimo && ultimo >= desde ? r.data.paging?.next : undefined;
+  }
   if (error) avisos.push(`Instagram: ${error}`);
   if (items.length >= MAX_POSTS) avisos.push(`Instagram: se muestran los ${MAX_POSTS} posteos más recientes del período.`);
   let fallas = 0;
