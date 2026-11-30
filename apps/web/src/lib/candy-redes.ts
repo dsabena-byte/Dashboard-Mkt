@@ -141,17 +141,17 @@ async function leerFb(pageId: string, pt: string, from: string, to: string, avis
   };
 }
 
-export async function getCandyRedes(range: { from: string; to: string }): Promise<CandyResultado> {
+const esPy = (nombre: string) => /paraguay|\bpy\b/i.test(nombre);
+
+export async function getCandyRedes(range: { from: string; to: string }, pais?: "ar" | "py"): Promise<CandyResultado> {
   const token = process.env.META_SYSTEM_USER_TOKEN;
   if (!token) return { ok: false, motivo: "sin_token" };
   const r = await pages<{ id: string; name: string; access_token?: string; instagram_business_account?: { id: string; username?: string; followers_count?: number } }>(
     `${GRAPH}/me/accounts?fields=id,name,access_token,instagram_business_account{id,username,followers_count}&limit=100&access_token=${token}`, 500,
   );
   if (r.error && r.items.length === 0) return { ok: false, motivo: "error", detalle: r.error };
-  const candy = r.items.filter((p) => /candy/i.test(p.name) && p.access_token);
+  const candy = r.items.filter((p) => /candy/i.test(p.name) && p.access_token && (!pais || esPy(p.name) === (pais === "py")));
   if (candy.length === 0) return { ok: false, motivo: "sin_acceso", paginasVistas: r.items.length };
-  // Argentina primero.
-  candy.sort((a, b) => Number(/paraguay|\bpy\b/i.test(a.name)) - Number(/paraguay|\bpy\b/i.test(b.name)));
   const cuentas = await Promise.all(candy.map(async (p): Promise<CandyCuenta> => {
     const avisos: string[] = [];
     const ig = p.instagram_business_account;

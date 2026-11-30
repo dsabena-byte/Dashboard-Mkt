@@ -76,21 +76,22 @@ export default async function RedesPage({ searchParams }: PageProps) {
   const red = getParam(searchParams, "red", "all");
   const tab = getParam(searchParams, "tab", "analitica");
   const planTab = { key: "plan", label: `Plan Anual Drean ${anioPlan()}`, href: "/redes?tab=plan" };
-  const after = [planTab, { key: "candy", label: "Candy", href: "/redes?tab=candy" }];
+  const after = [planTab, { key: "candy-ar", label: "Candy Argentina", href: "/redes?tab=candy-ar" }, { key: "candy-py", label: "Candy Paraguay", href: "/redes?tab=candy-py" }];
   const tabDrean = { key: "analitica", label: "Drean", href: "/redes" };
   const diagLabel = "Plan de Mejora Drean";
-  if (tab === "candy") {
+  if (tab === "candy" || tab === "candy-ar" || tab === "candy-py") {
+    const pais = tab === "candy-py" ? "py" : "ar";
     const yr = new Date().getFullYear();
     const r = parseDateRange(searchParams, { from: `${yr}-01-01`, to: new Date().toISOString().slice(0, 10) });
     return (
       <DashTabs dash="redes" className="space-y-4">
         <header>
           <h2 className="text-2xl font-semibold tracking-tight">Redes Sociales</h2>
-          <p className="text-sm text-muted-foreground">Redes orgánicas de Candy (Instagram y Facebook), leídas en vivo de Meta.</p>
+          <p className="text-sm text-muted-foreground">Redes orgánicas de Candy {pais === "py" ? "Paraguay" : "Argentina"} (Instagram y Facebook), leídas en vivo de Meta.</p>
         </header>
-        <DashTabBar items={[tabDrean]} after={after} active="candy" diagLabel={diagLabel} />
+        <DashTabBar items={[tabDrean]} after={after} active={`candy-${pais}`} diagLabel={diagLabel} />
         <div className="flex justify-end"><DateRangePicker initialFrom={r.from} initialTo={r.to} /></div>
-        <CandyRedes range={r} />
+        <CandyRedes range={r} pais={pais} />
       </DashTabs>
     );
   }
