@@ -17,6 +17,7 @@ import type {
 import { matchesCB } from "@/lib/cb-ventas/match";
 import {
   calcularPorcentajes as calcPorcentajes,
+  enVentana,
   evolucionMensualCB,
   filtrarCompras,
   mesEnCursoDe,
@@ -470,7 +471,8 @@ export default function CbVentasDashboard({ cuadroBasico: cuadroBasicoTodo, clas
       }
       for (const a of item.skuAliases ?? []) row._declared.add(a);
       row.clientesEnCB += 1;
-      const compras = comprasFiltradas.filter((c) => matchesCB(c, item));
+      // Misma ventana por tipología que las cards (1-dic-2026: la tabla contaba compras fuera de la ventana y daba más %).
+      const compras = comprasFiltradas.filter((c) => matchesCB(c, item) && enVentana(c, item.tipologia, ventanaCtx));
       const fc = compras.filter((c) => c.tipo === "FC").reduce((a, c) => a + c.unidades, 0);
       const bo = compras.filter((c) => c.tipo === "BO").reduce((a, c) => a + c.unidades, 0);
       row.fcUnits += fc;
@@ -503,6 +505,7 @@ export default function CbVentasDashboard({ cuadroBasico: cuadroBasicoTodo, clas
         if (a.categoria !== b.categoria) return a.categoria.localeCompare(b.categoria);
         return a.sku.localeCompare(b.sku);
       });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cbFiltrado, comprasFiltradas]);
 
   // Map<sku, Set<cliente>>: por cada SKU, los clientes (filtrados) que lo
@@ -523,7 +526,7 @@ export default function CbVentasDashboard({ cuadroBasico: cuadroBasicoTodo, clas
     return cbFiltrado
       .filter((c) => c.cliente === clienteSeleccionado)
       .map((item) => {
-        const compras = comprasFiltradas.filter((c) => matchesCB(c, item));
+        const compras = comprasFiltradas.filter((c) => matchesCB(c, item) && enVentana(c, item.tipologia, ventanaCtx));
         const fc = compras.filter((c) => c.tipo === "FC").reduce((a, c) => a + c.unidades, 0);
         const bo = compras.filter((c) => c.tipo === "BO").reduce((a, c) => a + c.unidades, 0);
         const ult = compras.map((c) => c.fecha).sort().pop();
