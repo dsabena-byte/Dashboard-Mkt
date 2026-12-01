@@ -10,6 +10,7 @@
 
 | # | Qué | Quién | Desde | Verificado | Cómo verificar |
 |---|-----|-------|-------|------------|----------------|
+| D25 | **CB Sell In automático a las 9:00** (hoy la carga la corre una persona desde el Excel). Decisión del user: (A) licencia Power Automate Premium para el dueño del flujo, o (B) app de Entra con `Sites.Selected` aprobada por IT de Mabe + el código M de las consultas de Power Query. Detalle verificado en `docs/cb-ventas-automatizacion.md`. Además: `CB_VENTAS_INGESTA_SECRET` quedó pegada en el chat el 1-dic; el user decidió NO rotarla por ahora (ver D24 punto 4) | User | 1-dic | 1-dic: carga manual OK 09:57 (facturas hasta 30-nov) | `vt_ingestas` (última `at`) y /monitoreo proceso `cb_ventas` |
 | D1 | DV360 **abril (US$463) y mayo (US$1.104)** truncados → bajar CSV mensual completo de DV360 y recargar | User (CSV) + Claude (carga) | sep-2026 | 6-oct: siguen así | `dv360_creatives` suma `revenue_usd` por `mes` |
 | D2 | DV360 **ago-26 sospechoso** (US$9.081 vs jul 37.030, sep 26.093) | User (CSV ago) | 24-sep | 6-oct: sigue 9.081 | ídem |
 | D4 | **BGT "8+4 2026" no cargado** → T3 de /funnel sale "no cargada". Se resuelve con D15 (la planilla del 16-oct ya trae el 8+4 2026: 108 renglones, $6.100 M) | User (importar) | sep-2026 | 16-oct: está en la planilla, falta importarla | `bgt_lineas` versión `8+4 2026` |
