@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { DataChat, type AskRequest } from "@/components/data-chat";
 import { contextoDe, GENERAL } from "@/lib/chat/contexto";
 import { COPILOTO_ASK_EVENT } from "@/lib/copiloto-guia";
@@ -14,6 +14,7 @@ import { COPILOTO_ASK_EVENT } from "@/lib/copiloto-guia";
 // envía la pregunta. En rutas sin copiloto propio (ej. /guia, /alerts) lo monta con el contexto general.
 export function GlobalDataChat() {
   const pathname = usePathname() || "/";
+  const tab = useSearchParams()?.get("tab") ?? "";
   const [ask, setAsk] = useState<AskRequest | null>(null);
 
   useEffect(() => {
@@ -26,6 +27,8 @@ export function GlobalDataChat() {
   }, []);
 
   if (pathname.startsWith("/login")) return null;
+  // Pantallas de edición de CB Sell In: el botón flotante tapaba «Sacar» y «+ homólogo» (pedido del user 1-dic-2026).
+  if (pathname.startsWith("/cb-ventas") && (tab === "catalogo" || tab === "clientes")) return null;
   const propio = pathname === "/" ? null : contextoDe(pathname);
   const ctx = propio ?? (ask ? GENERAL : null);
   if (!ctx) return null;
