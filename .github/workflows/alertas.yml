@@ -9,9 +9,8 @@ name: Alertas y reporte ejecutivo (1x/día)
 # Vercel + migración 0108 (sin ella no hay dedupe y el diario no se envía).
 # WhatsApp (opcional, mismos endpoints): EVO_URL / EVO_API_KEY / EVO_INSTANCE en Vercel + migración 0123 +
 # prendido en /alerts. Si el número no está vinculado, se saltea WhatsApp (latido 'desconectado') y el cron sigue OK.
+# 1-dic-2026: SIN horario, pedido del user («no quiero que me lleguen más mensajes automáticos»). Solo manual.
 on:
-  schedule:
-    - cron: "0 11 * * *"   # 11:00 UTC = 08:00 ART
   workflow_dispatch:
     inputs:
       force:
