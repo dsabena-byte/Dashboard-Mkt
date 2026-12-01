@@ -19,3 +19,17 @@ assert.equal(normalizeFecha("20261130"), "2026-11-30");
 assert.equal(normalizeFecha("2026011"), "2026-11-01");
 assert.equal(normalizeFecha("30/11/2026"), "2026-11-30");
 console.log("normalizeFecha OK");
+import { procesarPayload } from "../src/lib/cb-ventas/core";
+assert.equal(normalizeFecha(46358), "2026-12-02");
+assert.equal(normalizeFecha("46356"), "2026-11-30");
+{
+  const cb = [{ cliente: "X", sku: "A", tipo: "INFALTABLE", categoria: "LAVADO", tipologia: "TOP 10" }] as never;
+  const base = { documentoVentas: 1, cliente: "X", sku: "A", unidades: 2, fecha: "2026-11-10", vendedor: "V" };
+  const r = procesarPayload({ fc: [], bo: [
+    { ...base, turnoStatus: "Turnado", turnoFecha: 46358, turnoGestion: "Pend.ConfRev" },
+    { ...base, turnoStatus: "Sin Stock", turnoFecha: "(en blanco)" },
+    { ...base, turnoStatus: " ", turnoFecha: " sin fecha", turnoGestion: "Revisar" },
+  ] } as never, cb);
+  assert.deepEqual(r.rows.map((x) => [x.turnoStatus, x.turnoFecha, x.turnoGestion]), [["Turnado", "2026-12-02", "Pend.ConfRev"], ["Sin Stock", undefined, undefined], [undefined, undefined, "Revisar"]]);
+}
+console.log("turnado OK");

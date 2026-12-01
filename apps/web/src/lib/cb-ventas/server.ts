@@ -28,7 +28,7 @@ async function todas<T>(q: (from: number, to: number) => PromiseLike<Res<T>>): P
 }
 
 export interface ClienteDb { cliente: string; id_sap: string | null; tipologia: ClasificacionCliente["tipologia"]; vendedor: string; gerencia: string; peso: number; orden: number }
-interface VentaDb { documento: string; cliente: string; sku: string; tipo: "FC" | "BO"; unidades: number | string; fecha: string; mes: number; vendedor: string; fecha_factura: string | null; canal: string | null }
+interface VentaDb { documento: string; cliente: string; sku: string; tipo: "FC" | "BO"; unidades: number | string; fecha: string; mes: number; vendedor: string; fecha_factura: string | null; canal: string | null; turno_status?: string | null; turno_fecha?: string | null; turno_gestion?: string | null }
 
 export const aClasificacion = (c: ClienteDb): ClasificacionCliente => ({
   id: c.id_sap ?? "", cliente: c.cliente, pesoFacturacion: Number(c.peso), tipologia: c.tipologia, vendedor: c.vendedor, gerente: c.gerencia,
@@ -66,7 +66,7 @@ export async function leerCuadroBasico(s = svc(), opts: { todos?: boolean } = {}
 
 export async function leerVentas(s: SupabaseClient): Promise<VentasFile> {
   const [rows, ing] = await Promise.all([
-    todas<VentaDb>((a, b) => s.from("vt_ventas").select("documento,cliente,sku,tipo,unidades,fecha,mes,vendedor,fecha_factura,canal").order("id").range(a, b)),
+    todas<VentaDb>((a, b) => s.from("vt_ventas").select("documento,cliente,sku,tipo,unidades,fecha,mes,vendedor,fecha_factura,canal,turno_status,turno_fecha,turno_gestion").order("id").range(a, b)),
     s.from("vt_ingestas").select("generated_at,detalle").order("id", { ascending: false }).limit(1).maybeSingle(),
   ]);
   const ult = ing.data as { generated_at: string; detalle: { datosHasta?: string | null } | null } | null;
@@ -86,6 +86,9 @@ export async function leerVentas(s: SupabaseClient): Promise<VentasFile> {
       vendedor: r.vendedor,
       ...(r.fecha_factura ? { fechaFactura: r.fecha_factura } : {}),
       ...(r.canal === "FOB" ? { canal: "FOB" as const } : {}),
+      ...(r.turno_status ? { turnoStatus: r.turno_status } : {}),
+      ...(r.turno_fecha ? { turnoFecha: r.turno_fecha } : {}),
+      ...(r.turno_gestion ? { turnoGestion: r.turno_gestion } : {}),
     })),
   };
 }

@@ -179,6 +179,11 @@ export function normalizeFecha(raw: string | number): string {
 
 function parseFecha(raw: string | number): string {
   const s = String(raw).trim();
+  // Número de serie de Excel (días desde 30-dic-1899), ej. 46358 = 2026-12-02.
+  if (/^\d{5}(\.\d+)?$/.test(s)) {
+    const n = Math.floor(Number(s));
+    if (n >= 20000 && n <= 80000) return new Date(Date.UTC(1899, 11, 30) + n * 86_400_000).toISOString().slice(0, 10);
+  }
   if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
   const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
   if (m) return `${m[3]}-${m[2]!.padStart(2, "0")}-${m[1]!.padStart(2, "0")}`;
@@ -213,7 +218,17 @@ function toRow(p: VentasPayloadRow, tipo: "FC" | "BO"): VentaRow {
     vendedor: p.vendedor ?? "",
     ...(fechaFactura ? { fechaFactura } : {}),
     ...(p.canal === "FOB" ? { canal: "FOB" as const } : {}),
+    ...(tipo === "BO" ? turnoDe(p) : {}),
   };
+}
+
+const texto = (v: unknown) => { const t = String(v ?? "").trim(); return t && t !== "(en blanco)" ? t : undefined; };
+/** Turnado del BO (solo para mostrar). Una «fecha turno» que no es fecha («sin fecha», «(en blanco)») queda vacía. */
+function turnoDe(p: VentasPayloadRow): Pick<VentaRow, "turnoStatus" | "turnoFecha" | "turnoGestion"> {
+  let turnoFecha: string | undefined;
+  if (p.turnoFecha != null && texto(p.turnoFecha)) { try { turnoFecha = normalizeFecha(p.turnoFecha); } catch { turnoFecha = undefined; } }
+  const turnoStatus = texto(p.turnoStatus), turnoGestion = texto(p.turnoGestion);
+  return { ...(turnoStatus ? { turnoStatus } : {}), ...(turnoFecha ? { turnoFecha } : {}), ...(turnoGestion ? { turnoGestion } : {}) };
 }
 
 /** Pares "CLIENTE_NORMALIZADO|SKU" (modelo + homólogos) → lo que el Office Script usa para pre-filtrar. */
