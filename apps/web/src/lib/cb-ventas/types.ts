@@ -59,6 +59,10 @@ export type VentaRow = {
                          // como día 01 del mes por el calendario fiscal).
   canal?: VentaCanal;    // "FOB" si vino de las solapas FC_FOB/BO_FOB.
                          // Ausente o "SELL_IN" para ventas tradicionales.
+  // Solo BO (1-dic-2026): turnado de entrega, SOLO para mostrar en el detalle (no entra en ningún %).
+  turnoStatus?: string;  // «status turno»: Turnado, Sin Stock, Turno Rechazado…
+  turnoFecha?: string;   // «fecha turno» YYYY-MM-DD
+  turnoGestion?: string; // «Gestion Turnos»: Turnado, Pend.ConfRev, Revisar…
 };
 
 export type VentasFile = {
@@ -83,6 +87,9 @@ export type VentasPayloadRow = {
   fechaFactura?: string | number; // Opcional. Fecha real de emisión de
                                    // factura, distinta del período fiscal.
   canal?: VentaCanal; // "FOB" para ventas de las solapas FC_FOB/BO_FOB.
+  turnoStatus?: string; // Solo BO: «status turno».
+  turnoFecha?: string | number; // Solo BO: «fecha turno» (fecha o número de serie de Excel; texto como "sin fecha" = vacío).
+  turnoGestion?: string; // Solo BO: «Gestion Turnos».
 };
 
 export type VentasPayload = {

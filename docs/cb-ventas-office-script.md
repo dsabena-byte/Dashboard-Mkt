@@ -72,3 +72,11 @@ function leerFacturacion(workbook: ExcelScript.Workbook, tableName: string) {
 3. Sumar `facturacion` al payload: `const payload = { generatedAt: new Date().toISOString(), fc, bo, facturacion };`
    (si el script ya manda `fc` con FOB u otros campos, solo agregar `facturacion` a lo que ya está).
 4. Ejecutar. La respuesta trae `facturacion: { filas, invalidos }`. Si el campo no viene, queda la facturación anterior.
+
+## Turnado del back order (1-dic-2026, solo para mostrar)
+El detalle de cada SKU en /cb-ventas muestra «Detalle turnado de BO» (fecha de turno o estado) si las filas de BO y BO_FOB
+traen estos campos opcionales (NO cambian ningún %):
+- `turnoStatus` ← columna «status turno» (Turnado, Sin Stock, Turno Rechazado…)
+- `turnoFecha` ← columna «fecha turno» (el número de Excel tal cual, ej. 46358 = 2-dic-2026; «sin fecha»/«(en blanco)» = vacío)
+- `turnoGestion` ← columna «Gestion Turnos» (Turnado, Pend.ConfRev, Revisar…)
+Sin esos campos todo sigue igual (el detalle de turnado no aparece). Base: migración 0156 (aplicada 1-dic-2026).

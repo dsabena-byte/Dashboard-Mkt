@@ -1207,6 +1207,7 @@ function FilaSKU({ r, mostrarClientes, totalCols, expanded, onToggle, comprasFil
         <tr className="border-b border-slate-100">
           <td colSpan={totalCols} className="p-0">
             <DetalleFCPorFecha skus={r.skus} clientesScope={clientesScope} comprasFiltradas={comprasFiltradas} />
+            {r.boUnits > 0 && <DetalleTurnadoBO skus={r.skus} clientesScope={clientesScope} comprasFiltradas={comprasFiltradas} />}
           </td>
         </tr>
       )}
@@ -1264,6 +1265,54 @@ function DetalleFCPorFecha({ skus, clientesScope, comprasFiltradas }: {
             <div className="flex flex-col">
               <span className="text-xs text-slate-600">{formatFecha(f.fecha)}</span>
               <span className="text-[10px] font-mono text-slate-500">{f.sku}</span>
+            </div>
+            <span className="text-sm font-semibold text-slate-900">{f.unidades.toLocaleString("es-AR")}u</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Turnado del back order (1-dic-2026, pedido del user): SOLO informativo, no entra en ningún %.
+// Una tarjeta por fecha de turno × SKU; los BO sin fecha se agrupan por su estado («Sin Stock», «Turno Rechazado»…).
+function DetalleTurnadoBO({ skus, clientesScope, comprasFiltradas }: {
+  skus: string[];
+  clientesScope?: Set<string>;
+  comprasFiltradas: VentaRow[];
+}) {
+  const filas = useMemo(() => {
+    const skuSet = new Set(skus);
+    const byKey = new Map<string, { fecha?: string; estado: string; gestion?: string; sku: string; unidades: number }>();
+    for (const c of comprasFiltradas) {
+      if (c.tipo !== "BO" || !skuSet.has(c.sku)) continue;
+      if (clientesScope && !clientesScope.has(c.cliente)) continue;
+      const estado = c.turnoStatus ?? "Sin turno";
+      const key = `${c.turnoFecha ?? ""}|${estado}|${c.sku}`;
+      const cur = byKey.get(key);
+      if (cur) cur.unidades += c.unidades;
+      else byKey.set(key, { fecha: c.turnoFecha, estado, gestion: c.turnoGestion, sku: c.sku, unidades: c.unidades });
+    }
+    return [...byKey.values()].sort((a, b) =>
+      a.fecha && b.fecha ? a.fecha.localeCompare(b.fecha) || a.sku.localeCompare(b.sku) : a.fecha ? -1 : b.fecha ? 1 : a.estado.localeCompare(b.estado));
+  }, [skus, clientesScope, comprasFiltradas]);
+
+  if (filas.length === 0) return null;
+  const total = filas.reduce((a, f) => a + f.unidades, 0);
+  const turnados = filas.filter((f) => f.fecha).reduce((a, f) => a + f.unidades, 0);
+  return (
+    <div className="px-4 pb-3 bg-slate-50">
+      <div className="text-xs font-semibold text-slate-600 mb-2 uppercase tracking-wider">
+        Detalle turnado de BO · {turnados.toLocaleString("es-AR")}u con turno de {total.toLocaleString("es-AR")}u
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+        {filas.map((f) => (
+          <div key={`${f.fecha ?? ""}|${f.estado}|${f.sku}`} className="flex justify-between items-center bg-white px-3 py-1.5 rounded border border-slate-200">
+            <div className="flex flex-col">
+              <span className={`text-xs ${f.fecha ? "text-slate-600" : "text-amber-700"}`}>{f.fecha ? formatFecha(f.fecha) : f.estado}</span>
+              <span className="text-[10px] font-mono text-slate-500">
+                {f.sku}{f.gestion && f.gestion !== f.estado ? ` · ${f.gestion}` : ""}
+              </span>
             </div>
             <span className="text-sm font-semibold text-slate-900">{f.unidades.toLocaleString("es-AR")}u</span>
           </div>
