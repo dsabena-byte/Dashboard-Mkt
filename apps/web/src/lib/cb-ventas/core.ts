@@ -278,3 +278,30 @@ export function procesarFacturacion(rows: NonNullable<VentasPayload["facturacion
   }
   return { rows: out, invalidos };
 }
+
+/**
+ * Control de una carga ANTES de reemplazar las ventas (1-dic-2026, automatización de la ingesta):
+ * - sin FC = archivo vacío o mal leído → no se reemplaza;
+ * - < 70% de las filas de la última carga = carga parcial → no se reemplaza (salvo forzar);
+ * - mismo contenido que la última carga = sin cambios → no se reescribe (idempotente).
+ */
+export const MIN_FILAS_VS_ULTIMA = 0.7;
+export function controlCarga(
+  nueva: { filas: number; fc: number; hash: string },
+  ultima: { filas: number; hash?: string } | null,
+  forzar = false,
+): { estado: "ok" | "sin_cambios" | "vacia" | "parcial"; motivo?: string } {
+  if (nueva.fc === 0) return { estado: "vacia", motivo: "La carga no trae facturas (FC) del cuadro básico: no se reemplazaron las ventas." };
+  if (!forzar && ultima?.hash && ultima.hash === nueva.hash) return { estado: "sin_cambios" };
+  if (!forzar && ultima && ultima.filas > 0 && nueva.filas < ultima.filas * MIN_FILAS_VS_ULTIMA) {
+    return { estado: "parcial", motivo: `Carga parcial: ${nueva.filas} filas contra ${ultima.filas} de la última carga. No se reemplazaron las ventas (reenviar con el encabezado x-forzar: 1 si es correcto).` };
+  }
+  return { estado: "ok" };
+}
+
+/** Última fecha con dato de las FC (fecha de factura o, si falta, la fecha de la venta). */
+export function datosHasta(rows: { tipo: string; fecha: string; fechaFactura?: string }[]): string | null {
+  let max: string | null = null;
+  for (const r of rows) if (r.tipo === "FC") { const f = r.fechaFactura ?? r.fecha; if (f && (!max || f > max)) max = f; }
+  return max;
+}

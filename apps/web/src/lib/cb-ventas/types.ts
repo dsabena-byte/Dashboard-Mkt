@@ -65,6 +65,8 @@ export type VentasFile = {
   generatedAt: string;
   source: "dummy" | "sharepoint";
   rows: VentaRow[];
+  /** Última fecha de factura que trajo la carga (detalle.datosHasta de vt_ingestas; null en cargas anteriores al 1-dic-2026). */
+  datosHasta?: string | null;
 };
 
 // Payload que manda el flow de Power Automate al endpoint /api/ventas.
