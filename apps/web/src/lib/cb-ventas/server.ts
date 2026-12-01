@@ -67,12 +67,14 @@ export async function leerCuadroBasico(s = svc(), opts: { todos?: boolean } = {}
 export async function leerVentas(s: SupabaseClient): Promise<VentasFile> {
   const [rows, ing] = await Promise.all([
     todas<VentaDb>((a, b) => s.from("vt_ventas").select("documento,cliente,sku,tipo,unidades,fecha,mes,vendedor,fecha_factura,canal").order("id").range(a, b)),
-    s.from("vt_ingestas").select("generated_at").order("id", { ascending: false }).limit(1).maybeSingle(),
+    s.from("vt_ingestas").select("generated_at,detalle").order("id", { ascending: false }).limit(1).maybeSingle(),
   ]);
-  const generatedAt = (ing.data as { generated_at: string } | null)?.generated_at ?? null;
+  const ult = ing.data as { generated_at: string; detalle: { datosHasta?: string | null } | null } | null;
+  const generatedAt = ult?.generated_at ?? null;
   return {
     generatedAt: generatedAt ?? new Date().toISOString(),
     source: generatedAt ? "sharepoint" : "dummy",
+    datosHasta: ult?.detalle?.datosHasta ?? null,
     rows: rows.map((r): VentaRow => ({
       documentoVentas: r.documento,
       cliente: r.cliente,

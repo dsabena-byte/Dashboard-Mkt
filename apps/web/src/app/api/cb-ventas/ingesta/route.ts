@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { cors, noAutorizado, preflight, secretoOk } from "@/lib/cb-ventas/ingesta-auth";
 import { leerCuadroBasico, svc } from "@/lib/cb-ventas/server";
-import { procesarFacturacion, procesarPayload } from "@/lib/cb-ventas/core";
+import { createHash } from "node:crypto";
+import { controlCarga, datosHasta, procesarFacturacion, procesarPayload } from "@/lib/cb-ventas/core";
 import type { VentasPayload } from "@/lib/cb-ventas/types";
 
 // POST → recibe el MISMO payload que /api/ventas de la app vieja ({ generatedAt?, fc: [...], bo: [...] }),
@@ -40,7 +41,21 @@ export async function POST(request: Request) {
       return json({ error: "Todas las filas (post-filtro CB) fallaron validación", details: r.errors.slice(0, 20), totalErrors: r.errors.length, received: r.received, matchedCB: r.matchedCB }, 422);
     }
     const generatedAt = payload.generatedAt && !Number.isNaN(Date.parse(payload.generatedAt)) ? payload.generatedAt : new Date().toISOString();
-    const detalle = { received: r.received, matchedCB: r.matchedCB, skippedNoCB: r.skippedNoCB, skippedInvalid: r.errors.length };
+    const fcN = r.rows.filter((x) => x.tipo === "FC").length;
+    const hash = createHash("sha256").update(JSON.stringify([r.rows.map((x) => JSON.stringify(x)).sort(), payload.facturacion ?? null])).digest("hex");
+    const { data: ult } = await svc().from("vt_ingestas").select("filas,detalle").order("id", { ascending: false }).limit(1).maybeSingle();
+    const ultima = ult ? { filas: Number(ult.filas), hash: (ult.detalle as { hash?: string } | null)?.hash } : null;
+    const control = controlCarga({ filas: r.rows.length, fc: fcN, hash }, ultima, request.headers.get("x-forzar") === "1");
+    const detalle = { received: r.received, matchedCB: r.matchedCB, skippedNoCB: r.skippedNoCB, skippedInvalid: r.errors.length, hash, datosHasta: datosHasta(r.rows) };
+    if (control.estado === "vacia" || control.estado === "parcial") {
+      console.error(`[cb-ventas/ingesta] ${control.estado}: ${control.motivo}`);
+      return json({ ok: false, estado: control.estado, error: control.motivo, rows: r.rows.length, ultimaFilas: ultima?.filas ?? null }, 409);
+    }
+    if (control.estado === "sin_cambios") {
+      // Mismo contenido: no se reescriben las ventas; queda registrado que la sincronización corrió y los datos siguen al día.
+      await svc().from("vt_ingestas").insert({ generated_at: generatedAt, filas: r.rows.length, detalle: { ...detalle, sinCambios: true } });
+      return json({ ok: true, estado: "sin_cambios", generatedAt, rows: r.rows.length, datosHasta: detalle.datosHasta });
+    }
     const { error } = await svc().rpc("vt_reemplazar_ventas", { p_rows: r.rows, p_generated_at: generatedAt, p_detalle: detalle });
     if (error) {
       console.error("[cb-ventas/ingesta] rpc:", error.message);
@@ -56,10 +71,11 @@ export async function POST(request: Request) {
     }
     return json({
       ok: true,
+      estado: "actualizado",
       facturacion,
       generatedAt,
       rows: r.rows.length,
-      fc: r.rows.filter((x) => x.tipo === "FC").length,
+      fc: fcN,
       bo: r.rows.filter((x) => x.tipo === "BO").length,
       pedidos: new Set(r.rows.map((x) => x.documentoVentas)).size,
       ...detalle,

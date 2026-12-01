@@ -542,7 +542,12 @@ export default function CbVentasDashboard({ cuadroBasico: cuadroBasicoTodo, clas
   return (
     <div className="bg-slate-50 rounded-lg">
       <p className="px-1 pb-2 text-xs text-slate-500">
-        Última carga de ventas: {ventas.source === "dummy" ? "todavía no llegó ninguna" : new Date(ventas.generatedAt).toLocaleString("es-AR")} · Objetivo: {OBJETIVO}%
+        Última carga de ventas: {ventas.source === "dummy" ? "todavía no llegó ninguna" : new Date(ventas.generatedAt).toLocaleString("es-AR")}
+        {ventas.datosHasta ? ` · Facturas hasta el ${ventas.datosHasta.split("-").reverse().join("/")}` : ""}
+        {ventas.source !== "dummy" && Date.now() - Date.parse(ventas.generatedAt) > 30 * 3600_000 ? (
+          <span className="text-amber-700 font-medium"> · Atrasada: la actualización diaria no llegó</span>
+        ) : null}
+        {" "}· Objetivo: {OBJETIVO}%
       </p>
       <div className="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 sm:py-4 sticky top-0 z-10 shadow-sm">
         <div className="max-w-[1600px] mx-auto">
