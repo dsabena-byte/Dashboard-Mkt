@@ -59,7 +59,7 @@ export async function POST(request: Request) {
     const { error } = await svc().rpc("vt_reemplazar_ventas", { p_rows: r.rows, p_generated_at: generatedAt, p_detalle: detalle });
     if (error) {
       console.error("[cb-ventas/ingesta] rpc:", error.message);
-      return json({ ok: false, error: "No se pudieron guardar las ventas (¿falta la migración 0139?)" }, 500);
+      return json({ ok: false, error: `No se pudieron guardar las ventas: ${error.message}` }, 500);
     }
     // Facturación en $ sin filtro de CB (provisiones de AACC). Opcional: si no viene, queda la anterior.
     let facturacion: { filas: number; invalidos: number } | { error: string } | undefined;
