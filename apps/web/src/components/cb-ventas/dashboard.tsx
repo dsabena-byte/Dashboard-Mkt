@@ -229,6 +229,12 @@ export default function CbVentasDashboard({ cuadroBasico: cuadroBasicoTodo, clas
     mesEnCurso: mesEnCursoDe(ventas.generatedAt),
   };
 
+  // Compras dentro de la ventana de la tipología de SU cliente: lo que muestra el detalle de facturas por fecha.
+  const comprasEnVentana = comprasFiltradas.filter((c) => {
+    const t = tipologiaPorCliente.get(c.cliente);
+    return t ? enVentana(c, t, ventanaCtx) : false;
+  });
+
   const calcularPorcentajes = (items: CuadroBasicoItem[]) =>
     calcPorcentajes(items, comprasFiltradas, ventanaCtx);
 
@@ -759,7 +765,7 @@ export default function CbVentasDashboard({ cuadroBasico: cuadroBasicoTodo, clas
             )}
 
             <Panel title="Detalle por SKU del Cuadro Básico" icon={<FileText className="w-4 h-4 text-slate-600" />}>
-              <TablaSKUs rows={skusDetalle} mostrarClientes={filters.cliente === "TODOS"} comprasFiltradas={comprasFiltradas} cbClientesPorSku={cbClientesPorSku} />
+              <TablaSKUs rows={skusDetalle} mostrarClientes={filters.cliente === "TODOS"} comprasFiltradas={comprasEnVentana} cbClientesPorSku={cbClientesPorSku} />
             </Panel>
             </>
             )}
