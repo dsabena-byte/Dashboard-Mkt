@@ -11,3 +11,11 @@ assert.equal(controlCarga({ filas: 300, fc: 0, hash: "d" }, ult, true).estado, "
 assert.equal(controlCarga({ filas: 10, fc: 10, hash: "e" }, null).estado, "ok");
 assert.equal(datosHasta([{ tipo: "FC", fecha: "2026-11-01", fechaFactura: "2026-11-28" }, { tipo: "BO", fecha: "2026-12-05" }, { tipo: "FC", fecha: "2026-11-30" }]), "2026-11-30");
 console.log("cb-ventas-control OK");
+import { normalizeFecha } from "../src/lib/cb-ventas/core";
+assert.throws(() => normalizeFecha("00000000"));
+assert.throws(() => normalizeFecha("0000-00-00"));
+assert.throws(() => normalizeFecha("20261332"));
+assert.equal(normalizeFecha("20261130"), "2026-11-30");
+assert.equal(normalizeFecha("2026011"), "2026-11-01");
+assert.equal(normalizeFecha("30/11/2026"), "2026-11-30");
+console.log("normalizeFecha OK");

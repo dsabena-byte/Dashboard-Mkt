@@ -163,7 +163,21 @@ export function expandirCatalogo(catalogo: CatalogoRow[], clasificacion: Clasifi
 
 // ---------- Ingesta del Office Script (copia de cuadros-basicos/app/api/ventas/route.ts) ----------
 
+// Fecha de calendario real (1-dic-2026: el Excel trajo "00000000" → "0000-00-00" y Postgres rechazó TODA la carga).
+function fechaReal(f: string): boolean {
+  const [y, m, d] = f.split("-").map(Number);
+  if (!y || !m || !d || y < 1900) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
 export function normalizeFecha(raw: string | number): string {
+  const f = parseFecha(raw);
+  if (!fechaReal(f)) throw new Error(`Fecha inválida: "${raw}"`);
+  return f;
+}
+
+function parseFecha(raw: string | number): string {
   const s = String(raw).trim();
   if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
   const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
