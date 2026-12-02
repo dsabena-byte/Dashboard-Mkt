@@ -1,4 +1,5 @@
 import "server-only";
+import { sbAdmin } from "@/lib/supabase-admin";
 import { cache } from "react";
 import { NextResponse } from "next/server";
 import type { User } from "@supabase/supabase-js";
@@ -46,7 +47,15 @@ export const getMiPerfil = cache(async (): Promise<MiPerfil> => {
     console.error("[usuarios] no se pudo leer el perfil:", status, error.message);
     return { user, estado: "error", row: null };
   }
-  return { user, estado: "ok", row: (data as UsuarioRow | null) ?? null };
+  const row = (data as UsuarioRow | null) ?? null;
+  // Último uso real (no solo el login: la sesión queda abierta semanas). Como mucho una escritura por hora.
+  if (row && (!row.ultimo_acceso || Date.now() - Date.parse(row.ultimo_acceso) > 3_600_000)) {
+    void sbAdmin(`usuarios?email=eq.${encodeURIComponent(email)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ ultimo_acceso: new Date().toISOString() }),
+    }).catch(() => null);
+  }
+  return { user, estado: "ok", row };
 });
 
 /** Tableros permitidos del usuario logueado: null = todos; [] = ninguno (sin sesión, sin fila, inactivo o error). */

@@ -70,7 +70,7 @@ export function ClavesCbVentas() {
       {users === null ? <div className="text-slate-500">Cargando…</div> : (
         <table className="w-full" data-noexcel>
           <thead><tr className="border-b text-left text-xs uppercase text-slate-500">
-            <th className="py-2">Persona</th><th>Vendedor / gerencia</th><th>Último ingreso</th><th>Última gestión de clave</th><th className="text-right">Clave</th>
+            <th className="py-2">Persona</th><th>Vendedor / gerencia</th><th>Último uso</th><th>Última gestión de clave</th><th className="text-right">Clave</th>
           </tr></thead>
           <tbody>
             {lista.map((u) => (

@@ -88,7 +88,8 @@ export async function GET() {
   const usuarios = ((data ?? []) as unknown as UsuarioRow[]).map((u) => ({
     ...u,
     cuenta: cuentas.has(u.email),
-    ultimo_acceso: cuentas.get(u.email) ?? u.ultimo_acceso,
+    // El más reciente entre el último login y el último uso del tablero.
+    ultimo_acceso: [cuentas.get(u.email), u.ultimo_acceso].filter((x): x is string => !!x).sort().pop() ?? null,
     gestion_clave: gestion.get(u.email) ?? null,
   }));
   return NextResponse.json({ legacy: false, usuarios });
