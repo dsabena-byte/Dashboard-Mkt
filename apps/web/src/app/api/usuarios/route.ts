@@ -80,10 +80,16 @@ export async function GET() {
     for (const u of au.users) if (u.email) cuentas.set(u.email.toLowerCase(), u.last_sign_in_at ?? null);
     if (au.users.length < 1000) break;
   }
+  // Última gestión de clave por persona (link enviado / vuelta a la inicial), para mostrar el estado.
+  const gestion = new Map<string, { accion: string; at: string }>();
+  const { data: aud } = await svc.from("usuarios_auditoria").select("email, accion, at")
+    .in("accion", ["resetear_clave", "invitar", "clave_inicial"]).order("at", { ascending: false }).limit(1000);
+  for (const a of (aud ?? []) as { email: string; accion: string; at: string }[]) if (!gestion.has(a.email)) gestion.set(a.email, a);
   const usuarios = ((data ?? []) as unknown as UsuarioRow[]).map((u) => ({
     ...u,
     cuenta: cuentas.has(u.email),
     ultimo_acceso: cuentas.get(u.email) ?? u.ultimo_acceso,
+    gestion_clave: gestion.get(u.email) ?? null,
   }));
   return NextResponse.json({ legacy: false, usuarios });
 }
