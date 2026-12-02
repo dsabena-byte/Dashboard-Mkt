@@ -13,6 +13,8 @@ import { emailValido, esColumnaInexistente, esGrupo, esTablaInexistente, GRUPOS,
 //   POST { accion: "invitar" | "resetear", email } → manda el link para elegir la clave (nunca automático)
 //   POST { accion: "activo", email, activo }       → desactivar / reactivar (también bloquea el login)
 //   POST { accion: "importar", csv, confirmar? }   → vista previa o alta de los nuevos (sin invitar)
+//   POST { accion: "ver_clave_inicial" }           → clave inicial compartida de CB Ventas (CBV_INITIAL_PASSWORD)
+//   POST { accion: "clave_inicial", email }        → blanquea la clave a la inicial (como «Resetear» de la app vieja)
 // Todo cambio queda en usuarios_auditoria. Service role SOLO después de validar que es admin.
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -116,6 +118,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, importados: nuevos.length });
   }
 
+  if (accion === "ver_clave_inicial") {
+    const inicial = process.env.CBV_INITIAL_PASSWORD ?? "";
+    if (!inicial) return err("No está cargada la clave inicial (CBV_INITIAL_PASSWORD en Vercel).", 409);
+    await auditar(svc, actor, "*", "ver_clave_inicial", null, null);
+    return NextResponse.json({ clave: inicial });
+  }
+
   if (!emailValido(email)) return err("Email inválido.");
   const antes = await leer(svc, email);
 
@@ -167,6 +176,23 @@ export async function POST(req: Request) {
     const { error } = await svc.from("usuarios").update({ activo, updated_at: new Date().toISOString() }).eq("email", email);
     if (error) { console.error("[usuarios] activo:", error.message); return err("No se pudo guardar.", 500); }
     await auditar(svc, actor, email, activo ? "reactivar" : "desactivar", { activo: antes.activo }, { activo });
+    return NextResponse.json({ ok: true });
+  }
+
+  if (accion === "clave_inicial") {
+    const inicial = process.env.CBV_INITIAL_PASSWORD ?? "";
+    if (!inicial) return err("No está cargada la clave inicial (CBV_INITIAL_PASSWORD en Vercel).", 409);
+    if (!antes.activo) return err("El usuario está desactivado: reactivalo primero.");
+    try {
+      const id = await authUserId(svc, email);
+      if (!id) return err("Ese usuario todavía no tiene cuenta: mandale el link para elegir clave.", 404);
+      const { error } = await svc.auth.admin.updateUserById(id, { password: inicial });
+      if (error) throw new Error(error.message);
+    } catch (e) {
+      console.error("[usuarios] clave_inicial:", e instanceof Error ? e.message : e);
+      return err("No se pudo blanquear la clave. Probá de nuevo.", 500);
+    }
+    await auditar(svc, actor, email, "clave_inicial", null, null);
     return NextResponse.json({ ok: true });
   }
 

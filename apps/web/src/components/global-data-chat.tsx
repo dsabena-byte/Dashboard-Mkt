@@ -28,7 +28,7 @@ export function GlobalDataChat() {
 
   if (pathname.startsWith("/login")) return null;
   // Pantallas de edición de CB Sell In: el botón flotante tapaba «Sacar» y «+ homólogo» (pedido del user 1-dic-2026).
-  if (pathname.startsWith("/cb-ventas") && (tab === "catalogo" || tab === "clientes")) return null;
+  if (pathname.startsWith("/cb-ventas") && (tab === "catalogo" || tab === "clientes" || tab === "claves")) return null;
   const propio = pathname === "/" ? null : contextoDe(pathname);
   const ctx = propio ?? (ask ? GENERAL : null);
   if (!ctx) return null;
