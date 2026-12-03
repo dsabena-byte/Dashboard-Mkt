@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  CANALES, CATEGORIAS, ESTADOS, PRIORIDADES, TIPOS, diasA, lunes, pos, vencida,
+  CANALES, CATEGORIAS, ESTADOS, PRIORIDADES, TIPOS, diasA, difusion, lunes, pos, vencida,
   type Accion, type Pieza, type Prioridad, type TipoAccion,
 } from "@/lib/comunicacion-core";
 
@@ -94,7 +94,7 @@ export function PlanComunicacion({ vista, anio, acciones, editor, bgt, offPct, m
         <Modal titulo={sel.nombre} onCerrar={() => setAbierta(null)}>
           <AccionDetalle a={sel} editor={editor}
             onEditar={() => setForm({ ent: "accion", v: sel })}
-            onNuevaPieza={() => setForm({ ent: "pieza", v: { accion_id: sel.id, canal: "RRSS", estado: "brief", prioridad: sel.prioridad, salida: sel.inicio, responsable: sel.responsable } })}
+            onNuevaPieza={() => setForm({ ent: "pieza", v: { accion_id: sel.id, canal: "RRSS orgánico", estado: "brief", prioridad: sel.prioridad, salida: sel.inicio, responsable: sel.responsable } })}
             onPieza={(p) => setForm({ ent: "pieza", v: p })} />
         </Modal>
       )}
@@ -116,8 +116,9 @@ export function PlanComunicacion({ vista, anio, acciones, editor, bgt, offPct, m
 
 // ───────────────────────── Plan anual (Gantt) ─────────────────────────
 function Gantt({ anio, acciones, bgt, offPct, onAbrir }: { anio: number; acciones: Accion[]; bgt: number[]; offPct: number[]; onAbrir: (id: string) => void }) {
-  const desde = `${anio - 1}-12-01`, hasta = `${anio}-12-31`;
-  const meses = [`${anio - 1}-12-01`, ...MES.map((_, i) => `${anio}-${String(i + 1).padStart(2, "0")}-01`)];
+  const desde = `${anio}-01-01`, hasta = `${anio}-12-31`;
+  const meses = MES.map((_, i) => `${anio}-${String(i + 1).padStart(2, "0")}-01`);
+  const [abiertos, setAbiertos] = useState<Set<string>>(new Set());
   const hoy = hoyISO();
   const xHoy = hoy >= desde && hoy <= hasta ? pos(hoy, desde, hasta) : null;
   const rejilla = (
@@ -126,77 +127,74 @@ function Gantt({ anio, acciones, bgt, offPct, onAbrir }: { anio: number; accione
       {xHoy != null && <div className="absolute inset-y-0 border-l-2 border-red-400" style={{ left: `${xHoy * 100}%` }} />}
     </div>
   );
-  const col = "grid grid-cols-[260px_1fr]";
+  const barra = (a: Accion, color: string, opacidad: number) => {
+    const x0 = pos(a.inicio, desde, hasta), x1 = pos(a.fin, desde, hasta);
+    return <div key={a.id} className="absolute top-1.5 h-5 rounded" style={{ left: `${x0 * 100}%`, width: `max(${(x1 - x0) * 100}%, 6px)`, background: color, opacity: opacidad }} />;
+  };
+  const col = "grid grid-cols-[220px_1fr]";
+  const toggle = (id: string) => setAbiertos((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   return (
-    <div className="overflow-x-auto rounded-lg border">
-      <div className="min-w-[1100px] text-xs">
-        <div className={`${col} sticky top-0 z-10 border-b bg-muted/60 font-medium text-muted-foreground`}>
-          <div className="px-2 py-1.5">Acción</div>
-          <div className="relative h-7">
-            {meses.map((m, i) => (
-              <div key={m} className="absolute top-1.5 pl-1" style={{ left: `${pos(m, desde, hasta) * 100}%` }}>
-                {i === 0 ? `Dic ${String(anio - 1).slice(2)}` : MES[i - 1]}
-              </div>
-            ))}
-          </div>
+    <div className="rounded-lg border text-xs">
+      <div className={`${col} border-b bg-muted/60 font-medium text-muted-foreground`}>
+        <div className="px-2 py-1.5">{anio}</div>
+        <div className="relative h-7">
+          {meses.map((m, i) => <div key={m} className="absolute top-1.5 pl-1" style={{ left: `${pos(m, desde, hasta) * 100}%` }}>{MES[i]}</div>)}
         </div>
-        {TIPOS.map((t) => {
-          const filas = acciones.filter((a) => a.tipo === t.id);
-          if (!filas.length) return null;
-          return (
-            <div key={t.id}>
-              <div className="border-b bg-slate-50 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide" style={{ color: t.color }}>{t.label}</div>
-              {filas.map((a) => {
-                const x0 = pos(a.inicio, desde, hasta), x1 = pos(a.fin, desde, hasta);
-                return (
-                  <button key={a.id} type="button" onClick={() => onAbrir(a.id)} className={`${col} w-full border-b text-left hover:bg-slate-50`}>
-                    <div className="truncate px-2 py-1.5" title={a.nombre}>
-                      <span className="font-medium">{a.nombre}</span>
-                      <span className="text-muted-foreground"> · {a.piezas.length} piezas{a.responsable ? ` · ${a.responsable}` : ""}</span>
-                    </div>
-                    <div className="relative h-8">
-                      {rejilla}
-                      <div className="absolute top-1.5 h-5 rounded" style={{ left: `${x0 * 100}%`, width: `max(${(x1 - x0) * 100}%, 6px)`, background: t.color, opacity: a.prioridad === "baja" ? 0.55 : 0.9 }} />
-                      {a.piezas.filter((p) => p.salida).map((p) => (
-                        <span key={p.id} title={`${p.nombre} · ${estadoDe(p.estado).label} · sale ${fmtF(p.salida)}`}
-                          className="absolute top-2.5 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-white"
-                          style={{ left: `${pos(p.salida!, desde, hasta) * 100}%`, background: estadoDe(p.estado).color }} />
-                      ))}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          );
-        })}
-        {!acciones.length && <p className="p-4 text-sm text-muted-foreground">No hay acciones cargadas con estos filtros.</p>}
-        <div className={`${col} border-t-2 bg-muted/40`}>
-          <div className="px-2 py-1.5 font-semibold">Inversión Plan de Medios {anio}<div className="font-normal text-muted-foreground">total · de eso offline (TV, radio, OOH)</div></div>
-          <div className="relative h-10">
-            {MES.map((_, i) => {
-              const ini = `${anio}-${String(i + 1).padStart(2, "0")}-01`;
-              const off = ((bgt[i] ?? 0) * (offPct[i] ?? 0)) / 100;
+      </div>
+      {TIPOS.map((t) => {
+        const filas = acciones.filter((a) => a.tipo === t.id);
+        if (!filas.length) return null;
+        const abierto = abiertos.has(t.id);
+        return (
+          <div key={t.id}>
+            <button type="button" onClick={() => toggle(t.id)} className={`${col} w-full border-b text-left hover:bg-slate-50`} aria-expanded={abierto}>
+              <div className="px-2 py-1.5 text-[13px] font-semibold" style={{ color: t.color }}>{abierto ? "▾" : "▸"} {t.label}</div>
+              <div className="relative h-8">{rejilla}{filas.map((a) => barra(a, t.color, abierto ? 0.25 : 0.85))}</div>
+            </button>
+            {abierto && filas.map((a) => {
+              const d = difusion(a.piezas);
               return (
-                <div key={i} className="absolute top-1 pl-1 tabular-nums" style={{ left: `${pos(ini, desde, hasta) * 100}%` }}>
-                  <div className="font-semibold">{M(bgt[i] ?? 0)}</div>
-                  <div className="text-muted-foreground">{off ? M(off) : ""}</div>
-                </div>
+                <button key={a.id} type="button" onClick={() => onAbrir(a.id)} className={`${col} w-full border-b text-left hover:bg-slate-50`}>
+                  <div className="flex items-center gap-1.5 truncate py-1.5 pl-6 pr-2 text-muted-foreground" title={a.nombre}>
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: t.color }} />
+                    <span className="truncate text-slate-700">{a.nombre}</span>
+                    {d.organico && <span className="shrink-0 rounded bg-slate-100 px-1 text-[10px]">Orgánico</span>}
+                    {d.pauta && <span className="shrink-0 rounded bg-slate-100 px-1 text-[10px]">Pauta</span>}
+                  </div>
+                  <div className="relative h-8">
+                    {rejilla}
+                    {barra(a, t.color, a.prioridad === "baja" ? 0.55 : 0.9)}
+                    {t.id !== "consideracion" && a.piezas.filter((p) => p.salida).map((p) => (
+                      <span key={p.id} title={`${p.nombre} · ${estadoDe(p.estado).label} · sale ${fmtF(p.salida)}`}
+                        className="absolute top-2.5 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-white"
+                        style={{ left: `${pos(p.salida!, desde, hasta) * 100}%`, background: estadoDe(p.estado).color }} />
+                    ))}
+                  </div>
+                </button>
               );
             })}
           </div>
+        );
+      })}
+      {!acciones.length && <p className="p-4 text-sm text-muted-foreground">No hay acciones cargadas con estos filtros.</p>}
+      <div className={`${col} border-t-2 bg-muted/40`}>
+        <div className="px-2 py-1.5 font-semibold">Inversión Plan de Medios<div className="font-normal text-muted-foreground">total · offline</div></div>
+        <div className="relative h-10">
+          {meses.map((m, i) => {
+            const off = ((bgt[i] ?? 0) * (offPct[i] ?? 0)) / 100;
+            return (
+              <div key={m} className="absolute top-1 pl-1 tabular-nums" style={{ left: `${pos(m, desde, hasta) * 100}%` }}>
+                <div className="font-semibold">{M(bgt[i] ?? 0)}</div>
+                <div className="text-muted-foreground">{off ? M(off) : ""}</div>
+              </div>
+            );
+          })}
         </div>
       </div>
-      <Leyenda />
-    </div>
-  );
-}
-
-function Leyenda() {
-  return (
-    <div className="flex flex-wrap gap-3 border-t px-2 py-1.5 text-[11px] text-muted-foreground">
-      <span>Barras = período de la acción · puntos = salida de cada pieza:</span>
-      {ESTADOS.map((e) => <span key={e.id} className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full" style={{ background: e.color }} />{e.label}</span>)}
-      <span className="flex items-center gap-1"><span className="h-3 border-l-2 border-red-400" />Hoy</span>
+      <div className="flex flex-wrap gap-3 border-t px-2 py-1.5 text-[11px] text-muted-foreground">
+        <span>Tocá un título para ver sus acciones · puntos = salida de cada pieza</span>
+        <span className="flex items-center gap-1"><span className="h-3 border-l-2 border-red-400" />Hoy</span>
+      </div>
     </div>
   );
 }
@@ -205,7 +203,7 @@ function Leyenda() {
 type PiezaCon = Pieza & { accion: Accion };
 
 function Calendario({ anio, acciones, piezas, onAbrir }: { anio: number; acciones: Accion[]; piezas: PiezaCon[]; onAbrir: (id: string) => void }) {
-  const opciones = [`${anio - 1}-12`, ...MES.map((_, i) => `${anio}-${String(i + 1).padStart(2, "0")}`)];
+  const opciones = [...MES.map((_, i) => `${anio}-${String(i + 1).padStart(2, "0")}`)];
   const actual = hoyISO().slice(0, 7);
   const [mes, setMes] = useState(opciones.includes(actual) ? actual : opciones[0]!);
   const ini = `${mes}-01`;
@@ -227,8 +225,8 @@ function Calendario({ anio, acciones, piezas, onAbrir }: { anio: number; accione
           <button key={a.id} type="button" onClick={() => onAbrir(a.id)} className="rounded-full px-2 py-0.5 text-xs text-white" style={{ background: tipoDe(a.tipo).color }}>{a.nombre}</button>
         ))}
       </div>
-      <div className="overflow-x-auto rounded-lg border">
-        <table className="w-full min-w-[1000px] table-fixed text-xs" data-noexcel>
+      <div className="rounded-lg border">
+        <table className="w-full table-fixed text-xs" data-noexcel>
           <thead className="bg-muted/60 text-muted-foreground">
             <tr><th className="w-36 px-2 py-1.5 text-left font-medium">Canal</th>{semanas.map((s) => <th key={s} className="px-2 py-1.5 text-left font-medium">Semana del {fmtF(s)}</th>)}</tr>
           </thead>
