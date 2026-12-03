@@ -29,7 +29,7 @@ export function difusion(piezas: Pick<Pieza, "canal">[]): { organico: boolean; p
 
 export const PRIORIDADES = ["alta", "media", "baja"] as const;
 export type Prioridad = (typeof PRIORIDADES)[number];
-export const CATEGORIAS = ["Brand", "Lavado", "Refrigeración", "Cocción"] as const;
+export const CATEGORIAS = ["Brand", "Lavado", "Refrigeración", "Cocción", "Retail"] as const;
 
 export interface Pieza {
   id: string;
