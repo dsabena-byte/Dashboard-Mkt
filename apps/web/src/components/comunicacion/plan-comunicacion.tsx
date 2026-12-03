@@ -182,7 +182,7 @@ function Gantt({ anio, acciones, bgt, offPct, onAbrir }: { anio: number; accione
         return (
           <div key={t.id}>
             <button type="button" onClick={() => toggle(t.id)} className={`${col} w-full border-b text-left hover:bg-slate-50`} aria-expanded={abierto}>
-              <div className="px-2 py-1.5 text-[13px] font-semibold uppercase" style={{ color: t.color }}>{abierto ? "▾" : "▸"} {t.label}</div>
+              <div className="px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wide" style={{ color: t.color }}>{abierto ? "▾" : "▸"} {t.label}</div>
               <div className="relative h-9">{rejilla}{filas.map((a) => barra(a, t.color, abierto ? 0.25 : 0.85))}</div>
             </button>
             {abierto && filas.map((a) => {
@@ -215,14 +215,14 @@ function Gantt({ anio, acciones, bgt, offPct, onAbrir }: { anio: number; accione
       })}
       {!acciones.length && <p className="p-4 text-sm text-muted-foreground">No hay acciones cargadas con estos filtros.</p>}
       <div className={`${col} border-t-2 bg-muted/40`}>
-        <div className="px-2 py-1.5 font-semibold">Inversión Plan de Medios<div className="font-normal text-muted-foreground">total · offline</div></div>
-        <div className="relative h-10">
+        <div className="px-2 py-1.5 font-semibold">Inversión Plan de Medios<div className="font-normal text-muted-foreground">Digital</div><div className="font-normal text-muted-foreground">Offline</div></div>
+        <div className="relative h-14">
           {meses.map((m, i) => {
             const off = ((bgt[i] ?? 0) * (offPct[i] ?? 0)) / 100;
             return (
-              <div key={m} className="absolute top-1 pl-1 tabular-nums" style={{ left: `${pos(m, desde, hasta) * 100}%` }}>
-                <div className="font-semibold">{M(bgt[i] ?? 0)}</div>
-                <div className="text-muted-foreground">{off ? M(off) : ""}</div>
+              <div key={m} className="absolute top-[22px] pl-1 tabular-nums leading-4" style={{ left: `${pos(m, desde, hasta) * 100}%` }}>
+                <div className="font-semibold">{M((bgt[i] ?? 0) - off)}</div>
+                <div className="font-semibold text-slate-500">{M(off)}</div>
               </div>
             );
           })}
