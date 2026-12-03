@@ -3,10 +3,10 @@
 
 export const TIPOS = [
   { id: "lanzamiento", label: "Campaña Lanzamientos", color: "#2563eb" },
-  { id: "marca", label: "Campaña Branding", color: "#0f172a" },
   { id: "consideracion", label: "Contenidos UGC/Influencers", color: "#0d9488" },
-  { id: "promo", label: "Promociones", color: "#d97706" },
-  { id: "evento", label: "Eventos", color: "#9333ea" },
+  { id: "marca", label: "Campaña Branding", color: "#0f172a" },
+  { id: "ecommerce", label: "Campaña Ecommerce", color: "#d97706" },
+  { id: "evento", label: "Eventos", color: "#0ea5e9" },
 ] as const;
 export type TipoAccion = (typeof TIPOS)[number]["id"];
 
