@@ -139,7 +139,6 @@ function Gantt({ anio, acciones, bgt, offPct, onAbrir }: { anio: number; accione
   };
   const col = "grid grid-cols-[270px_1fr]";
   const anual = bgt.reduce((x, y) => x + (y ?? 0), 0);
-  const offAnual = bgt.reduce((x, y, i) => x + ((y ?? 0) * (offPct[i] ?? 0)) / 100, 0);
   const toggle = (id: string) => setAbiertos((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   return (
     <div className="rounded-lg border text-xs">
@@ -212,7 +211,6 @@ function Gantt({ anio, acciones, bgt, offPct, onAbrir }: { anio: number; accione
       </div>
       <div className="flex flex-wrap gap-4 border-t px-2 py-1.5 text-xs">
         <span>Total inversión: <b>{M(anual)}</b></span>
-        <span>Mix Offline / Digital: <b>{anual ? `${Math.round((offAnual / anual) * 100)}% / ${100 - Math.round((offAnual / anual) * 100)}%` : "—"}</b></span>
       </div>
     </div>
   );
