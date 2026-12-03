@@ -41,6 +41,7 @@ const TREE: NavNode[] = [
     label: "Planes de Acción",
     icon: Layers,
     children: [
+      { type: "link", href: "/comunicacion", label: "Plan de Comunicación", dot: "#0f172a" },
       { type: "link", href: "/performance", label: "Plan de Medios", dot: "#3b82f6" },
       { type: "link", href: "/redes", label: "Redes Sociales", dot: "#14b8a6" },
       { type: "link", href: "/influencia", label: "Mkt de Influencia", dot: "#ec4899" },
