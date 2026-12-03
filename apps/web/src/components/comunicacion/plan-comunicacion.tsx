@@ -189,18 +189,18 @@ function Gantt({ anio, acciones, bgt, offPct, onAbrir }: { anio: number; accione
       })}
       {!acciones.length && <p className="p-4 text-sm text-muted-foreground">No hay acciones cargadas con estos filtros.</p>}
       <div className={`${col} border-t-2 bg-muted/40`}>
-        <div className="px-2 py-1.5 leading-4">
+        <div className="px-2 py-2 leading-6">
           <div className="font-semibold">Inversión Plan de Medios</div>
           <div className="text-slate-600">Digital</div>
           <div className="text-slate-600">Offline</div>
           <div className="text-slate-600">% del total anual</div>
         </div>
-        <div className="relative h-[76px]">
+        <div className="relative h-[112px]">
           {meses.map((m) => <div key={`l${m}`} className="absolute inset-y-0 border-l border-slate-300" style={{ left: `${pos(m, desde, hasta) * 100}%` }} />)}
           {meses.map((m, i) => {
             const tot = bgt[i] ?? 0, off = (tot * (offPct[i] ?? 0)) / 100;
             return (
-              <div key={m} className="absolute top-1.5 -translate-x-1/2 text-center tabular-nums leading-4" style={{ left: `${((pos(m, desde, hasta) + (i < 11 ? pos(meses[i + 1]!, desde, hasta) : 1)) / 2) * 100}%` }}>
+              <div key={m} className="absolute top-2 -translate-x-1/2 text-center tabular-nums leading-6" style={{ left: `${((pos(m, desde, hasta) + (i < 11 ? pos(meses[i + 1]!, desde, hasta) : 1)) / 2) * 100}%` }}>
                 <div className="font-semibold">{M(tot)}</div>
                 <div className="text-slate-600">{M(tot - off)}</div>
                 <div className="text-slate-600">{M(off)}</div>
