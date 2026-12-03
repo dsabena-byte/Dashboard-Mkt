@@ -380,3 +380,10 @@ causa raíz · qué se hizo.
 - **Causa (verificada en el log del run 45277111214):** falló solo la fase `edad` de 2026-09 con `Graph 403 "Application request limit reached", code 4` = límite de pedidos de la app de Meta (temporal). El token está bien. El watchdog lo leía como credencial por `403|OAuthException` y no reintentaba.
 - **Fix:** `watchdog.sh` `causa_de` detecta «request limit reached / too many calls / rate limit / 429» antes que credencial → `temporal` (se reintenta solo). PR #1106 (mergeado).
 - **Acción:** rerun del run 45277111214 → `success` (24-nov ~12:12 UTC).
+
+## 2026-12-03 (UTC) — seo-sync: timeout + reanudación que no reanudaba
+- **Proceso:** `seo-sync.yml`, Issue #1139 (watchdog 3-dic 07:25).
+- **Causa (verificada en los logs):** curl exit 28 (bloque > 300 s) en el run 46802927113 (2-dic, cortó en el bloque 120, 120 keywords guardadas con fecha 2026-12-02) y en el relanzamiento 47057763359 (3-dic, cortó en el bloque 60). El relanzamiento NO reanudó: respondió `fecha 2026-12-03, yaHechas 0` → recompró 60 keywords y dejó la foto 2026-12-03 parcial (60/489). Causa probable [sin verificar en Supabase]: la consulta «última foto del mes» (misma URL todo el mes) sin `cache: "no-store"` devolvía el `[]` cacheado (mismo síntoma que el token de Google del 10-nov).
+- **Fix:** PR #1141 (mergeado): `cache: "no-store"` en la lectura; cola Standard hasta 150 s y sin lotes /live después de 230 s (`saltadas` en la respuesta, lo completa la reanudación).
+- **Acción:** NO relanzado por el agente (pago, ya se relanzó 1 vez hoy). El próximo relanzamiento debería responder `fecha 2026-12-03` con `yaHechas > 0` en el bloque 0; si dice `yaHechas 0`, la hipótesis de la caché es falsa → no relanzar más y revisar.
+- **CB Sell In (ventas FC + BO):** 42 h sin carga (esperado 24 h). Carga manual (Excel «FC + BO 2026 - Hanna» → Office Script) → pendiente humano, comentado en el Issue.
