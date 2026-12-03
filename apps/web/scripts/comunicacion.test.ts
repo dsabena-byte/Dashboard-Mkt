@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { diasA, lunes, pos, sanearAccion, sanearPieza, vencida } from "../src/lib/comunicacion-core";
+import { diasA, lanzamientoDe, lunes, pos, sanearAccion, sanearPieza, vencida } from "../src/lib/comunicacion-core";
 
 assert.equal(lunes("2027-01-06"), "2027-01-04");
 assert.equal(lunes("2027-01-04"), "2027-01-04");
@@ -20,4 +20,11 @@ assert.ok("error" in sanearPieza({ nombre: "Spot", accion_id: id, link: "javascr
 assert.ok("error" in sanearPieza({ nombre: "Spot", accion_id: "x" }));
 const p = sanearPieza({ nombre: "Spot", accion_id: id, estado: "al_aire", salida: "", entrega: "2027-03-01" });
 assert.ok("value" in p && p.value.estado === "al_aire" && p.value.salida === null && p.value.entrega === "2027-03-01");
+// Foto solo del bucket propio; contenido ↔ lanzamiento por producto.
+assert.ok("error" in sanearAccion({ nombre: "X", inicio: "2027-01-01", fin: "2027-01-02", imagen: "https://evil.com/x.jpg" }));
+assert.ok("value" in sanearAccion({ nombre: "X", inicio: "2027-01-01", fin: "2027-01-02", imagen: "https://a.supabase.co/storage/v1/object/public/contenido-uploads/c/1.jpg" }));
+const L = [{ tipo: "lanzamiento" as const, producto: "Shoe Washer", nombre: "Shoe Washer" }, { tipo: "lanzamiento" as const, producto: null, nombre: "SED100" }];
+assert.equal(lanzamientoDe({ tipo: "consideracion", producto: "shoe washer ", nombre: "c" }, L), L[0]);
+assert.equal(lanzamientoDe({ tipo: "consideracion", producto: "SED100", nombre: "c" }, L), L[1]);
+assert.equal(lanzamientoDe({ tipo: "consideracion", producto: null, nombre: "c" }, L), null);
 console.log("comunicacion OK");
