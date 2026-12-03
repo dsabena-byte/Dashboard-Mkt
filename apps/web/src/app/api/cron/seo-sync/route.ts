@@ -55,7 +55,10 @@ async function serp(keyword: string): Promise<SerpTask | undefined> {
 
 async function sbGet<T>(path: string): Promise<T> {
   const key = env("SUPABASE_SERVICE_ROLE_KEY");
-  const res = await fetch(`${env("NEXT_PUBLIC_SUPABASE_URL")}/rest/v1/${path}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+  const res = await fetch(`${env("NEXT_PUBLIC_SUPABASE_URL")}/rest/v1/${path}`, {
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
+    cache: "no-store", // dic-2026: cacheada, la URL «foto de este mes» devolvía [] viejo y la reanudación compraba todo de nuevo
+  });
   if (!res.ok) throw new Error(`Supabase seo_rankings (lectura): ${res.status} ${(await res.text()).slice(0, 300)}`);
   return (await res.json()) as T;
 }
@@ -90,6 +93,7 @@ export async function GET(request: Request) {
   const chunk = universo.slice(offset, offset + limit);
   const force = url.searchParams.get("force") === "1";
   const now = new Date().toISOString();
+  const t0 = Date.now();
 
   const out: Record<string, unknown> = { total: universo.length, offset, limit };
   try {
@@ -134,7 +138,7 @@ export async function GET(request: Request) {
     let pendientes = slice;
     if (usarColaStandard() && slice.length) {
       try {
-        const got = await dfsSerpStandard<SerpItems[number]>(slice.map((k) => serpTask(k.keyword)), Date.now() + 180_000);
+        const got = await dfsSerpStandard<SerpItems[number]>(slice.map((k) => serpTask(k.keyword)), t0 + 150_000);
         for (const kw of slice) { const items = got.get(kw.keyword); if (items) { pushRows(kw, items); viaStandard++; } }
         pendientes = slice.filter((kw) => !got.has(kw.keyword));
       } catch (e) {
@@ -145,7 +149,10 @@ export async function GET(request: Request) {
     // Las llamadas SERP live (depth 100) tardan ~6s c/u → batches CONCURRENTES.
     const CONCURRENCY = 8;
     let sinSaldo = false;
+    // shortcut: lo que no entra antes de 230 s queda sin filas (cada lote tarda ≤45 s; Vercel corta a 300 s) y lo completa la reanudación.
+    let saltadas = 0;
     for (let i = 0; i < pendientes.length && !sinSaldo; i += CONCURRENCY) {
+      if (Date.now() - t0 > 230_000) { saltadas = pendientes.length - i; break; }
       const batch = pendientes.slice(i, i + CONCURRENCY);
       const tasks = await Promise.all(
         batch.map(async (kw) => {
@@ -160,7 +167,8 @@ export async function GET(request: Request) {
       for (const { kw, task } of tasks) pushRows(kw, task?.result?.[0]?.items ?? []);
     }
     out.viaStandard = viaStandard;
-    out.viaLive = pendientes.length;
+    out.viaLive = pendientes.length - saltadas;
+    out.saltadas = saltadas;
     if (sinSaldo) throw new Error("DataForSEO sin saldo (Payment Required) — cargá fondos");
     await sbUpsert(rows);
     out.filas = rows.length;
