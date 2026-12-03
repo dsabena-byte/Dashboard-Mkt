@@ -189,9 +189,9 @@ function Gantt({ anio, acciones, bgt, offPct, onAbrir }: { anio: number; accione
       <div className={`${col} border-t-2 bg-muted/40`}>
         <div className="px-2 py-1.5 leading-4">
           <div className="font-semibold">Inversión Plan de Medios</div>
-          <div className="text-muted-foreground">Digital</div>
-          <div className="text-muted-foreground">Offline</div>
-          <div className="text-muted-foreground">% del total anual</div>
+          <div className="text-slate-600">Digital</div>
+          <div className="text-slate-600">Offline</div>
+          <div className="text-slate-600">% del total anual</div>
         </div>
         <div className="relative h-[76px]">
           {meses.map((m, i) => {
@@ -199,9 +199,9 @@ function Gantt({ anio, acciones, bgt, offPct, onAbrir }: { anio: number; accione
             return (
               <div key={m} className="absolute top-1.5 pl-1 tabular-nums leading-4" style={{ left: `${pos(m, desde, hasta) * 100}%` }}>
                 <div className="font-semibold">{M(tot)}</div>
-                <div>{M(tot - off)}</div>
-                <div className="text-slate-500">{M(off)}</div>
-                <div className="text-slate-500">{anual ? `${((tot / anual) * 100).toLocaleString("es-AR", { maximumFractionDigits: 1 })}%` : "—"}</div>
+                <div className="text-slate-600">{M(tot - off)}</div>
+                <div className="text-slate-600">{M(off)}</div>
+                <div className="text-slate-600">{anual ? `${((tot / anual) * 100).toLocaleString("es-AR", { maximumFractionDigits: 1 })}%` : "—"}</div>
               </div>
             );
           })}
