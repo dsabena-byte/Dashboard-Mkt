@@ -51,7 +51,8 @@ export interface Accion {
   nombre: string;
   tipo: TipoAccion;
   categoria: string | null;
-  producto: string | null;
+  producto: string | null; // en contenidos: el producto del lanzamiento al que se conecta
+  imagen: string | null; // foto chiquita (bucket público contenido-uploads)
   inicio: string; // YYYY-MM-DD
   fin: string;
   prioridad: Prioridad;
@@ -73,12 +74,15 @@ export function sanearAccion(b: Record<string, unknown>): { error: string } | { 
   const inicio = fecha(b.inicio), fin = fecha(b.fin);
   if (!inicio || !fin) return { error: "Fechas de inicio y fin inválidas." };
   if (fin < inicio) return { error: "La fecha de fin es anterior al inicio." };
+  const imagen = txt(b.imagen, 600);
+  if (imagen && !/^https:\/\/[^/]+\/storage\/v1\/object\/public\/contenido-uploads\//i.test(imagen)) return { error: "La foto tiene que subirse desde el formulario." };
   return {
     value: {
       nombre,
       tipo: de(b.tipo, TIPOS.map((t) => t.id), "consideracion"),
       categoria: txt(b.categoria, 40),
       producto: txt(b.producto, 80),
+      imagen,
       inicio, fin,
       prioridad: de(b.prioridad, PRIORIDADES, "media"),
       responsable: txt(b.responsable, 80),
@@ -130,4 +134,11 @@ export function lunes(f: string): string {
   const d = new Date(`${f}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
   return d.toISOString().slice(0, 10);
+}
+
+/** Lanzamiento al que se conecta un contenido: mismo producto (o nombre) que el lanzamiento. */
+export function lanzamientoDe<T extends Pick<Accion, "tipo" | "producto" | "nombre">>(a: T, acciones: T[]): T | null {
+  if (a.tipo === "lanzamiento" || !a.producto) return null;
+  const k = a.producto.trim().toLowerCase();
+  return acciones.find((l) => l.tipo === "lanzamiento" && (l.producto ?? l.nombre).trim().toLowerCase() === k) ?? null;
 }

@@ -1,8 +1,8 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  CANALES, CATEGORIAS, ESTADOS, PRIORIDADES, TIPOS, diasA, difusion, lunes, pos, vencida,
+  CANALES, CATEGORIAS, ESTADOS, PRIORIDADES, TIPOS, diasA, difusion, lanzamientoDe, lunes, pos, vencida,
   type Accion, type Pieza, type Prioridad, type TipoAccion,
 } from "@/lib/comunicacion-core";
 
@@ -102,7 +102,7 @@ export function PlanComunicacion({ vista, anio, acciones, editor, bgt, offPct, m
       {form && (
         <Modal titulo={form.v.id ? "Editar" : form.ent === "accion" ? "Nueva acción" : "Nueva pieza"} onCerrar={() => { setForm(null); setError(null); }}>
           {form.ent === "accion"
-            ? <AccionForm v={form.v} mediosPlan={mediosPlan} responsables={responsables} guardando={guardando} error={error}
+            ? <AccionForm v={form.v} acciones={acciones} mediosPlan={mediosPlan} responsables={responsables} guardando={guardando} error={error}
                 onGuardar={(v) => guardar(v.id ? "PATCH" : "POST", { entidad: "accion", ...v })}
                 onBorrar={form.v.id ? async () => { if (confirm("¿Borrar la acción y todas sus piezas?") && await guardar("DELETE", { entidad: "accion", id: form.v.id })) setAbierta(null); } : undefined} />
             : <PiezaForm v={form.v} responsables={responsables} guardando={guardando} error={error}
@@ -115,26 +115,60 @@ export function PlanComunicacion({ vista, anio, acciones, editor, bgt, offPct, m
 }
 
 // ───────────────────────── Plan anual (Gantt) ─────────────────────────
+/** Foto chiquita de un lanzamiento; sin foto, la inicial. También marca a los contenidos conectados. */
+function Miniatura({ a, color }: { a: Pick<Accion, "nombre" | "imagen">; color: string }) {
+  return a.imagen
+    // eslint-disable-next-line @next/next/no-img-element
+    ? <img src={a.imagen} alt="" className="h-6 w-6 shrink-0 rounded object-cover ring-1 ring-slate-200" />
+    : <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-[10px] font-bold text-white" style={{ background: color }}>{a.nombre.slice(0, 2).toUpperCase()}</span>;
+}
+
 function Gantt({ anio, acciones, bgt, offPct, onAbrir }: { anio: number; acciones: Accion[]; bgt: number[]; offPct: number[]; onAbrir: (id: string) => void }) {
   const desde = `${anio}-01-01`, hasta = `${anio}-12-31`;
   const meses = MES.map((_, i) => `${anio}-${String(i + 1).padStart(2, "0")}-01`);
   const [abiertos, setAbiertos] = useState<Set<string>>(new Set());
+  const caja = useRef<HTMLDivElement>(null);
+  const [lineas, setLineas] = useState<{ d: string; color: string }[]>([]);
   const hoy = hoyISO();
   const xHoy = hoy >= desde && hoy <= hasta ? pos(hoy, desde, hasta) : null;
+  const colorLanz = tipoDe("lanzamiento").color;
+  const pares = acciones.flatMap((a) => { const l = lanzamientoDe(a, acciones); return l ? [[l.id, a.id] as const] : []; });
+
+  // Línea de cada lanzamiento (arriba) a sus contenidos (abajo), cuando las dos filas están abiertas.
+  useLayoutEffect(() => {
+    const el = caja.current;
+    if (!el) return;
+    const medir = () => {
+      const base = el.getBoundingClientRect();
+      const r = (id: string) => el.querySelector(`[data-bar="${id}"]`)?.getBoundingClientRect();
+      setLineas(pares.flatMap(([lid, cid]) => {
+        const l = r(lid), c = r(cid);
+        if (!l || !c) return [];
+        const x1 = l.left - base.left + 3, y1 = l.bottom - base.top, x2 = c.left - base.left + 3, y2 = c.top - base.top, m = (y1 + y2) / 2;
+        return [{ d: `M${x1},${y1} C${x1},${m} ${x2},${m} ${x2},${y2}`, color: colorLanz }];
+      }));
+    };
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [abiertos, acciones]);
+
   const rejilla = (
     <div className="pointer-events-none absolute inset-0">
       {meses.map((m) => <div key={m} className="absolute inset-y-0 border-l border-slate-100" style={{ left: `${pos(m, desde, hasta) * 100}%` }} />)}
       {xHoy != null && <div className="absolute inset-y-0 border-l-2 border-red-400" style={{ left: `${xHoy * 100}%` }} />}
     </div>
   );
-  const barra = (a: Accion, color: string, opacidad: number) => {
+  const barra = (a: Accion, color: string, opacidad: number, marcar = false) => {
     const x0 = pos(a.inicio, desde, hasta), x1 = pos(a.fin, desde, hasta);
-    return <div key={a.id} className="absolute top-1.5 h-5 rounded" style={{ left: `${x0 * 100}%`, width: `max(${(x1 - x0) * 100}%, 6px)`, background: color, opacity: opacidad }} />;
+    return <div key={a.id} data-bar={marcar ? a.id : undefined} className="absolute top-2 h-5 rounded" style={{ left: `${x0 * 100}%`, width: `max(${(x1 - x0) * 100}%, 6px)`, background: color, opacity: opacidad }} />;
   };
-  const col = "grid grid-cols-[220px_1fr]";
+  const col = "grid grid-cols-[230px_1fr]";
   const toggle = (id: string) => setAbiertos((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   return (
-    <div className="rounded-lg border text-xs">
+    <div ref={caja} className="relative rounded-lg border text-xs">
       <div className={`${col} border-b bg-muted/60 font-medium text-muted-foreground`}>
         <div className="px-2 py-1.5">{anio}</div>
         <div className="relative h-7">
@@ -148,25 +182,28 @@ function Gantt({ anio, acciones, bgt, offPct, onAbrir }: { anio: number; accione
         return (
           <div key={t.id}>
             <button type="button" onClick={() => toggle(t.id)} className={`${col} w-full border-b text-left hover:bg-slate-50`} aria-expanded={abierto}>
-              <div className="px-2 py-1.5 text-[13px] font-semibold" style={{ color: t.color }}>{abierto ? "▾" : "▸"} {t.label}</div>
-              <div className="relative h-8">{rejilla}{filas.map((a) => barra(a, t.color, abierto ? 0.25 : 0.85))}</div>
+              <div className="px-2 py-1.5 text-[13px] font-semibold uppercase" style={{ color: t.color }}>{abierto ? "▾" : "▸"} {t.label}</div>
+              <div className="relative h-9">{rejilla}{filas.map((a) => barra(a, t.color, abierto ? 0.25 : 0.85))}</div>
             </button>
             {abierto && filas.map((a) => {
               const d = difusion(a.piezas);
+              const ref = a.tipo === "lanzamiento" ? a : lanzamientoDe(a, acciones);
+              const cat = a.categoria ?? ref?.categoria;
               return (
                 <button key={a.id} type="button" onClick={() => onAbrir(a.id)} className={`${col} w-full border-b text-left hover:bg-slate-50`}>
-                  <div className="flex items-center gap-1.5 truncate py-1.5 pl-6 pr-2 text-muted-foreground" title={a.nombre}>
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: t.color }} />
-                    <span className="truncate text-slate-700">{a.nombre}</span>
+                  <div className="flex items-center gap-1.5 truncate py-1 pl-5 pr-2 text-muted-foreground" title={a.nombre}>
+                    {ref ? <Miniatura a={ref} color={colorLanz} /> : <span className="mx-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: t.color }} />}
+                    <span className="truncate uppercase text-slate-700">{a.nombre}</span>
+                    {cat && <span className="shrink-0 rounded border border-slate-200 px-1 text-[10px] text-slate-600">{cat === "Refrigeración" ? "Refri" : cat}</span>}
                     {d.organico && <span className="shrink-0 rounded bg-slate-100 px-1 text-[10px]">Orgánico</span>}
                     {d.pauta && <span className="shrink-0 rounded bg-slate-100 px-1 text-[10px]">Pauta</span>}
                   </div>
-                  <div className="relative h-8">
+                  <div className="relative h-9">
                     {rejilla}
-                    {barra(a, t.color, a.prioridad === "baja" ? 0.55 : 0.9)}
+                    {barra(a, t.color, a.prioridad === "baja" ? 0.55 : 0.9, true)}
                     {t.id !== "consideracion" && a.piezas.filter((p) => p.salida).map((p) => (
                       <span key={p.id} title={`${p.nombre} · ${estadoDe(p.estado).label} · sale ${fmtF(p.salida)}`}
-                        className="absolute top-2.5 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-white"
+                        className="absolute top-3 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-white"
                         style={{ left: `${pos(p.salida!, desde, hasta) * 100}%`, background: estadoDe(p.estado).color }} />
                     ))}
                   </div>
@@ -192,9 +229,12 @@ function Gantt({ anio, acciones, bgt, offPct, onAbrir }: { anio: number; accione
         </div>
       </div>
       <div className="flex flex-wrap gap-3 border-t px-2 py-1.5 text-[11px] text-muted-foreground">
-        <span>Tocá un título para ver sus acciones · puntos = salida de cada pieza</span>
+        <span>Tocá un título para ver sus acciones · la misma foto y la línea punteada unen cada lanzamiento con sus contenidos · puntos = salida de cada pieza</span>
         <span className="flex items-center gap-1"><span className="h-3 border-l-2 border-red-400" />Hoy</span>
       </div>
+      <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
+        {lineas.map((l, i) => <path key={i} d={l.d} fill="none" stroke={l.color} strokeWidth={1.5} strokeDasharray="4 3" opacity={0.7} />)}
+      </svg>
     </div>
   );
 }
@@ -360,8 +400,8 @@ function Acciones({ guardando, error, onBorrar }: { guardando: boolean; error: s
   );
 }
 
-function AccionForm({ v: v0, mediosPlan, responsables, guardando, error, onGuardar, onBorrar }: {
-  v: Partial<Accion>; mediosPlan: string[]; responsables: string[]; guardando: boolean; error: string | null; onGuardar: (v: Partial<Accion>) => void; onBorrar?: () => void;
+function AccionForm({ v: v0, acciones, mediosPlan, responsables, guardando, error, onGuardar, onBorrar }: {
+  v: Partial<Accion>; acciones: Accion[]; mediosPlan: string[]; responsables: string[]; guardando: boolean; error: string | null; onGuardar: (v: Partial<Accion>) => void; onBorrar?: () => void;
 }) {
   const [v, setV] = useState(v0);
   const set = (p: Partial<Accion>) => setV((x) => ({ ...x, ...p }));
@@ -374,8 +414,16 @@ function AccionForm({ v: v0, mediosPlan, responsables, guardando, error, onGuard
         <Campo label="Inicio"><input type="date" className={input} value={v.inicio ?? ""} onChange={(e) => set({ inicio: e.target.value })} required /></Campo>
         <Campo label="Fin"><input type="date" className={input} value={v.fin ?? ""} onChange={(e) => set({ fin: e.target.value })} required /></Campo>
         <Campo label="Categoría"><select className={input} value={v.categoria ?? ""} onChange={(e) => set({ categoria: e.target.value || null })}><option value="">—</option>{CATEGORIAS.map((c) => <option key={c}>{c}</option>)}</select></Campo>
-        <Campo label="Producto / modelo"><input className={input} value={v.producto ?? ""} onChange={(e) => set({ producto: e.target.value })} /></Campo>
+        {v.tipo === "lanzamiento"
+          ? <Campo label="Producto / modelo"><input className={input} value={v.producto ?? ""} onChange={(e) => set({ producto: e.target.value })} /></Campo>
+          : <Campo label="Lanzamiento relacionado">
+              <select className={input} value={v.producto ?? ""} onChange={(e) => set({ producto: e.target.value || null })}>
+                <option value="">—</option>
+                {acciones.filter((l) => l.tipo === "lanzamiento").map((l) => <option key={l.id} value={l.producto ?? l.nombre}>{l.nombre}</option>)}
+              </select>
+            </Campo>}
       </div>
+      {v.tipo === "lanzamiento" && <Foto v={v} onChange={(imagen) => set({ imagen })} />}
       <Campo label="Responsable"><Responsable value={v.responsable ?? ""} opciones={responsables} onChange={(r) => set({ responsable: r })} /></Campo>
       {mediosPlan.length > 0 && (
         <Campo label="Medios del Plan de Medios que usa">
@@ -390,6 +438,36 @@ function AccionForm({ v: v0, mediosPlan, responsables, guardando, error, onGuard
       <Campo label="Notas"><textarea className={input} rows={3} value={v.notas ?? ""} onChange={(e) => set({ notas: e.target.value })} /></Campo>
       <Acciones guardando={guardando} error={error} onBorrar={onBorrar} />
     </form>
+  );
+}
+
+function Foto({ v, onChange }: { v: Partial<Accion>; onChange: (url: string | null) => void }) {
+  const [subiendo, setSubiendo] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  async function subir(f: File) {
+    setSubiendo(true); setErr(null);
+    try {
+      const r = await fetch("/api/contenido/calendario/upload-url", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: v.id ?? "comunicacion", kind: "imagen", filename: f.name }) });
+      const j = (await r.json()) as { ok?: boolean; uploadUrl?: string; publicUrl?: string; error?: string };
+      if (!j.ok || !j.uploadUrl || !j.publicUrl) throw new Error(j.error ?? "No se pudo subir");
+      const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+      const put = await fetch(j.uploadUrl, { method: "PUT", headers: { apikey: anon, Authorization: `Bearer ${anon}`, "Content-Type": f.type || "image/jpeg", "x-upsert": "true" }, body: f });
+      if (!put.ok) throw new Error(`Error ${put.status} al subir`);
+      onChange(j.publicUrl);
+    } catch (e) { setErr(e instanceof Error ? e.message : "Error"); }
+    finally { setSubiendo(false); }
+  }
+  return (
+    <Campo label="Foto del producto">
+      <div className="flex items-center gap-2">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {v.imagen && <img src={v.imagen} alt="" className="h-12 w-12 rounded object-cover ring-1 ring-slate-200" />}
+        <input type="file" accept="image/jpeg,image/png,image/webp" disabled={subiendo} className="text-xs" onChange={(e) => { const f = e.target.files?.[0]; if (f) void subir(f); }} />
+        {v.imagen && <button type="button" className="text-xs text-red-700" onClick={() => onChange(null)}>Quitar</button>}
+        {subiendo && <span className="text-xs text-muted-foreground">Subiendo…</span>}
+      </div>
+      {err && <p className="text-xs text-red-700">{err}</p>}
+    </Campo>
   );
 }
 
