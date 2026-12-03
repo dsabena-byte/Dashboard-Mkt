@@ -138,6 +138,8 @@ function Gantt({ anio, acciones, bgt, offPct, onAbrir }: { anio: number; accione
     return <div key={a.id} className="absolute top-2 h-5 rounded" style={{ left: `${x0 * 100}%`, width: `max(${(x1 - x0) * 100}%, 6px)`, background: color, opacity: opacidad }} />;
   };
   const col = "grid grid-cols-[270px_1fr]";
+  const anual = bgt.reduce((x, y) => x + (y ?? 0), 0);
+  const offAnual = bgt.reduce((x, y, i) => x + ((y ?? 0) * (offPct[i] ?? 0)) / 100, 0);
   const toggle = (id: string) => setAbiertos((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   return (
     <div className="rounded-lg border text-xs">
@@ -194,10 +196,11 @@ function Gantt({ anio, acciones, bgt, offPct, onAbrir }: { anio: number; accione
           <div className="text-slate-600">% del total anual</div>
         </div>
         <div className="relative h-[76px]">
+          {meses.map((m) => <div key={`l${m}`} className="absolute inset-y-0 border-l border-slate-300" style={{ left: `${pos(m, desde, hasta) * 100}%` }} />)}
           {meses.map((m, i) => {
-            const tot = bgt[i] ?? 0, off = (tot * (offPct[i] ?? 0)) / 100, anual = bgt.reduce((x, y) => x + (y ?? 0), 0);
+            const tot = bgt[i] ?? 0, off = (tot * (offPct[i] ?? 0)) / 100;
             return (
-              <div key={m} className="absolute top-1.5 pl-1 tabular-nums leading-4" style={{ left: `${pos(m, desde, hasta) * 100}%` }}>
+              <div key={m} className="absolute top-1.5 -translate-x-1/2 text-center tabular-nums leading-4" style={{ left: `${((pos(m, desde, hasta) + (i < 11 ? pos(meses[i + 1]!, desde, hasta) : 1)) / 2) * 100}%` }}>
                 <div className="font-semibold">{M(tot)}</div>
                 <div className="text-slate-600">{M(tot - off)}</div>
                 <div className="text-slate-600">{M(off)}</div>
@@ -207,9 +210,9 @@ function Gantt({ anio, acciones, bgt, offPct, onAbrir }: { anio: number; accione
           })}
         </div>
       </div>
-      <div className="flex flex-wrap gap-3 border-t px-2 py-1.5 text-[11px] text-muted-foreground">
-        <span>Tocá un título para ver sus acciones · puntos = salida de cada pieza</span>
-        <span className="flex items-center gap-1"><span className="h-3 border-l-2 border-red-400" />Hoy</span>
+      <div className="flex flex-wrap gap-4 border-t px-2 py-1.5 text-xs">
+        <span>Total inversión: <b>{M(anual)}</b></span>
+        <span>Mix Offline / Digital: <b>{anual ? `${Math.round((offAnual / anual) * 100)}% / ${100 - Math.round((offAnual / anual) * 100)}%` : "—"}</b></span>
       </div>
     </div>
   );
