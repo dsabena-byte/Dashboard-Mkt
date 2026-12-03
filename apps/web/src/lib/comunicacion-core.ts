@@ -2,15 +2,15 @@
 // eventos) y las piezas a producir para cada una, con responsable, fechas, estado y prioridad. Puro / client-safe.
 
 export const TIPOS = [
-  { id: "lanzamiento", label: "Lanzamientos", color: "#2563eb" },
-  { id: "marca", label: "Campañas de marca", color: "#0f172a" },
-  { id: "consideracion", label: "Contenidos de consideración", color: "#0d9488" },
+  { id: "lanzamiento", label: "Campaña Lanzamientos", color: "#2563eb" },
+  { id: "marca", label: "Campaña Branding", color: "#0f172a" },
+  { id: "consideracion", label: "Contenidos UGC/Influencers", color: "#0d9488" },
   { id: "promo", label: "Promociones", color: "#d97706" },
   { id: "evento", label: "Eventos", color: "#9333ea" },
 ] as const;
 export type TipoAccion = (typeof TIPOS)[number]["id"];
 
-export const CANALES = ["TV", "Radio", "OOH / DOOH", "Pauta digital", "RRSS", "Gráfica", "Web / Ecommerce", "Retail / Punto de venta"] as const;
+export const CANALES = ["TV", "Radio", "OOH / DOOH", "Pauta digital", "RRSS orgánico", "Gráfica", "Web / Ecommerce", "Retail / Punto de venta"] as const;
 
 export const ESTADOS = [
   { id: "brief", label: "Brief", color: "#94a3b8" },
@@ -20,6 +20,12 @@ export const ESTADOS = [
   { id: "al_aire", label: "Al aire", color: "#1e3a8a" },
 ] as const;
 export type EstadoPieza = (typeof ESTADOS)[number]["id"];
+
+/** Canales pagos: una acción con alguna pieza en estos lleva pauta. */
+export const CANALES_PAGOS = ["TV", "Radio", "OOH / DOOH", "Pauta digital"];
+export function difusion(piezas: Pick<Pieza, "canal">[]): { organico: boolean; pauta: boolean } {
+  return { organico: piezas.some((p) => p.canal === "RRSS orgánico"), pauta: piezas.some((p) => CANALES_PAGOS.includes(p.canal)) };
+}
 
 export const PRIORIDADES = ["alta", "media", "baja"] as const;
 export type Prioridad = (typeof PRIORIDADES)[number];
@@ -94,7 +100,7 @@ export function sanearPieza(b: Record<string, unknown>): { error: string } | { v
   return {
     value: {
       accion_id, nombre,
-      canal: txt(b.canal, 40) ?? "RRSS",
+      canal: txt(b.canal, 40) ?? "RRSS orgánico",
       formato: txt(b.formato, 80),
       entrega, salida,
       responsable: txt(b.responsable, 80),
