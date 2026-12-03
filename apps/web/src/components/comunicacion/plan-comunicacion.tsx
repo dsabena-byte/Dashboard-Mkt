@@ -1,5 +1,5 @@
 "use client";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   CANALES, CATEGORIAS, ESTADOS, PRIORIDADES, TIPOS, diasA, difusion, lanzamientoDe, lunes, pos, vencida,
@@ -115,60 +115,32 @@ export function PlanComunicacion({ vista, anio, acciones, editor, bgt, offPct, m
 }
 
 // ───────────────────────── Plan anual (Gantt) ─────────────────────────
-/** Foto chiquita de un lanzamiento; sin foto, la inicial. También marca a los contenidos conectados. */
-function Miniatura({ a, color }: { a: Pick<Accion, "nombre" | "imagen">; color: string }) {
-  return a.imagen
-    // eslint-disable-next-line @next/next/no-img-element
-    ? <img src={a.imagen} alt="" className="h-6 w-6 shrink-0 rounded object-cover ring-1 ring-slate-200" />
-    : <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-[10px] font-bold text-white" style={{ background: color }}>{a.nombre.slice(0, 2).toUpperCase()}</span>;
+/** Foto chiquita del lanzamiento (si se cargó). */
+function Foto20({ src }: { src: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} alt="" className="h-6 w-6 shrink-0 rounded object-cover ring-1 ring-slate-200" />;
 }
 
 function Gantt({ anio, acciones, bgt, offPct, onAbrir }: { anio: number; acciones: Accion[]; bgt: number[]; offPct: number[]; onAbrir: (id: string) => void }) {
   const desde = `${anio}-01-01`, hasta = `${anio}-12-31`;
   const meses = MES.map((_, i) => `${anio}-${String(i + 1).padStart(2, "0")}-01`);
   const [abiertos, setAbiertos] = useState<Set<string>>(new Set());
-  const caja = useRef<HTMLDivElement>(null);
-  const [lineas, setLineas] = useState<{ d: string; color: string }[]>([]);
   const hoy = hoyISO();
   const xHoy = hoy >= desde && hoy <= hasta ? pos(hoy, desde, hasta) : null;
-  const colorLanz = tipoDe("lanzamiento").color;
-  const pares = acciones.flatMap((a) => { const l = lanzamientoDe(a, acciones); return l ? [[l.id, a.id] as const] : []; });
-
-  // Línea de cada lanzamiento (arriba) a sus contenidos (abajo), cuando las dos filas están abiertas.
-  useLayoutEffect(() => {
-    const el = caja.current;
-    if (!el) return;
-    const medir = () => {
-      const base = el.getBoundingClientRect();
-      const r = (id: string) => el.querySelector(`[data-bar="${id}"]`)?.getBoundingClientRect();
-      setLineas(pares.flatMap(([lid, cid]) => {
-        const l = r(lid), c = r(cid);
-        if (!l || !c) return [];
-        const x1 = l.left - base.left + 3, y1 = l.bottom - base.top, x2 = c.left - base.left + 3, y2 = c.top - base.top, m = (y1 + y2) / 2;
-        return [{ d: `M${x1},${y1} C${x1},${m} ${x2},${m} ${x2},${y2}`, color: colorLanz }];
-      }));
-    };
-    medir();
-    const ro = new ResizeObserver(medir);
-    ro.observe(el);
-    return () => ro.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [abiertos, acciones]);
-
   const rejilla = (
     <div className="pointer-events-none absolute inset-0">
       {meses.map((m) => <div key={m} className="absolute inset-y-0 border-l border-slate-100" style={{ left: `${pos(m, desde, hasta) * 100}%` }} />)}
       {xHoy != null && <div className="absolute inset-y-0 border-l-2 border-red-400" style={{ left: `${xHoy * 100}%` }} />}
     </div>
   );
-  const barra = (a: Accion, color: string, opacidad: number, marcar = false) => {
+  const barra = (a: Accion, color: string, opacidad: number) => {
     const x0 = pos(a.inicio, desde, hasta), x1 = pos(a.fin, desde, hasta);
-    return <div key={a.id} data-bar={marcar ? a.id : undefined} className="absolute top-2 h-5 rounded" style={{ left: `${x0 * 100}%`, width: `max(${(x1 - x0) * 100}%, 6px)`, background: color, opacity: opacidad }} />;
+    return <div key={a.id} className="absolute top-2 h-5 rounded" style={{ left: `${x0 * 100}%`, width: `max(${(x1 - x0) * 100}%, 6px)`, background: color, opacity: opacidad }} />;
   };
   const col = "grid grid-cols-[230px_1fr]";
   const toggle = (id: string) => setAbiertos((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   return (
-    <div ref={caja} className="relative rounded-lg border text-xs">
+    <div className="rounded-lg border text-xs">
       <div className={`${col} border-b bg-muted/60 font-medium text-muted-foreground`}>
         <div className="px-2 py-1.5">{anio}</div>
         <div className="relative h-7">
@@ -192,15 +164,15 @@ function Gantt({ anio, acciones, bgt, offPct, onAbrir }: { anio: number; accione
               return (
                 <button key={a.id} type="button" onClick={() => onAbrir(a.id)} className={`${col} w-full border-b text-left hover:bg-slate-50`}>
                   <div className="flex items-center gap-1.5 truncate py-1 pl-5 pr-2 text-muted-foreground" title={a.nombre}>
-                    {ref ? <Miniatura a={ref} color={colorLanz} /> : <span className="mx-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: t.color }} />}
-                    <span className="truncate uppercase text-slate-700">{a.nombre}</span>
+                    {a.imagen ? <Foto20 src={a.imagen} /> : <span className="mx-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: t.color }} />}
+                    <span className="truncate text-slate-700">{a.nombre}</span>
                     {cat && <span className="shrink-0 rounded border border-slate-200 px-1 text-[10px] text-slate-600">{cat === "Refrigeración" ? "Refri" : cat}</span>}
                     {d.organico && <span className="shrink-0 rounded bg-slate-100 px-1 text-[10px]">Orgánico</span>}
                     {d.pauta && <span className="shrink-0 rounded bg-slate-100 px-1 text-[10px]">Pauta</span>}
                   </div>
                   <div className="relative h-9">
                     {rejilla}
-                    {barra(a, t.color, a.prioridad === "baja" ? 0.55 : 0.9, true)}
+                    {barra(a, t.color, a.prioridad === "baja" ? 0.55 : 0.9)}
                     {t.id !== "consideracion" && a.piezas.filter((p) => p.salida).map((p) => (
                       <span key={p.id} title={`${p.nombre} · ${estadoDe(p.estado).label} · sale ${fmtF(p.salida)}`}
                         className="absolute top-3 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-white"
@@ -229,12 +201,9 @@ function Gantt({ anio, acciones, bgt, offPct, onAbrir }: { anio: number; accione
         </div>
       </div>
       <div className="flex flex-wrap gap-3 border-t px-2 py-1.5 text-[11px] text-muted-foreground">
-        <span>Tocá un título para ver sus acciones · la misma foto y la línea punteada unen cada lanzamiento con sus contenidos · puntos = salida de cada pieza</span>
+        <span>Tocá un título para ver sus acciones · puntos = salida de cada pieza</span>
         <span className="flex items-center gap-1"><span className="h-3 border-l-2 border-red-400" />Hoy</span>
       </div>
-      <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
-        {lineas.map((l, i) => <path key={i} d={l.d} fill="none" stroke={l.color} strokeWidth={1.5} strokeDasharray="4 3" opacity={0.7} />)}
-      </svg>
     </div>
   );
 }
