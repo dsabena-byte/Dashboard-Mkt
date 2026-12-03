@@ -146,7 +146,7 @@ function Gantt({ anio, acciones, bgt, offPct, onAbrir }: { anio: number; accione
         <div className="px-2 py-1.5">{anio}</div>
         <div className="relative h-7">
           {meses.map((m) => <div key={`l${m}`} className="absolute inset-y-0 border-l border-slate-300" style={{ left: `${pos(m, desde, hasta) * 100}%` }} />)}
-          {meses.map((m, i) => <div key={m} className="absolute top-1.5 -translate-x-1/2 uppercase" style={{ left: `${((pos(m, desde, hasta) + (i < 11 ? pos(meses[i + 1]!, desde, hasta) : 1)) / 2) * 100}%` }}>{MES[i]}</div>)}
+          {meses.map((m, i) => <div key={m} className="absolute top-1.5 -translate-x-1/2 whitespace-nowrap uppercase" style={{ left: `${((pos(m, desde, hasta) + (i < 11 ? pos(meses[i + 1]!, desde, hasta) : 1)) / 2) * 100}%` }}>{MES[i]}</div>)}
         </div>
       </div>
       {TIPOS.map((t) => {
@@ -199,7 +199,7 @@ function Gantt({ anio, acciones, bgt, offPct, onAbrir }: { anio: number; accione
           {meses.map((m, i) => {
             const tot = bgt[i] ?? 0, off = (tot * (offPct[i] ?? 0)) / 100;
             return (
-              <div key={m} className="absolute top-2 -translate-x-1/2 text-center tabular-nums leading-6" style={{ left: `${((pos(m, desde, hasta) + (i < 11 ? pos(meses[i + 1]!, desde, hasta) : 1)) / 2) * 100}%` }}>
+              <div key={m} className="absolute top-2 -translate-x-1/2 whitespace-nowrap text-center tabular-nums leading-6" style={{ left: `${((pos(m, desde, hasta) + (i < 11 ? pos(meses[i + 1]!, desde, hasta) : 1)) / 2) * 100}%` }}>
                 <div className="font-semibold">{M(tot)}</div>
                 <div className="text-slate-600">{M(tot - off)}</div>
                 <div className="text-slate-600">{M(off)}</div>
