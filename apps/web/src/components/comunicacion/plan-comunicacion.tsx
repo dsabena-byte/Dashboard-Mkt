@@ -137,14 +137,14 @@ function Gantt({ anio, acciones, bgt, offPct, onAbrir }: { anio: number; accione
     const x0 = pos(a.inicio, desde, hasta), x1 = pos(a.fin, desde, hasta);
     return <div key={a.id} className="absolute top-2 h-5 rounded" style={{ left: `${x0 * 100}%`, width: `max(${(x1 - x0) * 100}%, 6px)`, background: color, opacity: opacidad }} />;
   };
-  const col = "grid grid-cols-[230px_1fr]";
+  const col = "grid grid-cols-[270px_1fr]";
   const toggle = (id: string) => setAbiertos((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   return (
     <div className="rounded-lg border text-xs">
       <div className={`${col} border-b bg-muted/60 font-medium text-muted-foreground`}>
         <div className="px-2 py-1.5">{anio}</div>
         <div className="relative h-7">
-          {meses.map((m, i) => <div key={m} className="absolute top-1.5 pl-1" style={{ left: `${pos(m, desde, hasta) * 100}%` }}>{MES[i]}</div>)}
+          {meses.map((m, i) => <div key={m} className="absolute top-1.5 -translate-x-1/2 uppercase" style={{ left: `${((pos(m, desde, hasta) + (i < 11 ? pos(meses[i + 1]!, desde, hasta) : 1)) / 2) * 100}%` }}>{MES[i]}</div>)}
         </div>
       </div>
       {TIPOS.map((t) => {
@@ -186,14 +186,21 @@ function Gantt({ anio, acciones, bgt, offPct, onAbrir }: { anio: number; accione
       })}
       {!acciones.length && <p className="p-4 text-sm text-muted-foreground">No hay acciones cargadas con estos filtros.</p>}
       <div className={`${col} border-t-2 bg-muted/40`}>
-        <div className="px-2 py-1.5 font-semibold">Inversión Plan de Medios<div className="font-normal text-muted-foreground">Digital</div><div className="font-normal text-muted-foreground">Offline</div></div>
-        <div className="relative h-14">
+        <div className="px-2 py-1.5 leading-4">
+          <div className="font-semibold">Inversión Plan de Medios</div>
+          <div className="text-muted-foreground">Digital</div>
+          <div className="text-muted-foreground">Offline</div>
+          <div className="text-muted-foreground">% del total anual</div>
+        </div>
+        <div className="relative h-[76px]">
           {meses.map((m, i) => {
-            const off = ((bgt[i] ?? 0) * (offPct[i] ?? 0)) / 100;
+            const tot = bgt[i] ?? 0, off = (tot * (offPct[i] ?? 0)) / 100, anual = bgt.reduce((x, y) => x + (y ?? 0), 0);
             return (
-              <div key={m} className="absolute top-[22px] pl-1 tabular-nums leading-4" style={{ left: `${pos(m, desde, hasta) * 100}%` }}>
-                <div className="font-semibold">{M((bgt[i] ?? 0) - off)}</div>
-                <div className="font-semibold text-slate-500">{M(off)}</div>
+              <div key={m} className="absolute top-1.5 pl-1 tabular-nums leading-4" style={{ left: `${pos(m, desde, hasta) * 100}%` }}>
+                <div className="font-semibold">{M(tot)}</div>
+                <div>{M(tot - off)}</div>
+                <div className="text-slate-500">{M(off)}</div>
+                <div className="text-slate-500">{anual ? `${((tot / anual) * 100).toLocaleString("es-AR", { maximumFractionDigits: 1 })}%` : "—"}</div>
               </div>
             );
           })}

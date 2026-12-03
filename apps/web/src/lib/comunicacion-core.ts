@@ -21,12 +21,6 @@ export const ESTADOS = [
 ] as const;
 export type EstadoPieza = (typeof ESTADOS)[number]["id"];
 
-/** Canales pagos: una acción con alguna pieza en estos lleva pauta. */
-export const CANALES_PAGOS = ["TV", "Radio", "OOH / DOOH", "Pauta digital"];
-export function difusion(piezas: Pick<Pieza, "canal">[]): { organico: boolean; pauta: boolean } {
-  return { organico: piezas.some((p) => p.canal === "RRSS orgánico"), pauta: piezas.some((p) => CANALES_PAGOS.includes(p.canal)) };
-}
-
 export const PRIORIDADES = ["alta", "media", "baja"] as const;
 export type Prioridad = (typeof PRIORIDADES)[number];
 export const CATEGORIAS = ["Brand", "Lavado", "Refrigeración", "Cocción", "Retail"] as const;
