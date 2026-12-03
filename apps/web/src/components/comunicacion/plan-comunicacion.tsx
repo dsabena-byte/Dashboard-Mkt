@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  CANALES, CATEGORIAS, ESTADOS, PRIORIDADES, TIPOS, diasA, difusion, lanzamientoDe, lunes, pos, vencida,
+  CANALES, CATEGORIAS, ESTADOS, PRIORIDADES, TIPOS, diasA, lanzamientoDe, lunes, pos, vencida,
   type Accion, type Pieza, type Prioridad, type TipoAccion,
 } from "@/lib/comunicacion-core";
 
@@ -129,7 +129,7 @@ function Gantt({ anio, acciones, bgt, offPct, onAbrir }: { anio: number; accione
   const xHoy = hoy >= desde && hoy <= hasta ? pos(hoy, desde, hasta) : null;
   const rejilla = (
     <div className="pointer-events-none absolute inset-0">
-      {meses.map((m) => <div key={m} className="absolute inset-y-0 border-l border-slate-100" style={{ left: `${pos(m, desde, hasta) * 100}%` }} />)}
+      {meses.map((m) => <div key={m} className="absolute inset-y-0 border-l border-slate-300" style={{ left: `${pos(m, desde, hasta) * 100}%` }} />)}
       {xHoy != null && <div className="absolute inset-y-0 border-l-2 border-red-400" style={{ left: `${xHoy * 100}%` }} />}
     </div>
   );
@@ -149,16 +149,17 @@ function Gantt({ anio, acciones, bgt, offPct, onAbrir }: { anio: number; accione
       </div>
       {TIPOS.map((t) => {
         const filas = acciones.filter((a) => a.tipo === t.id);
+        // Eventos: primero los de marca (Brand), después los de Retail; cada bloque por fecha.
+        if (t.id === "evento") filas.sort((x, y) => Number(x.categoria !== "Brand") - Number(y.categoria !== "Brand") || x.inicio.localeCompare(y.inicio));
         if (!filas.length) return null;
         const abierto = abiertos.has(t.id);
         return (
           <div key={t.id}>
             <button type="button" onClick={() => toggle(t.id)} className={`${col} w-full border-b text-left hover:bg-slate-50`} aria-expanded={abierto}>
-              <div className="px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wide" style={{ color: t.color }}>{abierto ? "▾" : "▸"} {t.label}</div>
+              <div className="px-2 py-1.5 text-xs font-semibold" style={{ color: t.color }}>{abierto ? "▾" : "▸"} {t.label}</div>
               <div className="relative h-9">{rejilla}{filas.map((a) => barra(a, t.color, abierto ? 0.25 : 0.85))}</div>
             </button>
             {abierto && filas.map((a) => {
-              const d = difusion(a.piezas);
               const ref = a.tipo === "lanzamiento" ? a : lanzamientoDe(a, acciones);
               const cat = a.categoria ?? ref?.categoria;
               return (
@@ -166,9 +167,7 @@ function Gantt({ anio, acciones, bgt, offPct, onAbrir }: { anio: number; accione
                   <div className="flex items-center gap-1.5 truncate py-1 pl-5 pr-2 text-muted-foreground" title={a.nombre}>
                     {a.imagen ? <Foto20 src={a.imagen} /> : <span className="mx-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: t.color }} />}
                     <span className="truncate text-slate-700">{a.nombre}</span>
-                    {cat && <span className="shrink-0 rounded border border-slate-200 px-1 text-[10px] text-slate-600">{cat === "Refrigeración" ? "Refri" : cat}</span>}
-                    {d.organico && <span className="shrink-0 rounded bg-slate-100 px-1 text-[10px]">Orgánico</span>}
-                    {d.pauta && <span className="shrink-0 rounded bg-slate-100 px-1 text-[10px]">Pauta</span>}
+                    {cat && <span className="shrink-0 rounded border border-slate-200 px-1 text-[10px] text-slate-600">{cat}</span>}
                   </div>
                   <div className="relative h-9">
                     {rejilla}
