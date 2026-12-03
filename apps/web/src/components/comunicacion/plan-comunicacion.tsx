@@ -29,7 +29,6 @@ export function PlanComunicacion({ vista, anio, acciones, editor, bgt, offPct, m
   const router = useRouter();
   const [fTipo, setFTipo] = useState("");
   const [fCat, setFCat] = useState("");
-  const [fResp, setFResp] = useState("");
   const [abierta, setAbierta] = useState<string | null>(null);
   const [form, setForm] = useState<{ ent: "accion"; v: Partial<Accion> } | { ent: "pieza"; v: Partial<Pieza> } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -41,10 +40,8 @@ export function PlanComunicacion({ vista, anio, acciones, editor, bgt, offPct, m
     return [...s].sort((a, b) => a.localeCompare(b, "es"));
   }, [acciones]);
 
-  const filtradas = acciones.filter((a) =>
-    (!fTipo || a.tipo === fTipo) && (!fCat || a.categoria === fCat) &&
-    (!fResp || a.responsable === fResp || a.piezas.some((p) => p.responsable === fResp)));
-  const piezas = filtradas.flatMap((a) => a.piezas.filter((p) => !fResp || p.responsable === fResp || a.responsable === fResp).map((p) => ({ ...p, accion: a })));
+  const filtradas = acciones.filter((a) => (!fTipo || a.tipo === fTipo) && (!fCat || a.categoria === fCat));
+  const piezas = filtradas.flatMap((a) => a.piezas.map((p) => ({ ...p, accion: a })));
 
   async function guardar(method: "POST" | "PATCH" | "DELETE", body: Record<string, unknown>) {
     setGuardando(true); setError(null);
@@ -66,9 +63,6 @@ export function PlanComunicacion({ vista, anio, acciones, editor, bgt, offPct, m
         </select>
         <select className="rounded border bg-background px-2 py-1" value={fCat} onChange={(e) => setFCat(e.target.value)}>
           <option value="">Todas las categorías</option>{CATEGORIAS.map((c) => <option key={c}>{c}</option>)}
-        </select>
-        <select className="rounded border bg-background px-2 py-1" value={fResp} onChange={(e) => setFResp(e.target.value)}>
-          <option value="">Todos los responsables</option>{responsables.map((r) => <option key={r}>{r}</option>)}
         </select>
         <span className="ml-auto flex gap-3 text-xs">
           <span><b>{filtradas.length}</b> acciones · <b>{piezas.length}</b> piezas</span>
