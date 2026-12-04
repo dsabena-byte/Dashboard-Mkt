@@ -387,3 +387,10 @@ causa raíz · qué se hizo.
 - **Fix:** PR #1141 (mergeado): `cache: "no-store"` en la lectura; cola Standard hasta 150 s y sin lotes /live después de 230 s (`saltadas` en la respuesta, lo completa la reanudación).
 - **Acción:** NO relanzado por el agente (pago, ya se relanzó 1 vez hoy). El próximo relanzamiento debería responder `fecha 2026-12-03` con `yaHechas > 0` en el bloque 0; si dice `yaHechas 0`, la hipótesis de la caché es falsa → no relanzar más y revisar.
 - **CB Sell In (ventas FC + BO):** 42 h sin carga (esperado 24 h). Carga manual (Excel «FC + BO 2026 - Hanna» → Office Script) → pendiente humano, comentado en el Issue.
+
+## 2026-12-04 (UTC) — Issue #1139 (watchdog 4-dic 07:57)
+- **seo-sync:** el relanzamiento del watchdog (run 47293345030) REANUDÓ (bloque 0: `fecha 2026-12-03, yaHechas 20`) y terminó `success` («Completo», 489 keywords) → hipótesis de la caché de #1141 confirmada. Quedaron 24 keywords `saltadas` (lotes /live después de 230 s): las completa la próxima reanudación. No relanzado (pago).
+- **UGC comentarios «verde sin datos» = falsa alarma del watchdog.** Causa (verificada en los runs): el run programado del 3-dic (47111688290) falló por rate limit de Meta; el paso 1 lo reintentó y, con el reintento en curso, `gh run list --status completed` devolvió el del 2-dic en success → el paso 2 lo leyó como «corre sin traer datos». El reintento (intento 2) trajo comentarios de 4 piezas (HTTP 200). Fix: PR #1155 (mergeado) chequea primero si el workflow se relanzó en la vuelta. Sin relanzar (ya hay datos).
+- Nota: en cada corrida 16/20 piezas UGC dan `(#10) This endpoint requires the 'pages_read_user_content' permission` (también el 2-dic); no es nuevo ni frena la frescura. Sin tocar.
+- **meta-paid-sync:** reintento del 3-dic → `success`.
+- **CB Sell In (ventas FC + BO):** 67 h sin carga (esperado 24 h). Carga manual (Excel «FC + BO 2026 - Hanna» → Office Script/macro) → pendiente humano, comentado en el Issue.
