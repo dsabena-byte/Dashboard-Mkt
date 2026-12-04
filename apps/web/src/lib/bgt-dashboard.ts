@@ -78,6 +78,9 @@ export function mesesDePeriodo(periodo: Periodo, desde = 0, hasta = 11): string[
 // C3 (Sep–Dic) → Real 2026 vs 8+4 2026
 export const MAX_DESVIO = 5; // % — sobre-ejecución máxima permitida vs BGT vigente
 export const MAX_INV_FACT = 1.3; // % — Inversión Mkt real / Facturación
+// Cuentas fuera del alcance de los objetivos de los cuatrimestres (pedido del user 4-dic-2026):
+// AACC no estaba en la inversión cuando se definieron las metas → no cuenta ni en Real ni en BGT.
+export const CUENTAS_FUERA_CUATRIS = new Set(["6202010084"]);
 
 export interface CuatriDef {
   id: "T1" | "T2" | "T3";
@@ -133,6 +136,7 @@ export function computeCuatris(
   sumFact: (mesesYm: string[]) => number | null,
 ): CuatriResult[] {
   const REAL = `REAL ${year}`;
+  rows = rows.filter((r) => !CUENTAS_FUERA_CUATRIS.has(CUENTA_NUM[r.cuenta] ?? r.cuenta));
   return cuatrisDef(year).map((c) => {
     const estado = estadoCuatri(c.meses, curYear, year, curMonth);
     const bgtAvailable = hasVersion(c.bgtVersion);

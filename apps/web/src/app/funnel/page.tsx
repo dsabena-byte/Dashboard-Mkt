@@ -236,7 +236,7 @@ export default async function InversionMarketingPage() {
         <div>
           <h3 className="text-sm font-bold tracking-tight">Ejecución del Presupuesto</h3>
           <p className="text-[11px] text-muted-foreground">
-            Real {YEAR} vs BGT vigente por cuatrimestre (T1 · BGT, T2 · 4+8, T3 · 8+4) · meta: desvío &lt; {MAX_DESVIO}% y Inv / Facturación ≤ {invFactLabel}%.
+            Real {YEAR} vs BGT vigente por cuatrimestre (T1 · BGT, T2 · 4+8, T3 · 8+4) · meta: desvío &lt; {MAX_DESVIO}% y Inv / Facturación ≤ {invFactLabel}%. Sin la cuenta 6202010084 (Publicidad compartida · AACC), que no estaba en el alcance de los objetivos.
           </p>
         </div>
 
