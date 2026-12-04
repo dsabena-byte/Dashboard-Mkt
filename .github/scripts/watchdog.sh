@@ -92,11 +92,13 @@ else
       AGENTE="${AGENTE}- 🟠 **$proceso** ($conexion): $det. No tiene workflow: se carga por $conexion.\n"; continue
     fi
     last=$(gh run list --workflow "$wf" --status completed --limit 1 --json conclusion --jq '.[0].conclusion // "none"' 2>/dev/null || echo none)
-    if [ "$last" = success ]; then
+    # Primero lo relanzado en el paso 1: un rerun en curso sale de «completed» y el último completado
+    # pasa a ser uno viejo en success → se leía como «verde sin datos» (UGC, 4-dic-2026).
+    if [[ "$RELANZADOS" == *" $wf "* ]]; then
+      PROBLEMAS="${PROBLEMAS}- 🟠 **$proceso**: $det → \`$wf\` se relanzó en esta vuelta; se verifica en la próxima.\n"
+    elif [ "$last" = success ]; then
       acc=$(relanzar "$wf") && RELANZADOS="${RELANZADOS}$wf "
       AGENTE="${AGENTE}- 🛠 **$proceso**: $det, pero el último run de \`$wf\` terminó OK → corre sin traer datos ($acc). Revisar qué devuelve la fuente.\n"
-    elif [[ "$RELANZADOS" == *" $wf "* ]]; then
-      PROBLEMAS="${PROBLEMAS}- 🟠 **$proceso**: $det → \`$wf\` se relanzó en esta vuelta; se verifica en la próxima.\n"
     else
       # nada lo corrigió (último run cancelado, pago que no se relanza solo, o falla ya reportada arriba)
       AGENTE="${AGENTE}- 🟠 **$proceso**: $det. Último run de \`$wf\`: \`$last\`; no se relanzó en esta vuelta → sigue sin datos.\n"
