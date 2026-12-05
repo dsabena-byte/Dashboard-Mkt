@@ -394,3 +394,6 @@ causa raíz · qué se hizo.
 - Nota: en cada corrida 16/20 piezas UGC dan `(#10) This endpoint requires the 'pages_read_user_content' permission` (también el 2-dic); no es nuevo ni frena la frescura. Sin tocar.
 - **meta-paid-sync:** reintento del 3-dic → `success`.
 - **CB Sell In (ventas FC + BO):** 67 h sin carga (esperado 24 h). Carga manual (Excel «FC + BO 2026 - Hanna» → Office Script/macro) → pendiente humano, comentado en el Issue.
+
+## 2026-12-05 (UTC) — Issue #1139 (watchdog 5-dic 07:49)
+- Único ítem de «Necesita corrección»: **CB Sell In (ventas FC + BO)**, 91 h sin carga (esperado 24 h, **crítico**). Carga manual (Excel «FC + BO 2026 - Hanna» → Office Script/macro, `POST /api/cb-ventas/ingesta`); sin workflow → pendiente humano, comentado en el Issue. Sin otros fallos de workflows en esta vuelta.
