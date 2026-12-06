@@ -397,3 +397,6 @@ causa raíz · qué se hizo.
 
 ## 2026-12-05 (UTC) — Issue #1139 (watchdog 5-dic 07:49)
 - Único ítem de «Necesita corrección»: **CB Sell In (ventas FC + BO)**, 91 h sin carga (esperado 24 h, **crítico**). Carga manual (Excel «FC + BO 2026 - Hanna» → Office Script/macro, `POST /api/cb-ventas/ingesta`); sin workflow → pendiente humano, comentado en el Issue. Sin otros fallos de workflows en esta vuelta.
+
+## 2026-12-06 (UTC) — Issue #1139 (watchdog 6-dic 07:37)
+- Único ítem de «Necesita corrección»: **CB Sell In (ventas FC + BO)**, 115 h sin carga (esperado 24 h, **crítico**). Carga manual (Excel «FC + BO 2026 - Hanna» → Office Script/macro, `POST /api/cb-ventas/ingesta`); sin workflow → pendiente humano, comentado en el Issue. Sin otros fallos de workflows en esta vuelta.
