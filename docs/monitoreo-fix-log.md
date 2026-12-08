@@ -403,3 +403,8 @@ causa raíz · qué se hizo.
 
 ## 2026-12-07 (UTC) — Issue #1139 (watchdog 7-dic 08:16)
 - Único ítem de «Necesita corrección»: **CB Sell In (ventas FC + BO)**, 139 h sin carga (esperado 24 h, **crítico**). Carga manual (Excel «FC + BO 2026 - Hanna» → Office Script/macro, `POST /api/cb-ventas/ingesta`); sin workflow → pendiente humano, comentado en el Issue. Sin otros fallos de workflows en esta vuelta.
+
+## 2026-12-08 (UTC) — Issue #1139 (watchdog 8-dic 02:01)
+- **SEO · Interés (Google Trends), «corre OK sin traer datos» = diagnóstico equivocado del watchdog.** Causa (verificada en los runs de `trends-sync.yml`): la última corrida con Trends fue la programada del 5-nov (42048060631). La del 30-nov (46468539185) fue manual con `only=volume` (`search_volume=384`, sin trends) y ese mismo día el horario pasó del día 5 al día 20 → del 5-nov al 20-dic pasan ~45 días, más que la cadencia (720 h + 48 h). El watchdog miró solo que el último run terminó OK, sin ver que era `only=volume`. Se arregla solo con la corrida programada del 20-dic.
+- **Acción:** NO relanzado: es pago y CLAUDE.md pide aprobación antes de cualquier gasto. Para ponerlo al día antes: `trends-sync.yml` con `only=trends` (~7 pedidos ≈ US$0,08 según el comentario de la ruta; sin verificar contra la factura). Pendiente de decisión del user, comentado en el Issue.
+- **CB Sell In (ventas FC + BO):** 157 h sin carga (esperado 24 h, **crítico**). Carga manual (Excel «FC + BO 2026 - Hanna» → Office Script/macro) → pendiente humano, comentado en el Issue.
