@@ -252,11 +252,11 @@ def calc_col(c, label):
     corto = {"tom": "Top of Mind", "som": "Share of Mind", "int": "Intención", "poder": "Poder"}
     rows = "".join(f'<div class="ci"><span>{corto[k]}</span><b>{fx(t[k])}</b><i>{fx(u[k])}</i></div>' for k, _ in DIMS)
     return (f'<div class="cc"><h3>{E(label)}</h3><div class="ci ch"><span></span><b>Nov 26</b><i>1 año</i></div>{rows}'
-            f'<div class="cop">promedio de los 4</div><div class="ci cs"><span>Salud</span><b>{f1(sm(t))}</b><i>{f1(smu(c))}</i></div>'
+            f'<div class="ci cs"><span>Salud de Marca</span><b>{f1(sm(t))}</b><i>{f1(smu(c))}</i></div>'
             f'<div class="cw">× peso {round(D["pesos"][S26][c]*100)}%</div></div>')
 
 
-slides.append(("calc", '<section id="calc" class="light">\n<p class="eyebrow">Cómo se calcula</p>\n<h2>4 indicadores por categoría; las categorías se ponderan por su peso en el negocio</h2>\n'
+slides.append(("calc", '<section id="calc" class="light">\n<p class="eyebrow">Cómo se calcula</p>\n<h2>Salud de Marca por categorías</h2>\n'
                + '<div class="calc">' + "".join(calc_col(c, l) for c, l in CATS)
                + f'<div class="ceq">=</div><div class="ctot"><p class="tl">Salud de Marca Drean · nov-26</p><p class="tb">{f1(GLOBAL[3])}</p>'
                + f'<p class="tu2"><span>{f1(GU)}</span>{LU.lower()}</p><p class="cn">Objetivo de marca 2026: {f0(GOB)} (solo para el total). Pesos 2026: Lavado 62 · Refri 35 · Cocción 3.</p></div></div>\n'
@@ -551,13 +551,13 @@ section.light, section.ct-slide {{ background:#F5F7FB; }}
 .ci i {{ width:80px; text-align:right; color:#9AA1BD; font-style:normal; font-weight:400; font-size:20px; }}
 .ci.ch b, .ci.ch i {{ font-size:18px; text-transform:uppercase; letter-spacing:1px; }}
 .cop {{ font-size:20px; color:#8A91AE; text-align:center; margin:8px 0 2px; letter-spacing:1px; text-transform:uppercase; }}
-.ci.cs {{ border:0; background:#F0F3FA; border-radius:12px; padding:8px 10px; font-weight:700; }}
+.ci.cs {{ margin-top:10px; border:0; background:#F0F3FA; border-radius:12px; padding:8px 10px; font-weight:700; }}
 .ci.cs b, .ci.cs i {{ font-size:24px; width:92px; font-family:'Montserrat', Arial, sans-serif; }}
 .cw {{ margin-top:10px; text-align:center; background:{NAVY}; color:#FFFFFF; border-radius:999px; font-size:24px; font-weight:700; padding:6px 0; }}
 .ceq {{ font-family:'Montserrat', Arial, sans-serif; font-size:80px; font-weight:800; color:{NAVY}; }}
 .ctot {{ background:{NAVY}; border-radius:24px; padding:28px 28px; width:330px; color:#FFFFFF; }}
 .ctot .tl {{ font-size:22px; letter-spacing:2px; text-transform:uppercase; color:{CIELO}; margin:0; font-weight:700; }}
-.ctot .tb {{ font-family:'Montserrat', Arial, sans-serif; font-size:110px; font-weight:800; margin:4px 0; line-height:1; }}
+.ctot .tb {{ white-space:nowrap; font-family:'Montserrat', Arial, sans-serif; font-size:84px; font-weight:800; margin:4px 0; line-height:1; }}
 .ctot .tu2 {{ font-size:20px; color:#AEB6D6; margin:0; }}
 .ctot .tu2 span {{ font-weight:700; margin-right:6px; }}
 .ctot .cn {{ font-size:20px; color:#C9D2EC; margin:18px 0 0; line-height:1.35; }}
