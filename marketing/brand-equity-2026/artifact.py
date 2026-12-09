@@ -172,7 +172,7 @@ def color_marca(m, marcas_cat):
 
 def svg_mini(titulo, series, fmt, w=520, h=290):
     """Evolución de un indicador por marca: 2024 → 2025 → 2026 y tramo punteado al último año."""
-    pad_l, pad_r, pad_t, pad_b = 44, 58, 44, 30
+    pad_l, pad_r, pad_t, pad_b = 44, 22, 44, 30
     vals = [v for s in series for v in s["values"] if v is not None]
     lo, hi = min(vals), max(vals)
     span = max(hi - lo, 1)
@@ -205,8 +205,9 @@ def svg_mini(titulo, series, fmt, w=520, h=290):
     ends.sort(key=lambda e: e[0])
     for i in range(1, len(ends)):
         ends[i][0] = max(ends[i][0], ends[i - 1][0] + 15)
-    for yy, dr, col, v in ends:  # valor 2026 al costado de cada línea
-        out.append(f'<text x="{w-pad_r+8}" y="{yy+6:.1f}" font-size="{15 if dr else 13}" font-weight="{800 if dr else 600}" fill="{col}">{E(fmt(v))}</text>')
+    for yy, dr, col, v in ends:  # valor 2026 junto a su punto (a la izquierda, con halo para que se lea sobre las líneas)
+        out.append(f'<text x="{x(2)-10:.1f}" y="{yy+5:.1f}" text-anchor="end" font-size="{15 if dr else 13}" font-weight="{800 if dr else 600}" fill="{col}"'
+                   f' stroke="#F3F5FA" stroke-width="4" paint-order="stroke">{E(fmt(v))}</text>')
     out.append("</svg>")
     return "".join(out)
 
