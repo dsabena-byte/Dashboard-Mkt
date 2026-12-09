@@ -502,7 +502,7 @@ for c, label in CATS:
     mx = max(dd, key=lambda l: abs(dd[l]))
     concl_k = (f"La Salud de Marca Drean {'sube' if sd[2] > sd[1] else 'baja'} {f1(abs(sd[2]-sd[1]))} puntos vs 2025: {mov}; "
                f"el mayor cambio es {mx} ({'+' if dd[mx] > 0 else '−'}{fx(abs(dd[mx]))} pts). "
-               f"Entre los compradores del último año llega a {f1(sd[3])}, {'por encima' if sd[3] > sd[2] else 'por debajo'} del total.")
+               f"Entre los compradores del último año llega a {f1(sd[3])}: {'+' if sd[3] > sd[1] else '−'}{f1(abs(sd[3]-sd[1]))} pts vs 2025.")
     slides.append((f"{c}-kpis", content(f"{c}-kpis", label, f"{label} · Salud de Marca Drean",
         "Drean · Salud de Marca y los 4 indicadores que la componen · %",
         svg_bars(["Salud de Marca"] + [l for _, l in DIMS], [{"name": n, "short": L4S.get(n, n), "values": [serie(c, "Drean", k)[i] for k in ["salud"] + [k for k, _ in DIMS]], "color": col,
