@@ -236,11 +236,11 @@ slides.append(("cover", f'''<section id="cover" class="dark">
 <img class="logo-w" src="{LOGO_W}" alt="Drean">
 <p class="eyebrow-l">Brand Tracking · Kantar · Noviembre 2026</p>
 <h1>Resultado<br>Brand Tracking 2026</h1>
-<p class="lead">Salud de marca de Drean en la ola de noviembre 2026, comparada con noviembre 2025 y con el objetivo de marca 2026 ({f0(GOB)}): Drean total, Lavado, Refrigeración y Cocción.</p>
+<p class="lead">Salud de marca de Drean en noviembre 2026, vs 2025 y vs el objetivo de marca ({f0(GOB)}).</p>
 <div class="kpi-row">
 <div class="kpi"><p class="big">{f1(GLOBAL[3])}</p><p class="lbl">Salud de Marca Drean · nov-26</p></div>
 <div class="kpi"><p class="big">{sg(GLOBAL[3]-GLOBAL[2])}</p><p class="lbl">vs nov-25</p></div>
-<div class="kpi"><p class="big">{sg(GLOBAL[3]-GOB)}</p><p class="lbl">vs objetivo 2026 ({f1(GOB)})</p></div>
+<div class="kpi"><p class="big">{sg(GLOBAL[3]-GOB)}</p><p class="lbl">vs objetivo 2026 ({f0(GOB)})</p></div>
 </div>
 </section>
 '''))
@@ -529,6 +529,8 @@ section.light, section.ct-slide {{ background:#F5F7FB; }}
 .fin-row h3 {{ font-size:32px; color:#FFFFFF; width:300px; flex:0 0 300px; }}
 .fin-row p {{ font-size:26px; color:#DDE3F5; margin:0; line-height:1.35; }}
 #fin .eyebrow-l {{ margin-top:150px; }}
+#cover .eyebrow-l {{ margin-top:190px; }}
+#cover h1 {{ font-size:104px; }}
 .kpi {{ width:360px; padding:24px 32px; }}
 .kpi.ku {{ background:{TEAL}; }}
 .kpi.ku .lbl {{ color:#E3F4FA; }}
