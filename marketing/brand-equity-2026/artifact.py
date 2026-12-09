@@ -280,6 +280,67 @@ slides.append(("muestra", f"""<section id="muestra" class="light">
 # Drean total: barras apiladas con el aporte de cada categoría
 v = {c: sm_serie(c) for c, _ in CATS}
 vu = {c: smu(c) for c, _ in CATS}
+# Resultado general nov-26: tabla por año (formato del Plan de Mkt) + una tarjeta por categoría
+def grupo(tit, vals, salud, total, peso, cls="", ref=None):
+    """vals[c][k]; ref[c][k] colorea la celda (verde ≥ ref, rojo < ref)."""
+    filas = []
+    for k, _ in DIMS + [("salud", "")]:
+        tds = ""
+        for c, _ in CATS:
+            x = salud[c] if k == "salud" else vals[c][k]
+            col = ""
+            if ref is not None:
+                r = ob_sm[c] if k == "salud" else ref[c][k]
+                col = f' style="color:{VERDE if x >= r else ROJO}"'
+            fmt = (lambda z: f1(z)) if (k in ("poder", "salud")) else fx
+            tds += f"<td{col}>{fmt(x)}</td>"
+        filas.append(tds)
+    return {"tit": tit, "cls": cls, "filas": filas, "total": total, "peso": peso}
+
+
+g25 = grupo("2025", {c: D[c]["Drean"][S25] for c, _ in CATS}, {c: v[c][2] for c, _ in CATS}, GLOBAL[2], D["pesos"][S25])
+g26 = grupo("2026", {c: D[c]["Drean"][S26] for c, _ in CATS}, {c: v[c][3] for c, _ in CATS}, GLOBAL[3], D["pesos"][S26], "g26", OB)
+gob = grupo("Objetivo 2026", OB, ob_sm, GOB, D["pesos"][S26], "gob")
+gu1 = grupo("Compradores 1 año", {c: U[c]["Drean"] for c, _ in CATS}, vu, GU, D["pesos"][S26], "gu", OB)
+GR = [g25, g26, gob, gu1]
+nom = [l for _, l in DIMS] + ["Salud de marca"]
+thead = ('<tr><th></th>' + "".join(f'<th colspan="4" class="gt {g["cls"]}">{E(g["tit"])}</th>' for g in GR) + "</tr>"
+         + '<tr class="sh"><th class="kl">KPI</th>' + ("<th>Lavado</th><th>Refri</th><th>Cocción</th><th>Salud de marca</th>" * 4) + "</tr>")
+tbody = ""
+for i, n in enumerate(nom):
+    tbody += f'<tr class="{"rs" if i == 4 else ""}"><th class="kl">{E(n)}</th>'
+    for g in GR:
+        tbody += g["filas"][i]
+        if i == 0:
+            tbody += f'<td rowspan="5" class="tot {g["cls"]}">{f1(g["total"])}</td>'
+    tbody += "</tr>"
+tbody += '<tr class="pw"><th class="kl">Peso x categoría</th>' + "".join(
+    "".join(f"<td>{round(g['peso'][c]*100)}%</td>" for c, _ in CATS) + "<td>100%</td>" for g in GR) + "</tr>"
+
+
+def cat_card(c, label):
+    dr = D[c]["Drean"]
+    dd = {k: dr[S26][k] - dr[S25][k] for k, _ in DIMS}
+    cumple = [l for k, l in DIMS if dr[S26][k] >= OB[c][k]]
+    ds, dob = v[c][3] - v[c][2], v[c][3] - ob_sm[c]
+    col = VERDE if dob >= 0 else ROJO
+    partes = ", ".join(f"{sg(dd[k], fx)} {a}" for k, a in [("tom", "TOM"), ("som", "SOM"), ("int", "intención"), ("poder", "poder")])
+    obj = "cumple el objetivo en los 4 indicadores" if len(cumple) == 4 else (f"cumple el objetivo solo en {', '.join(cumple).lower()}" if cumple else "debajo del objetivo en los 4 indicadores")
+    return (f'<div class="rc" style="border-top-color:{col}"><h3>{E(label)}</h3>'
+            f'<p><b style="color:{col}">{sg(dob)} pts vs objetivo</b> · {sg(ds)} vs 2025: {E(partes)}. {E(obj.capitalize())}.</p></div>')
+
+
+slides.append(("resultado", f'''<section id="resultado" class="light">
+<p class="eyebrow">Resultado · Brand Tracking noviembre 2026</p>
+<h2>Salud de Marca 2026</h2>
+<table class="rt"><thead>{thead}</thead><tbody>{tbody}</tbody></table>
+<p class="rn">2026 y compradores 1 año: <span style="color:{VERDE}">verde</span> = cumple el objetivo, <span style="color:{ROJO}">rojo</span> = debajo. Salud de marca = promedio de los 4 indicadores de cada categoría; el total pondera las categorías por su peso.</p>
+<div class="rcs">{"".join(cat_card(c, l) for c, l in CATS)}</div>
+<img class="logo-n" src="{LOGO_N}" alt="Drean">
+<p class="foot">Fuente: Kantar Brand Tracking nov-25 y nov-26 · objetivos 2026 de Marketing · compradores 1 año = corte de nov-26</p>
+</section>
+'''))
+
 lect = {"Nov 25": lambda c: v[c][2], "Nov 26": lambda c: v[c][3], "Objetivo 26": lambda c: ob_sm[c], LUC: lambda c: vu[c]}
 pesos_de = {"Nov 25": W[2]}
 segs = [{"name": f"{l} ({round(D['pesos'][S26][c]*100)}%)", "color": col, "ink": ink,
@@ -520,6 +581,25 @@ table.hx {{ width:100%; border-collapse:separate; border-spacing:0 6px; font-siz
 .hx td:nth-child(odd) {{ color:{TEAL}; font-weight:700; }}
 .hx tr.dr th, .hx tr.dr td {{ font-weight:800; }}
 .hx tr.dr th {{ color:#FFFFFF; background:{NAVY}; border-radius:10px 0 0 10px; }}
+.rt {{ width:100%; border-collapse:separate; border-spacing:0; margin-top:28px; font-size:22px; }}
+.rt th, .rt td {{ padding:7px 8px; text-align:center; }}
+.rt .gt {{ background:{NAVY}; color:#FFFFFF; font-family:'Montserrat', Arial, sans-serif; font-size:26px; border-radius:12px 12px 0 0; border-left:6px solid #F5F7FB; }}
+.rt .gt.gob {{ background:#8A6A3D; }}
+.rt .gt.gu {{ background:{TEAL}; }}
+.rt tr.sh th {{ font-size:17px; color:#5B6385; background:#E6EAF4; border-left:1px solid #F5F7FB; }}
+.rt th.kl {{ text-align:left; color:{NAVY}; font-size:21px; padding-left:4px; width:210px; background:transparent; }}
+.rt td {{ color:#3D4466; border-bottom:1px solid #E3E6EF; background:#FFFFFF; }}
+.rt td.tot {{ background:#DCE3F7; font-family:'Montserrat', Arial, sans-serif; font-size:40px; font-weight:800; color:{NAVY}; border-right:6px solid #F5F7FB; }}
+.rt td.tot.gob {{ background:#F3EBDD; color:#8A6A3D; }}
+.rt td.tot.gu {{ background:#DDF0F6; color:{TEAL}; }}
+.rt tr.rs th, .rt tr.rs td:not(.tot) {{ font-weight:800; background:#EEF1F8; }}
+.rt tr.pw td {{ font-size:18px; background:#F0F3FA; border:1px solid #D5D9E6; }}
+.rt tr.pw th {{ font-size:18px; }}
+.rn {{ font-size:20px; color:#5B6385; margin:12px 0 0; }}
+.rcs {{ display:grid; grid-template-columns:repeat(3, 1fr); gap:24px; margin-top:22px; }}
+.rc {{ background:#FFFFFF; border-radius:16px; border-top:6px solid {TEAL}; padding:14px 22px; box-shadow:0 2px 12px rgba(0,6,79,.06); }}
+.rc h3 {{ font-size:26px; color:{NAVY}; font-weight:800; }}
+.rc p {{ font-size:21px; color:#3D4466; margin:6px 0 0; line-height:1.35; }}
 .hxn {{ font-size:20px; color:#5B6385; margin:12px 0 0; }}
 .hxn span {{ display:inline-block; width:22px; height:22px; border-radius:5px; vertical-align:-4px; margin:0 8px 0 20px; border:1px solid #D5D9E6; }}
 """
@@ -529,6 +609,7 @@ for sid, h in slides:
     open(os.path.join(OUT, f"project/slides/{sid}.html"), "w").write(h)
 open(os.path.join(OUT, "project/deck.css"), "w").write(CSS)
 ids = [s for s, _ in slides]
+ids.remove("resultado"); ids.insert(1, "resultado")  # resultado general enseguida de la portada
 deck = {"v": 5, "createdOnFiles": {"v": 1, "at": "2026-12-09T11:29:03Z"}, "lists": "css", "format": {"v": 1, "shared": ["project/deck.css"]},
         "title": "Resultado Brand Tracking 2026", "order": ids, "cover": "cover",
         "sections": {"g": {"description": "Resultado Brand Tracking 2026", "start": "cover"}, "m": {"description": "Cálculo y muestra", "start": "calc"},
