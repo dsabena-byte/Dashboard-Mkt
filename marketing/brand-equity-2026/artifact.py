@@ -88,10 +88,11 @@ E = html.escape
 
 # ---------- gráficos SVG ----------
 def svg_bars(cats, series, w=1060, h=600, fmt=f1, legend=True, zero_line=False):
-    pad_l, pad_b, pad_t = 64, 56, 64 if legend else 24
+    multi = len(series) > 1
+    pad_l, pad_b, pad_t = 64, (84 if multi else 56), 24  # con varias series, la referencia va debajo de cada barra
     vals = [v for s in series for v in s["values"] if v is not None]
     vmax = max(vals + [0]) * 1.15 or 1
-    vmin = min(vals + [0]) * 1.25
+    vmin = min(vals + [0]) * 1.7  # espacio para la etiqueta de las barras negativas
     ih, iw = h - pad_t - pad_b, w - pad_l - 16
     y = lambda v: pad_t + ih * (vmax - v) / (vmax - vmin)
     out = [f'<svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" aria-label="{E(series[0].get("aria", "gráfico"))}">']
@@ -115,10 +116,12 @@ def svg_bars(cats, series, w=1060, h=600, fmt=f1, legend=True, zero_line=False):
             ly = top - 12 if v >= 0 else bot + 30
             fs = 24 if bw >= 56 else 20 if bw >= 40 else 15
             out.append(f'<text x="{x+bw/2:.1f}" y="{ly:.1f}" text-anchor="middle" font-size="{fs}" font-weight="700" fill="{TINTA}">{E(fmt(v))}</text>')
+            if multi:
+                out.append(f'<text x="{x+bw/2:.1f}" y="{h-pad_b+22:.1f}" text-anchor="middle" font-size="12" fill="#8A91AE">{E(s.get("short", s["name"]))}</text>')
         cfs = 24 if gw >= 230 else 19
         cw = ' font-weight="800" fill="#0B1E6E"' if cat == "Salud de Marca" else ' fill="#4A5277"'
         out.append(f'<text x="{pad_l+ci*gw+gw/2:.1f}" y="{h-16}" text-anchor="middle" font-size="{cfs}"{cw}>{E(cat)}</text>')
-    if legend and n > 1:
+    if False:
         lx = pad_l
         for s in series:
             out.append(f'<rect x="{lx}" y="8" width="22" height="22" rx="5" fill="{s["color"]}"/><text x="{lx+30}" y="27" font-size="24" fill="#4A5277">{E(s["name"])}</text>')
@@ -355,6 +358,7 @@ slides.append(("resultado", f'''<section id="resultado" class="s bts">
 # ---------- serie 2024 · 2025 · 2026 · último año ----------
 YRS = [W[1], W[2], W[3]]
 L4 = ["2024", "2025", "2026", "Últ. año"]
+L4S = {"Últ. año": "Ú. año"}
 C4 = [GRIS2, GRIS, NAVY, ORO2]  # último año: color propio para distinguirlo, sin competir con 2026
 
 
@@ -439,7 +443,7 @@ gd_dr = [dict(gaps[c])["Drean"] for c, _ in CATS]
 gd_cp = [sum(x for m, x in gaps[c] if m != "Drean") / (len(gaps[c]) - 1) for c, _ in CATS]
 slides.append(("ventaja", content("ventaja", "Tendencia", "Compradores del último año frente a la competencia",
     "Salud de Marca: compradores del último año menos muestra total, 2026 · puntos",
-    svg_bars([l for _, l in CATS], [{"name": "Drean", "values": gd_dr, "color": NAVY}, {"name": "Promedio competencia", "values": gd_cp, "color": GRIS}], fmt=sg),
+    svg_bars([l for _, l in CATS], [{"name": "Drean", "values": gd_dr, "color": NAVY}, {"name": "Promedio competencia", "short": "Competencia", "values": gd_cp, "color": GRIS}], fmt=sg),
     [(f'<div class="ev" style="border-left-color:{tono(gd_dr[i] - gd_cp[i])}"><p class="evt">{E(l)}</p>'
       f'<div class="evm"><div class="evv"><p class="evy">Drean</p><p class="evn">{sg(gd_dr[i])}</p></div><div class="evds">'
       f'<div class="evd"><p>Promedio competencia</p><p class="evx">{sg(gd_cp[i])}</p></div></div></div>'
@@ -459,7 +463,7 @@ for c, label in CATS:
     # 1 · Salud de Marca y sus componentes
     slides.append((f"{c}-kpis", content(f"{c}-kpis", label, f"{label} · Salud de Marca y sus componentes",
         "Drean · Salud de Marca y los 4 indicadores que la componen · %",
-        svg_bars(["Salud de Marca"] + [l for _, l in DIMS], [{"name": n, "values": [serie(c, "Drean", k)[i] for k in ["salud"] + [k for k, _ in DIMS]], "color": col} for i, (n, col) in enumerate(zip(L4, C4))], fmt=f1),
+        svg_bars(["Salud de Marca"] + [l for _, l in DIMS], [{"name": n, "short": L4S.get(n, n), "values": [serie(c, "Drean", k)[i] for k in ["salud"] + [k for k, _ in DIMS]], "color": col} for i, (n, col) in enumerate(zip(L4, C4))], fmt=f1),
         evo("Salud de Marca", serie(c, "Drean", "salud"), col=NAVY, big=True) + "".join(evo(l, serie(c, "Drean", k), k=k, compact=True) for k, l in DIMS))))
 
     # 2 · Salud de Marca por marca
@@ -470,7 +474,7 @@ for c, label in CATS:
     pos = con.index("Drean") + 1
     slides.append((f"{c}-comp", content(f"{c}-comp", label, f"{label} · Salud de Marca por marca",
         f"Salud de Marca por marca, ordenadas por 2026 · Drean {pos}º de {len(con)} · puntos",
-        svg_bars(con, [{"name": n, "values": [serie(c, m, "salud")[i] for m in con], "color": col,
+        svg_bars(con, [{"name": n, "short": L4S.get(n, n), "values": [serie(c, m, "salud")[i] for m in con], "color": col,
                         **({"colors": [NAVY if m == "Drean" else "#5B6385" for m in con]} if n == "2026" else {})}
                        for i, (n, col) in enumerate(zip(L4, C4))]),
         [evo(f"Drean · {pos}º", serie(c, "Drean", "salud"), col=NAVY),
@@ -485,7 +489,7 @@ for c, label in CATS:
     rsp = "mayor suba vs 2025" if val(c, sp, S26, "poder") > val(c, sp, S25, "poder") else "la que menos cae vs 2025"
     slides.append((f"{c}-poder", content(f"{c}-poder", label, f"{label} · Poder de marca por marca",
         f"Poder de marca por marca, ordenadas por 2026 · Drean {rp}º de {len(conp)} · %",
-        svg_bars(conp, [{"name": n, "values": [serie(c, m, "poder")[i] for m in conp], "color": col,
+        svg_bars(conp, [{"name": n, "short": L4S.get(n, n), "values": [serie(c, m, "poder")[i] for m in conp], "color": col,
                          **({"colors": [NAVY if m == "Drean" else "#5B6385" for m in conp]} if n == "2026" else {})}
                         for i, (n, col) in enumerate(zip(L4, C4))]),
         [evo(f"Drean · {rp}º", serie(c, "Drean", "poder"), k="poder", col=NAVY),
