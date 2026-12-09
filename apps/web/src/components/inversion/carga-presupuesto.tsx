@@ -402,6 +402,7 @@ function Celda({ col, linea, catalogo, editable, texto, onGuardar }: {
   }
 }
 const OCULTAS_KEY = "inversion-gastos-columnas-ocultas";
+const FORM_ABIERTO_KEY = "inversion-gastos-form-abierto";
 
 /** Mostrar / ocultar columnas, como en Excel. Se recuerda en este navegador. */
 function ColumnasMenu({ ocultas, onChange }: { ocultas: string[]; onChange: (o: string[]) => void }) {
@@ -519,6 +520,14 @@ function FormLinea({ datos, inicial, id, onCerrar, onGuardado }: {
   const [montoTxt, setMontoTxt] = useState(inicial.ars ? String(inicial.ars).replace(".", ",") : "");
   const [guardando, setGuardando] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  // Plegable para ver mejor la tabla: editando un renglón arranca abierto; el de alta, como lo dejó la última vez (cerrado por defecto).
+  const [abierto, setAbierto0] = useState(!!id);
+  useEffect(() => { if (!id) try { setAbierto0(localStorage.getItem(FORM_ABIERTO_KEY) === "1"); } catch { /* sin storage */ } }, [id]);
+  const setAbierto = (fn: (a: boolean) => boolean) => setAbierto0((a) => {
+    const n = fn(a);
+    if (!id) try { localStorage.setItem(FORM_ABIERTO_KEY, n ? "1" : "0"); } catch { /* sin storage */ }
+    return n;
+  });
   const set = <K extends keyof LineaIn>(k: K, val: LineaIn[K]) => setF((p) => ({ ...p, [k]: val }));
   const cat = (tipo: ItemCatalogo["tipo"]) => datos.catalogo.filter((c) => c.tipo === tipo);
   const cuentas = cat("cuenta"), conceptos = cat("concepto"), proveedores = cat("proveedor"), cecos = cat("ceco");
@@ -559,7 +568,11 @@ function FormLinea({ datos, inicial, id, onCerrar, onGuardado }: {
 
   return (
     <div className="space-y-3 rounded-xl border bg-card p-4 shadow-sm">
-      <div className="text-sm font-semibold">{id ? `Editar renglón · ${f.version}` : "Cargar un gasto"}</div>
+      <button type="button" className="flex w-full items-center justify-between text-left text-sm font-semibold" onClick={() => setAbierto((a) => !a)} aria-expanded={abierto}>
+        <span>{id ? `Editar renglón · ${f.version}` : "Cargar un gasto"}</span>
+        <span className="text-xs font-normal text-primary">{abierto ? "Ocultar ▴" : "Desplegar ▾"}</span>
+      </button>
+      {abierto && <>
       {/* Mismo orden que la planilla de Seguimiento: presupuesto, CECO, cuenta, año, mes, concepto, proveedor, detalle,
           Solped, OC, recepción, contabilización, factura, $, provisión. */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -625,6 +638,7 @@ function FormLinea({ datos, inicial, id, onCerrar, onGuardado }: {
         <button type="button" className={btn} onClick={onCerrar}>{id ? "Cancelar" : "Cerrar"}</button>
         <span className="self-center text-[11px] text-muted-foreground">{id ? "Cada cambio queda en el historial." : "Los dólares se calculan solos con el tipo de cambio del mes."}</span>
       </div>
+      </>}
     </div>
   );
 }
