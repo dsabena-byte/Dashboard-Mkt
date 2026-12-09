@@ -1094,6 +1094,12 @@ def _flechas(html):
         out += sep + svg + sep2 + (_flechas(tail) if sep2 else "")
     return out
 slides = [(sid, _flechas(_icono(sid, h))) for sid, h in slides]
+_ids = [sid for sid, _ in slides]
+for _c in ("lav", "ref", "coc"):  # Poder de marca mercado antes que Salud de Marca mercado
+    i, j = _ids.index(f"{_c}-comp"), _ids.index(f"{_c}-poder")
+    if i < j:
+        slides[i], slides[j] = slides[j], slides[i]
+        _ids[i], _ids[j] = _ids[j], _ids[i]
 slides = [(sid, re.sub(r'<p class="foot">.*?</p>\n?', '', h)) for sid, h in slides]  # sin fuentes al pie (pedido del user)
 for sid, h in slides:
     open(os.path.join(OUT, f"project/slides/{sid}.html"), "w").write(h)
