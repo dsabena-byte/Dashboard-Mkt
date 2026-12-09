@@ -91,11 +91,16 @@ def svg_bars(cats, series, w=1060, h=600, fmt=f1, legend=True, zero_line=False):
     multi = len(series) > 1
     pad_l, pad_b, pad_t = 64, (84 if multi else 56), 24  # con varias series, la referencia va debajo de cada barra
     vals = [v for s in series for v in s["values"] if v is not None]
-    vmax = max(vals + [0]) * (1.25 if any(s.get("delta") for s in series) else 1.15) or 1
+    con_delta = any(s.get("delta") for s in series)
+    pad_t = 44 if con_delta else pad_t
+    vmax = max(vals + [0]) * (1.3 if con_delta else 1.15) or 1
     vmin = min(vals + [0]) * 1.7  # espacio para la etiqueta de las barras negativas
     ih, iw = h - pad_t - pad_b, w - pad_l - 16
     y = lambda v: pad_t + ih * (vmax - v) / (vmax - vmin)
     out = [f'<svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" aria-label="{E(series[0].get("aria", "gráfico"))}">']
+    if con_delta:  # referencia de las pastillas de desvío
+        out.append(f'<rect x="{pad_l}" y="2" width="150" height="24" rx="12" fill="#DFF3E8"/><text x="{pad_l+75}" y="19" text-anchor="middle" font-size="15" font-weight="800" fill="{VERDE}">▲▼ vs 2025</text>'
+                   f'<text x="{pad_l+164}" y="19" font-size="15" fill="#5B6385">desvío de 2026 y del último año contra 2025, en puntos</text>')
     for i in range(5):  # grilla
         v = vmin + (vmax - vmin) * i / 4
         out.append(f'<line x1="{pad_l}" x2="{w-16}" y1="{y(v):.1f}" y2="{y(v):.1f}" stroke="#E3E6EF" stroke-width="1"/>')
@@ -118,7 +123,11 @@ def svg_bars(cats, series, w=1060, h=600, fmt=f1, legend=True, zero_line=False):
             out.append(f'<text x="{x+bw/2:.1f}" y="{ly:.1f}" text-anchor="middle" font-size="{fs}" font-weight="700" fill="{TINTA}">{E(fmt(v))}</text>')
             if s.get("delta") and s["delta"][ci] is not None:  # desvío vs 2025 sobre la barra
                 d = s["delta"][ci]
-                out.append(f'<text x="{x+bw/2:.1f}" y="{ly-fs-2:.1f}" text-anchor="middle" font-size="{max(fs-3, 13)}" font-weight="700" fill="{tono(d, 0.005)}">{E(sg(d))}</text>')
+                up = d > 0.005
+                fill, ink = ("#DFF3E8", VERDE) if up else ("#FBE3E5", ROJO) if d < -0.005 else ("#F3ECE1", AMBAR)
+                py = ly - fs - 26
+                out.append(f'<rect x="{x-3:.1f}" y="{py:.1f}" width="{bw+6:.1f}" height="22" rx="11" fill="{fill}"/>')
+                out.append(f'<text x="{x+bw/2:.1f}" y="{py+16:.1f}" text-anchor="middle" font-size="14" font-weight="800" fill="{ink}">{"▲" if up else "▼" if d < -0.005 else "="}{E(f1(abs(d)))}</text>')
             if multi:
                 out.append(f'<text x="{x+bw/2:.1f}" y="{h-pad_b+22:.1f}" text-anchor="middle" font-size="12" fill="#8A91AE">{E(s.get("short", s["name"]))}</text>')
         cfs = 24 if gw >= 230 else 19
