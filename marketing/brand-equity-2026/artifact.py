@@ -115,7 +115,9 @@ def svg_bars(cats, series, w=1060, h=600, fmt=f1, legend=True, zero_line=False):
             ly = top - 12 if v >= 0 else bot + 30
             fs = 24 if bw >= 56 else 20 if bw >= 40 else 15
             out.append(f'<text x="{x+bw/2:.1f}" y="{ly:.1f}" text-anchor="middle" font-size="{fs}" font-weight="700" fill="{TINTA}">{E(fmt(v))}</text>')
-        out.append(f'<text x="{pad_l+ci*gw+gw/2:.1f}" y="{h-16}" text-anchor="middle" font-size="24" fill="#4A5277">{E(cat)}</text>')
+        cfs = 24 if gw >= 230 else 19
+        cw = ' font-weight="800" fill="#0B1E6E"' if cat == "Salud de Marca" else ' fill="#4A5277"'
+        out.append(f'<text x="{pad_l+ci*gw+gw/2:.1f}" y="{h-16}" text-anchor="middle" font-size="{cfs}"{cw}>{E(cat)}</text>')
     if legend and n > 1:
         lx = pad_l
         for s in series:
@@ -259,25 +261,25 @@ slides.append(("metodo", f"""<section id="metodo" class="light">
 <h2>Cómo se mide la Salud de Marca</h2>
 <div class="m2">
 <div class="m2c"><p class="m2n">1</p><h3>La muestra</h3>
-<p class="m2lead"><b>{MU["total"]}</b> compradores por categoría en cada ola, en dos grupos:</p>
-<table class="m2t"><thead><tr><th></th>{"".join(f"<th>{l}</th>" for _, l in CATL)}</tr></thead><tbody>
-<tr><th><i style="background:{NAVY}"></i>Compraron en los últimos 12 meses</th>{"".join(f"<td>{muu[c]}</td>" for c, _ in CATL)}</tr>
-<tr><th><i style="background:{CIELO}"></i>Compraron hace 13 a 24 meses</th>{"".join(f"<td>{mod[c]}</td>" for c, _ in CATL)}</tr>
-</tbody></table>
+<p class="m2lead"><b>{MU["total"]} compradores</b> por categoría en cada ola, en dos grupos:</p>
+<div class="gt m2g"><p class="gh gl">Compraron</p>{"".join(f'<p class="gh">{l}</p>' for _, l in [("lav", "Lavado"), ("ref", "Refri"), ("coc", "Cocción")])}
+<p class="gc gl">Últimos 12 meses</p>{"".join(f'<p class="gc">{muu[c]}</p>' for c, _ in CATL)}
+<p class="gc gl">Hace 13 a 24 meses</p>{"".join(f'<p class="gc">{mod[c]}</p>' for c, _ in CATL)}
+<p class="gc gl gs">Total</p>{"".join(f'<p class="gc gs">{MU["total"]}</p>' for c, _ in CATL)}</div>
 <p class="m2ft">Las diferencias se consideran significativas con 95% de confianza.</p></div>
 <div class="m2c"><p class="m2n">2</p><h3>Los 4 indicadores</h3>
 <p class="m2lead">La Salud de Marca resume cuatro indicadores:</p>
-<ul class="m2ul">{"".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in IND4)}</ul></div>
+<ul class="m2ul">{"".join(f"<li><b>{a}:</b> {b[0].lower() + b[1:]}</li>" for a, b in IND4)}</ul></div>
 <div class="m2c"><p class="m2n">3</p><h3>El cálculo</h3>
 <p class="m2k">En cada categoría</p>
-<div class="m2box"><p class="m2eq"><b>Salud de Marca</b> = promedio de los 4 indicadores</p>
+<div class="m2box"><p class="m2eq"><b>Salud de Marca = promedio de los 4 indicadores</b></p>
 <p class="m2sm">(Top of Mind + Share of Mind + Intención + Poder) ÷ 4</p></div>
 <p class="m2k">Drean total</p>
 <div class="m2box"><p class="m2eq">Suma de las 3 categorías, cada una con su peso</p>
-{"".join(f'<div class="m2w"><span>Salud de Marca {l}</span><em>×</em><b>{round(pw[c]*100)}%</b></div>' for c, l in CATL)}
+{"".join(f'<div class="m2w"><p class="m2wl">Salud de Marca {l}</p><p class="m2wp">× {round(pw[c]*100)}%</p></div>' for c, l in CATL)}
 </div></div>
 </div>
-<div class="m2band"><span class="m2bl">Salud de Marca Drean</span><span class="m2be">=</span>{' <span class="m2bp">+</span> '.join(f'<span class="m2bt">SM {l} <em>× {round(pw[c]*100)}%</em></span>' for c, l in CATL)}</div>
+<div class="m2band"><p class="m2bl">Salud de Marca Drean</p><p class="m2be">=</p>{'<p class="m2be">+</p>'.join(f'<p class="m2bt">SM {l} <span style="color:{ORO2}">× {round(pw[c]*100)}%</span></p>' for c, l in CATL)}</div>
 <img class="logo-n" src="{LOGO_N}" alt="Drean">
 <p class="foot">Fuente: Kantar Brand Tracking · Argentina Scorecard 2026 · pesos de cada categoría 2026</p>
 </section>
@@ -297,14 +299,14 @@ OLAS3 = [("2024", W[1]), ("2025", W[2]), ("2026", W[3])]
 cells = ['<div class="ax0"></div>']
 for i, (yl, w) in enumerate(OLAS3):
     c0 = 3 + i * 5
-    cells.append(f'<div class="axy" style="grid-column:{c0} / {c0+4};grid-row:1"><p>{yl}</p></div>')
+    cells.append(f'<p class="axy" style="grid-column:{c0} / {c0+4};grid-row:1">{yl}</p>')
     for j, h in enumerate(["Lavado", "Refri", "Cocción", "Salud de marca"]):
-        cells.append(f'<div class="axh{" axsm" if j == 3 else ""}" style="grid-column:{c0+j};grid-row:2"><p>{h}</p></div>')
-cells.append('<div class="axh axk" style="grid-column:1;grid-row:2"><p>KPI</p></div>')
+        cells.append(f'<p class="axh{" axsm" if j == 3 else ""}" style="grid-column:{c0+j};grid-row:2">{h}</p>')
+cells.append('<p class="axh axk" style="grid-column:1;grid-row:2">KPI</p>')
 filas = [(k, l) for k, l in [("tom", "Top of mind"), ("som", "Share of mind"), ("int", "Intención de compra"), ("poder", "Poder de marca")]] + [("salud", "Salud de marca")]
 for r, (k, l) in enumerate(filas):
     row = 3 + r
-    cells.append(f'<div class="axc axk{" axr" if k == "salud" else ""}" style="grid-column:1;grid-row:{row}"><p>{l}</p></div>')
+    cells.append(f'<p class="axc axk{" axr" if k == "salud" else ""}" style="grid-column:1;grid-row:{row}">{l}</p>')
     for i, (yl, w) in enumerate(OLAS3):
         for j, (c, _) in enumerate(CATS):
             val = sm_raw(D[c]["Drean"][w]) if k == "salud" else D[c]["Drean"][w][k]
@@ -314,11 +316,16 @@ for r, (k, l) in enumerate(filas):
                 pv = sm_raw(D[c]["Drean"][pw]) if k == "salud" else D[c]["Drean"][pw][k]
                 cl = " up" if round(val, 2) > round(pv, 2) else " dn" if round(val, 2) < round(pv, 2) else ""
             txt = f1(val) + "%" if k == "salud" else pc(val)
-            cells.append(f'<div class="axc{" axr" if k == "salud" else ""}{cl}" style="grid-column:{3+i*5+j};grid-row:{row}"><p>{txt}</p></div>')
+            cells.append(f'<p class="axc{" axr" if k == "salud" else ""}{cl}" style="grid-column:{3+i*5+j};grid-row:{row}">{txt}</p>')
 for i, (yl, w) in enumerate(OLAS3):
     cells.append(f'<div class="axt" style="grid-column:{3+i*5+3};grid-row:3 / 8"><p>{f1(GLOBAL[W.index(w)])}%</p></div>')
-cells.append('<div class="axy ax26" style="grid-column:18;grid-row:1"><p>2026</p></div><div class="axh axsm" style="grid-column:18;grid-row:2"><p>Objetivo</p></div>'
+cells.append('<p class="axy ax26" style="grid-column:18;grid-row:1">2026</p><p class="axh axsm" style="grid-column:18;grid-row:2">Objetivo</p>'
              f'<div class="axt ax26t" style="grid-column:18;grid-row:3 / 8"><p>{f0(GOB)}%</p></div>')
+cells.append('<p class="axc axk axw" style="grid-column:1;grid-row:8">Peso por categoría</p>')
+for i, (_, w) in enumerate(OLAS3):
+    for j, (c, _) in enumerate(CATS):
+        cells.append(f'<p class="axc axw" style="grid-column:{3+i*5+j};grid-row:8">{pc(D["pesos"][w][c]*100)}</p>')
+    cells.append(f'<p class="axc axw" style="grid-column:{3+i*5+3};grid-row:8">100%</p>')
 pesos_html = "".join('<table class="btw"><tr>' + "".join(f'<td style="width:100px;text-align:center">{pc(D["pesos"][w][c]*100)}</td>' for c, _ in CATS)
                      + '<td style="width:112px;text-align:center">100%</td></tr></table>' for _, w in OLAS3)
 VD, RJ = "#1f6b45", "#a12d2d"
@@ -326,20 +333,20 @@ def bnum(x, f=lambda z: f1(z)):
     return f'<b style="color:{VD if x > 0 else RJ if x < 0 else TINTA}">{sg(x, f)}</b>'
 tk = (f'<div class="tk3w tkt"><div class="tk3 tot"><p class="tk3-h">Salud de Marca Drean 2026</p>'
       f'<p class="tkbig">{f1(GLOBAL[3])}</p>'
-      f'<p class="tkd"><span>vs 2025</span>{bnum(GLOBAL[3]-GLOBAL[2])}</p><p class="tkd"><span>vs objetivo {f0(GOB)}</span>{bnum(GLOBAL[3]-GOB)}</p></div></div>')
+      f'<div class="tkd"><p>vs 2025</p><p class="tkv {"neg" if GLOBAL[3] < GLOBAL[2] else "pos"}">{sg(GLOBAL[3]-GLOBAL[2])}</p></div>'
+      f'<div class="tkd"><p>vs objetivo {f0(GOB)}</p><p class="tkv {"neg" if GLOBAL[3] < GOB else "pos"}">{sg(GLOBAL[3]-GOB)}</p></div></div></div>')
 for c, l in CATS:
     a, b = D[c]["Drean"][S25], D[c]["Drean"][S26]
     ds = sm_raw(b) - sm_raw(a)
     partes = " · ".join(f'{n} {bnum(b[k]-a[k])}' for k, n in [("tom", "TOM"), ("som", "SOM"), ("int", "Intención"), ("poder", "Poder")])
     tk += (f'<div class="tk3w">{ICON[c]}<div class="tk3 {"up" if ds > 0 else "dn"}"><p class="tk3-h">{l}</p>'
-           f'<p class="tkm">{bnum(ds)} <span>pts vs 2025</span></p><p class="tks">{partes}</p></div></div>')
+           f'<div class="tkm"><p class="tkn" style="color:{VD if ds > 0 else RJ}">{sg(ds)}</p><p class="tkl">pts vs 2025</p></div><p class="tks">{partes}</p></div></div>')
 slides.append(("resultado", f'''<section id="resultado" class="s bts">
-<p class="kick">RESULTADO · BRAND TRACKING NOVIEMBRE 2026</p><h2 class="t">Evolución <i>Salud de Marca</i></h2>
+<p class="eyebrow">Resultado general</p><h2 class="t">Evolución Salud de Marca</h2>
 <div class="axg axbt bt2">{"".join(cells)}</div>
-<div class="btwr"><p class="btwl" style="width:240px">Peso x categoría</p>{pesos_html}</div>
 <div class="row tkrow" style="gap:22px;margin-top:16px;align-items:flex-end">{tk}</div>
 <img class="logo-n" src="{LOGO_N}" alt="Drean">
-<p class="pn">2</p>
+<p class="foot">Fuente: Kantar Brand Tracking nov-24, nov-25 y nov-26 · objetivo 2026 de marca</p>
 </section>
 '''))
 
@@ -373,12 +380,12 @@ def evo(tit, vals, k="salud", obj=None, col=None, big=False, compact=False):
     col = col or (tono(d25, 0.005) if d25 is not None else GRIS)
     ds = []
     if d25 is not None:
-        ds.append(f'<p class="evd"><span>vs 2025</span><b style="color:{tono(d25, 0.005)}">{sg(d25, lambda z: fk(k, z))}</b></p>')
+        ds.append(f'<div class="evd"><p>vs 2025</p><p class="evx {"neg" if d25 < -0.005 else "pos" if d25 > 0.005 else ""}">{sg(d25, lambda z: fk(k, z))}</p></div>')
     if obj is not None and v26 is not None:
-        ds.append(f'<p class="evd"><span>vs objetivo {f0(obj)}</span><b style="color:{tono(v26 - obj, 0.005)}">{sg(v26 - obj)}</b></p>')
+        ds.append(f'<div class="evd"><p>vs objetivo {f0(obj)}</p><p class="evx {"neg" if v26 < obj else "pos"}">{sg(v26 - obj)}</p></div>')
     hist = " · ".join(f"{lb} <b>{fk(k, x)}</b>" for lb, x in [("2024", v24), ("2025", v25), ("Últ. año", vu)])
     return (f'<div class="ev{" big" if big else ""}{" cp" if compact else ""}" style="border-left-color:{col}"><p class="evt">{E(tit)}</p>'
-            f'<div class="evm"><p class="evv"><span>2026</span>{fk(k, v26)}</p><div class="evds">{"".join(ds)}</div></div>'
+            f'<div class="evm"><div class="evv"><p class="evy">2026</p><p class="evn">{fk(k, v26)}</p></div><div class="evds">{"".join(ds)}</div></div>'
             f'<p class="evh">{hist}</p></div>')
 
 
@@ -400,19 +407,17 @@ segs = [{"name": l, "color": col, "ink": ink, "values": [D["pesos"][w][c] * sm_r
 tot = [GLOBAL[1], GLOBAL[2], GLOBAL[3]]
 apo = {c: [D["pesos"][w][c] * sm_raw(D[c]["Drean"][w]) for w in YRS] + [D["pesos"][W[3]][c] * sm_raw(U[c]["Drean"])] for c, _ in CATS}
 def apt_html():
-    """Tabla legible: puntos que aporta cada categoría (Salud de Marca × peso) y cambio vs 2025."""
-    def fila(nombre, vals, cls="", col=None):
+    """Grilla: puntos que aporta cada categoría (Salud de Marca × peso) y cambio vs 2025."""
+    def fila(nombre, vals, cls=""):
         d = vals[2] - vals[1]
-        sw = f'<i style="background:{col}"></i>' if col else ""
-        return (f'<tr class="{cls}"><th>{sw}{E(nombre)}</th>' + "".join(f"<td>{f1(x)}</td>" for x in vals)
-                + f'<td class="dv" style="color:{tono(d, 0.005)}">{sg(d)}</td></tr>')
-    rows = "".join(fila(l, apo[c][:3], col=col) for (c, l), col in zip(CATS, [NAVY, CIELO, ORO]))
-    rows += fila("Drean total", tot, "tt")
+        return (f'<p class="gc gl {cls}">{E(nombre)}</p>' + "".join(f'<p class="gc {cls}{" g26" if i == 2 else ""}">{f1(x)}</p>' for i, x in enumerate(vals))
+                + f'<p class="gc {cls} gd" style="color:{tono(d, 0.005) if not cls else ("#F2A7A7" if d < 0 else "#8FD6AE")}">{sg(d)}</p>')
+    rows = "".join(fila(l, apo[c][:3]) for c, l in CATS) + fila("Drean total", tot, "gtt")
     mx = min(CATS, key=lambda t: apo[t[0]][2] - apo[t[0]][1])
     mn = max(CATS, key=lambda t: apo[t[0]][2] - apo[t[0]][1])
     return (f'<p class="aph">Puntos que aporta cada categoría</p>'
-            f'<table class="apt"><thead><tr><th></th><th>2024</th><th>2025</th><th>2026</th><th>vs 2025</th></tr></thead><tbody>{rows}</tbody></table>'
-            f'<div class="apo"><span>Objetivo 2026</span><b>{f0(GOB)}</b><span>Desvío</span><b style="color:{tono(GLOBAL[3]-GOB, 0.005)}">{sg(GLOBAL[3]-GOB)}</b></div>'
+            f'<div class="gt apg"><p class="gh gl">Categoría</p>' + "".join(f'<p class="gh">{h}</p>' for h in ["2024", "2025", "2026", "vs 2025"]) + rows + '</div>'
+            f'<div class="apo"><p>Objetivo 2026</p><p class="apv">{f0(GOB)}</p><p>Desvío</p><p class="apv" style="color:{tono(GLOBAL[3]-GOB, 0.005)}">{sg(GLOBAL[3]-GOB)}</p></div>'
             f'<p class="apn">{E(mx[1])} explica la baja: {sg(apo[mx[0]][2]-apo[mx[0]][1])} puntos. {E(mn[1])} suma {sg(apo[mn[0]][2]-apo[mn[0]][1])}.</p>')
 
 
@@ -428,13 +433,14 @@ def gap(c):
 gaps = {c: gap(c) for c, _ in CATS}
 gd_dr = [dict(gaps[c])["Drean"] for c, _ in CATS]
 gd_cp = [sum(x for m, x in gaps[c] if m != "Drean") / (len(gaps[c]) - 1) for c, _ in CATS]
-slides.append(("ventaja", content("ventaja", "Tendencia", "Compradores del último año: Drean frente a la competencia",
+slides.append(("ventaja", content("ventaja", "Tendencia", "Compradores del último año frente a la competencia",
     "Salud de Marca: compradores del último año menos muestra total, 2026 · puntos",
     svg_bars([l for _, l in CATS], [{"name": "Drean", "values": gd_dr, "color": NAVY}, {"name": "Promedio competencia", "values": gd_cp, "color": GRIS}], fmt=sg),
-    [card(tono(gd_dr[i] - gd_cp[i]), l, f"Drean {sg(gd_dr[i])} · competencia {sg(gd_cp[i])}",
-          {"lav": f"La que más mejora después de Drean: {[m for m, _ in gaps['lav'] if m != 'Drean'][0]}.",
-           "ref": "Sin diferencia frente al total de la muestra.",
-           "coc": "La mayor diferencia del estudio; Top of Mind 13% vs 6%, significativa."}[c]) for i, (c, l) in enumerate(CATS)])))
+    [(f'<div class="ev" style="border-left-color:{tono(gd_dr[i] - gd_cp[i])}"><p class="evt">{E(l)}</p>'
+      f'<div class="evm"><div class="evv"><p class="evy">Drean</p><p class="evn">{sg(gd_dr[i])}</p></div><div class="evds">'
+      f'<div class="evd"><p>Promedio competencia</p><p class="evx">{sg(gd_cp[i])}</p></div></div></div>'
+      f'<p class="evh">{E({"lav": f"La que más mejora después de Drean: {[m for m, _ in gaps["lav"] if m != "Drean"][0]}.", "ref": "Sin diferencia frente al total de la muestra.", "coc": "La mayor diferencia del estudio: Top of Mind 13% vs 6%, significativa."}[c])}</p></div>')
+     for i, (c, l) in enumerate(CATS)])))
 
 for c, label in CATS:
     tab, dr = D[c], D[c]["Drean"]
@@ -448,8 +454,8 @@ for c, label in CATS:
 '''))
     # 1 · Salud de Marca y sus componentes
     slides.append((f"{c}-kpis", content(f"{c}-kpis", label, f"{label} · Salud de Marca y sus componentes",
-        "Drean · Top of Mind, Share of Mind, Intención de compra y Poder de marca · %",
-        svg_bars([l for _, l in DIMS], [{"name": n, "values": [serie(c, "Drean", k)[i] for k, _ in DIMS], "color": col} for i, (n, col) in enumerate(zip(L4, C4))], fmt=fx),
+        "Drean · Salud de Marca y los 4 indicadores que la componen · %",
+        svg_bars(["Salud de Marca"] + [l for _, l in DIMS], [{"name": n, "values": [serie(c, "Drean", k)[i] for k in ["salud"] + [k for k, _ in DIMS]], "color": col} for i, (n, col) in enumerate(zip(L4, C4))], fmt=f1),
         evo("Salud de Marca", serie(c, "Drean", "salud"), col=NAVY, big=True) + "".join(evo(l, serie(c, "Drean", k), k=k, compact=True) for k, l in DIMS))))
 
     # 2 · Salud de Marca por marca
@@ -485,16 +491,24 @@ for c, label in CATS:
     # 4 · Componentes del Poder de marca
     conh = sorted([m for m in marcas if val(c, m, S26, "sig") is not None], key=lambda m: -val(c, m, S26, "poder") if val(c, m, S26, "poder") else 0)
     hp = MU["helice_pesos"][c]
-    def celda(x, cl=""):
-        if x is None:
-            return f'<td class="{cl}">—</td>'
-        bg = "#DFF3E8" if x >= 105 else "#FBE3E5" if x <= 95 else "transparent"
-        return f'<td class="{cl}" style="background:{bg}">{f0(x)}</td>'
-    filas = "".join(f'<tr class="{"dr" if m == "Drean" else ""}"><th>{E(m)}</th>'
-                    + "".join("".join(celda(x, cl) for x, cl in zip(serie(c, m, k), ["", "", "cur", "u"])) for k, _ in HELICE) + "</tr>" for m in conh)
-    tabla = (f'<table class="hx hx4"><thead><tr><th></th>' + "".join(f'<th colspan="4" class="cg">{E(l)}<small>peso {hp[k]}%</small></th>' for k, l in HELICE)
-             + '</tr><tr class="sb"><th></th>' + "".join(f'<th>{h}</th>' for h in ["24", "25", "26", "Ú.a."]) * 3 + f"</tr></thead><tbody>{filas}</tbody></table>"
-             + '<p class="hxn"><span style="background:#DFF3E8"></span>105 o más: sobre el promedio de las marcas <span style="background:#FBE3E5"></span>95 o menos: debajo</p>')
+    def celda(x, cl, col, row):
+        bg = "" if x is None else "#DFF3E8" if x >= 105 else "#FBE3E5" if x <= 95 else ""
+        return f'<p class="gc {cl}" style="grid-column:{col};grid-row:{row}{";background:" + bg if bg else ""}">{"—" if x is None else f0(x)}</p>'
+    hx = ['<p class="gh gl" style="grid-column:1;grid-row:1 / 3">Marca</p>']
+    for gi, (k, l) in enumerate(HELICE):
+        c0 = 2 + gi * 4
+        hx.append(f'<p class="gh hg" style="grid-column:{c0} / {c0+4};grid-row:1">{E(l)} · peso {hp[k]}%</p>')
+        hx += [f'<p class="gh hy" style="grid-column:{c0+j};grid-row:2">{h}</p>' for j, h in enumerate(["2024", "2025", "2026", "Últ."])]
+    for ri, m in enumerate(conh):
+        row = 3 + ri
+        dr = " dr" if m == "Drean" else ""
+        hx.append(f'<p class="gc gl{dr}" style="grid-column:1;grid-row:{row}">{E(m)}</p>')
+        for gi, (k, _) in enumerate(HELICE):
+            for j, (x, cl) in enumerate(zip(serie(c, m, k), ["", "", "g26", "gu"])):
+                hx.append(celda(x, cl + dr, 2 + gi * 4 + j, row))
+    tabla = (f'<div class="gt hxg">{"".join(hx)}</div>'
+             '<div class="hxn"><p class="hxs" style="background:#DFF3E8">105 o más</p><p>sobre el promedio de las marcas</p>'
+             '<p class="hxs" style="background:#FBE3E5">95 o menos</p><p>debajo del promedio</p></div>')
     slides.append((f"{c}-helice", content(f"{c}-helice", label, f"{label} · Componentes del Poder de marca",
         "Significativa, Diferente y Saliente · índice (100 = promedio de las marcas)",
         tabla, "".join(evo(f"Drean · {l}", serie(c, "Drean", k), k="sig", col=NAVY) for k, l in HELICE))))
@@ -511,107 +525,85 @@ slides.append(("fin", '<section id="fin" class="dark">\n<img class="logo-w" src=
                + "".join(f'<div class="fin-row" style="border-left-color:{col}"><h3>{E(a)}</h3><p>{E(b)}</p></div>' for a, b, col in fin) + "</div>\n</section>\n"))
 
 CSS = f"""
+p, h1, h2, h3, ul {{ margin:0; }}
+
 .aph {{ font-size:18px; letter-spacing:2px; text-transform:uppercase; color:{ORO}; font-weight:700; margin:0 0 10px; }}
-.apt {{ border-collapse:collapse; width:100%; font-size:24px; color:#3D4466; }}
-.apt th, .apt td {{ padding:14px 6px; text-align:center; border-bottom:1px solid #DDE1EC; }}
-.apt thead th {{ font-size:17px; color:#8A91AE; font-weight:600; border-bottom:2px solid {NAVY}; }}
-.apt tbody th {{ text-align:left; font-weight:600; color:{NAVY}; white-space:nowrap; }}
-.apt tbody th i {{ display:inline-block; width:14px; height:14px; border-radius:3px; margin-right:10px; }}
-.apt td:nth-child(4) {{ font-weight:800; color:{NAVY}; }}
-.apt td.dv {{ font-weight:800; }}
-.apt tr.tt th, .apt tr.tt td {{ background:{NOCHE}; color:#fff; font-size:27px; border-bottom:none; }}
-.apt tr.tt td:nth-child(4) {{ font-family:Fraunces, Georgia, serif; font-size:34px; color:#fff; }}
-.apt tr.tt td.dv {{ color:#F2A7A7 !important; }}
-.apo {{ display:flex; align-items:baseline; gap:14px; background:#F3F5FA; border-radius:12px; padding:12px 16px; margin-top:14px; font-size:20px; color:#5B6385; }}
-.apo b {{ font-size:28px; color:{NAVY}; margin-right:22px; }}
+.apg {{ grid-template-columns:1.6fr 1fr 1fr 1fr 1fr; border-radius:12px; overflow:hidden; }}
+.apg p.gc {{ font-size:22px; padding:14px 4px; }}
+.apg p.gl {{ font-size:20px; }}
+.apg p.g26 {{ font-weight:800; }}
+.apg p.gd {{ font-weight:800; }}
+.apg p.gc.gtt {{ background:{NOCHE}; color:#fff; border-bottom:none; font-weight:700; }}
+.apo {{ display:flex; align-items:baseline; gap:14px; background:#F3F5FA; border-radius:12px; padding:12px 16px; margin-top:14px; }}
+.apo p {{ font-size:20px; color:#5B6385; }}
+.apo p.apv {{ font-size:28px; font-weight:800; color:{NAVY}; margin-right:22px; }}
 .apn {{ font-size:20px; color:#3D4466; margin:14px 0 0; line-height:1.4; }}
 .ev {{ background:#F3F5FA; border-radius:16px; border-left:8px solid {TEAL}; padding:14px 22px; }}
-.ev .evt {{ font-size:18px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:#5B6385; margin:0; }}
+.ev p.evt {{ font-size:18px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:#5B6385; margin:0; }}
 .ev .evm {{ display:flex; align-items:center; gap:22px; margin:4px 0 6px; }}
-.ev .evv {{ font-family:Fraunces, Georgia, serif; font-size:52px; color:{NAVY}; margin:0; line-height:1; display:flex; align-items:baseline; gap:10px; }}
-.ev .evv span {{ font-family:Inter, Arial, sans-serif; font-size:16px; color:#8A91AE; font-weight:600; }}
+.ev .evv {{ display:flex; align-items:baseline; gap:10px; }}
+.ev p.evy {{ font-size:16px; color:#8A91AE; font-weight:600; }}
+.ev p.evn {{ font-family:Fraunces, Georgia, serif; font-size:52px; color:{NAVY}; line-height:1; }}
 .ev .evds {{ flex:1; }}
-.ev .evd {{ display:flex; justify-content:space-between; align-items:baseline; font-size:19px; color:#5B6385; margin:0; padding:3px 0; }}
-.ev .evd + .evd {{ border-top:1px solid #DDE1EC; }}
-.ev .evd b {{ font-size:26px; font-weight:800; }}
-.ev .evh {{ font-size:18px; color:#5B6385; margin:0; padding-top:6px; border-top:1px solid #DDE1EC; }}
-.ev .evh b {{ color:#3D4466; font-weight:700; }}
+.ev .evd {{ display:flex; justify-content:space-between; align-items:baseline; padding:3px 0; }}
+.ev .evd p {{ font-size:19px; color:#5B6385; }}
+.ev .evd p.evx {{ font-size:26px; font-weight:800; color:{AMBAR}; }}
+.ev .evd p.evx.pos {{ color:{VERDE}; }}
+.ev .evd p.evx.neg {{ color:{ROJO}; }}
+.ev p.evh {{ font-size:18px; color:#5B6385; padding-top:6px; border-top:1px solid #DDE1EC; }}
 .ev.big {{ background:{NOCHE}; }}
-.ev.big .evt {{ color:{ORO2}; }}
-.ev.big .evv {{ color:#fff; font-size:60px; }}
-.ev.big .evv span, .ev.big .evd, .ev.big .evh {{ color:#9AA6C4; }}
-.ev.big .evh, .ev.big .evd + .evd {{ border-top-color:#2B3B58; }}
-.ev.big .evh b {{ color:#C9D2EC; }}
-.ev.big .evd b[style*="a12d2d"] {{ color:#F2A7A7 !important; }}
-.ev.big .evd b[style*="1f6b45"] {{ color:#8FD6AE !important; }}
+.ev.big p.evt {{ color:{ORO2}; }}
+.ev.big p.evn {{ color:#fff; font-size:60px; }}
+.ev.big p.evy, .ev.big .evd p, .ev.big p.evh {{ color:#9AA6C4; }}
+.ev.big p.evh {{ border-top-color:#2B3B58; }}
+.ev.big .evd p.evx.neg {{ color:#F2A7A7; }}
+.ev.big .evd p.evx.pos {{ color:#8FD6AE; }}
 .ev.cp {{ padding:8px 20px; }}
 .ev.cp .evm {{ margin:0; }}
-.ev.cp .evv {{ font-size:36px; }}
-.ev.cp .evv span {{ display:none; }}
-.ev.cp .evt {{ font-size:15px; }}
-.ev.cp .evh {{ font-size:16px; padding-top:4px; }}
-.cards:has(.ev) {{ gap:12px; }}
-.m2band {{ margin-top:28px; background:{NOCHE}; border-radius:22px; padding:26px 36px; display:flex; align-items:center; gap:18px; color:#fff; font-size:27px; white-space:nowrap; }}
-.m2bl {{ font-family:Fraunces, Georgia, serif; font-size:32px; }}
-.m2be, .m2bp {{ color:#9AA6C4; }}
-.m2bt {{ font-weight:600; }}
-.m2bt em {{ font-style:normal; color:{ORO2}; font-weight:800; margin-left:6px; }}
+.ev.cp p.evn {{ font-size:36px; }}
+.ev.cp p.evy {{ font-size:14px; }}
+.ev.cp p.evt {{ font-size:15px; }}
+.ev.cp p.evh {{ font-size:16px; padding-top:4px; }}
+.m2band {{ margin-top:24px; background:{NOCHE}; border-radius:22px; padding:24px 36px; display:flex; align-items:baseline; gap:18px; }}
+.m2band p {{ color:#fff; font-size:27px; font-weight:600; white-space:nowrap; }}
+.m2band p.m2bl {{ font-family:Fraunces, Georgia, serif; font-size:32px; font-weight:400; }}
+.m2band p.m2be {{ color:#9AA6C4; }}
+.gt {{ display:grid; }}
+.gt p.gh {{ background:{NAVY}; color:#fff; font-size:17px; font-weight:700; text-align:center; padding:8px 4px; }}
+.gt p.gc {{ font-size:22px; color:{NAVY}; text-align:center; padding:10px 4px; border-bottom:1px solid #DDE1EC; font-variant-numeric:tabular-nums; }}
+.gt p.gl {{ text-align:left; padding-left:12px; font-weight:600; font-size:18px; }}
+.gt p.gs {{ background:#E9EEF8; font-weight:700; }}
+.m2g {{ grid-template-columns:1.7fr 1fr 1fr 1fr; border-radius:12px; overflow:hidden; background:#fff; }}
 .m2 {{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:28px; margin-top:36px; }}
 .m2c {{ background:#F3F5FA; border-radius:22px; padding:28px 32px; position:relative; }}
 .m2n {{ position:absolute; top:26px; right:30px; margin:0; font-family:Fraunces, Georgia, serif; font-size:44px; color:{ORO2}; line-height:1; }}
 .m2c h3 {{ font-size:28px; color:{NAVY}; font-weight:700; margin:0 0 16px; padding-bottom:14px; border-bottom:2px solid {ORO}; }}
 .m2lead {{ font-size:20px; color:#3D4466; margin:0 0 14px; line-height:1.4; }}
-.m2lead b {{ font-family:Fraunces, Georgia, serif; font-size:30px; color:{NAVY}; font-weight:400; }}
-.m2t {{ border-collapse:collapse; width:100%; font-size:17px; }}
-.m2t th, .m2t td {{ padding:10px 4px; border-bottom:1px solid #DDE1EC; text-align:center; }}
-.m2t thead th {{ font-size:15px; color:#8A91AE; font-weight:600; }}
-.m2t tbody th {{ text-align:left; font-weight:600; color:#3D4466; font-size:17px; line-height:1.3; }}
-.m2t tbody th i {{ display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:8px; }}
-.m2t td {{ font-family:Fraunces, Georgia, serif; font-size:26px; color:{NAVY}; }}
+.m2lead b {{ color:{NAVY}; }}
 .m2ft {{ font-size:17px; color:#5B6385; margin:18px 0 0; }}
-.m2ul {{ list-style:none; margin:0; padding:0; }}
-.m2ul li {{ position:relative; padding:0 0 14px 30px; margin-bottom:14px; border-bottom:1px solid #DDE1EC; }}
-.m2ul li:last-child {{ border-bottom:none; margin-bottom:0; padding-bottom:0; }}
-.m2ul li::before {{ content:""; position:absolute; left:2px; top:8px; width:12px; height:12px; border-radius:50%; background:{TEAL}; }}
-.m2ul b {{ display:block; font-size:21px; color:{NAVY}; }}
-.m2ul span {{ display:block; font-size:18px; color:#3D4466; line-height:1.35; margin-top:2px; }}
+.m2ul {{ margin:0; padding-left:28px; font-size:20px; color:#3D4466; line-height:1.4; }}
+.m2ul li {{ color:#3D4466; margin-bottom:16px; }}
 .m2k {{ font-size:15px; letter-spacing:2px; text-transform:uppercase; color:{ORO}; font-weight:700; margin:0 0 8px; }}
 .m2k + .m2box {{ margin-bottom:20px; }}
 .m2box {{ background:#FFFFFF; border-radius:14px; padding:14px 18px; }}
 .m2eq {{ font-size:19px; color:#3D4466; margin:0 0 6px; line-height:1.35; }}
 .m2eq b {{ color:{NAVY}; }}
 .m2sm {{ font-size:16px; color:#5B6385; margin:0; }}
-.m2w {{ display:flex; align-items:center; padding:8px 0; border-top:1px solid #E3E6EF; font-size:19px; color:{NAVY}; font-weight:600; }}
-.m2w span {{ flex:1; }}
-.m2w em {{ font-style:normal; color:#9AA1BD; margin-right:12px; }}
-.m2w b {{ background:{NAVY}; color:#fff; border-radius:999px; padding:3px 14px; font-size:19px; min-width:44px; text-align:center; }}
+.m2w {{ display:flex; align-items:center; padding:8px 0; border-top:1px solid #E3E6EF; }}
+.m2w p.m2wl {{ flex:1; font-size:19px; color:{NAVY}; font-weight:600; }}
+.m2w p.m2wp {{ background:{NAVY}; color:#fff; border-radius:999px; padding:3px 14px; font-size:19px; font-weight:700; }}
 
-.ctb, .cal, .hx4 {{ border-collapse:collapse; width:100%; font-size:21px; color:#3D4466; }}
-.ctb th, .ctb td, .cal th, .cal td {{ text-align:center; padding:7px 6px; border-bottom:1px solid #DDE1EC; }}
-.ctb th:first-child, .cal th:first-child {{ text-align:left; font-weight:600; }}
-.ctb thead th, .cal thead th {{ font-size:16px; color:#8A91AE; font-weight:600; border-bottom:2px solid {NAVY}; }}
-.ctb td.cur, .cal td:not(.u) {{ color:{NAVY}; font-weight:700; }}
-.ctb td.u, .cal td.u, .cal th.u {{ color:#9AA1BD; }}
-.ctb td.dv {{ font-weight:700; }}
-.calc2 {{ display:flex; gap:40px; align-items:center; margin-top:44px; }}
-.cal {{ width:1330px; font-size:26px; }}
-.cal th, .cal td {{ padding:14px 8px; }}
-.cal thead th.cg {{ font-size:24px; color:{NAVY}; font-weight:800; text-transform:none; border-left:24px solid #fff; }}
-.cal tr.sb th {{ border-bottom:2px solid {NAVY}; }}
-.cal td:nth-child(2n), .cal tr.sb th:nth-child(2n) {{ border-left:24px solid #fff; }}
-.cal tr.agg th, .cal tr.agg td {{ background:#E7ECF8; font-size:30px; border-top:2px solid {NAVY}; border-bottom:none; }}
-.cal tr.agg th {{ color:{NAVY}; font-weight:800; }}
-.cal tr.agg td:not(.u) {{ font-family:Fraunces, Georgia, serif; font-weight:800; font-size:36px; }}
-.hx4 {{ font-size:19px; }}
-.hx4 th, .hx4 td {{ text-align:center; padding:6px 4px; border-bottom:1px solid #E3E6EF; }}
-.hx4 th:first-child {{ text-align:left; }}
-.hx4 thead th {{ font-size:15px; color:#8A91AE; }}
-.hx4 thead th.cg {{ font-size:19px; color:{NAVY}; font-weight:800; border-bottom:2px solid {NAVY}; }}
-.hx4 thead th.cg small {{ display:block; font-size:14px; color:#8A91AE; font-weight:400; }}
-.hx4 td:nth-child(4n+2) {{ border-left:2px solid #C5CBDB; }}
-.hx4 td.cur {{ font-weight:700; color:{NAVY}; }}
-.hx4 td.u {{ color:#9AA1BD; }}
-.hx4 tr.dr th, .hx4 tr.dr td {{ font-weight:800; }}
+.hxg {{ grid-template-columns:150px repeat(12, 1fr); width:1020px; border-radius:12px; overflow:hidden; background:#fff; }}
+.hxg p.gc {{ font-size:21px; padding:14px 2px; }}
+.hxg p.gl {{ font-size:21px; }}
+.hxg p.hg {{ font-size:17px; border-left:2px solid #fff; }}
+.hxg p.hy {{ background:#E9EEF8; color:{NAVY}; font-size:15px; padding:5px 2px; }}
+.hxg p.g26 {{ font-weight:800; }}
+.hxg p.gu {{ color:#8A91AE; }}
+.hxg p.dr {{ font-weight:800; }}
+.hxn {{ display:flex; align-items:center; gap:10px; margin-top:12px; }}
+.hxn p {{ font-size:17px; color:#5B6385; margin-right:14px; }}
+.hxn p.hxs {{ padding:2px 10px; border-radius:6px; color:{NAVY}; margin-right:0; }}
 
 section {{ padding:96px 112px; font-family:'Inter', Arial, sans-serif; color:{TINTA}; }}
 h1, h2 {{ font-family:Fraunces, Georgia, serif; font-weight:400 !important; margin:0; }}
@@ -633,7 +625,7 @@ section.light, section.ct-slide {{ background:#FFFFFF; }}
 .sub {{ font-size:24px; color:#5B6385; margin:14px 0 0; }}
 .body {{ display:flex; gap:40px; margin-top:36px; }}
 .chart {{ background:#F3F5FA; border-radius:24px; padding:28px 32px 16px; width:1124px;  }}
-.cards {{ display:flex; flex-direction:column; gap:20px; width:532px; }}
+.cards {{ display:flex; flex-direction:column; gap:12px; width:532px; }}
 .card {{ background:#F3F5FA; border-radius:20px; border-left:10px solid {TEAL}; padding:20px 28px;  }}
 .card .tag {{ font-size:24px; font-weight:700; text-transform:uppercase; letter-spacing:2px; margin:0 0 4px; }}
 .card h3 {{ font-size:32px; font-weight:800; color:{NAVY}; line-height:1.15; }}
@@ -662,7 +654,6 @@ section.light, section.ct-slide {{ background:#FFFFFF; }}
 .tile .tu {{ font-size:18px; color:#8A91AE; margin:0; font-weight:400; }}
 .tile .tu span {{ font-weight:700; margin-right:6px; }}
 .tile .td {{ font-size:22px; color:#3D4466; margin:2px 0 0; }}
-.cards:has(.tile) {{ gap:12px; }}
 .calc {{ display:flex; gap:20px; align-items:center; margin-top:36px; }}
 .cc {{ background:#F3F5FA; border-radius:22px; padding:20px 22px; width:420px;  }}
 .cc h3 {{ font-size:30px; color:{NAVY}; font-weight:800; margin-bottom:8px; }}
@@ -737,29 +728,25 @@ table.hx {{ width:100%; border-collapse:separate; border-spacing:0 6px; font-siz
 .hxn span {{ display:inline-block; width:22px; height:22px; border-radius:5px; vertical-align:-4px; margin:0 8px 0 20px; border:1px solid #D5D9E6; }}
 
 /* Slide "resultado" = diseño de "Evolución Salud de Marca" del deck Plan de Mkt 2026-2027 */
-section.bts {{ background:#FFFFFF; color:#0B1E6E; padding:100px 128px 120px; display:flex; flex-direction:column; gap:30px; }}
+section.bts {{ background:#FFFFFF; color:#0B1E6E; padding:96px 112px; display:flex; flex-direction:column; gap:24px; }}
+.bts .eyebrow {{ margin:0; }}
+.bts .axc.axw {{ background:#E9EEF8; font-weight:600; border-bottom:none; }}
 .bts .kick {{ font-size:24px; letter-spacing:4px; font-weight:600; color:#B08D5E; margin:0; }}
-.bts .t {{ font-family:Fraunces, Georgia, serif; font-size:68px; font-weight:400; line-height:1.06; color:#0B1E6E; margin:0; }}
+.bts .t {{ font-family:Fraunces, Georgia, serif; font-size:60px; font-weight:400; line-height:1.08; color:#0B1E6E; margin:-12px 0 0; }}
 .bts .t i {{ color:#2348B8; }}
 .bts p {{ margin:0; }}
 .bts .axg {{ display:grid; width:1664px; }}
 .bts .axbt {{ grid-template-columns:240px 16px 100px 100px 100px 112px 16px 100px 100px 100px 112px 16px 100px 100px 100px 112px 16px 124px; }}
-.bts .axy {{ background:#0B1E6E; border-radius:12px 12px 0 0; padding:8px; }}
-.bts .axy p {{ font-size:26px; font-weight:700; color:#fff; text-align:center; }}
+.bts .axy {{ background:#0B1E6E; border-radius:12px 12px 0 0; padding:8px; font-size:26px; font-weight:700; color:#fff; text-align:center; }}
 .bts .ax26 {{ background:#8A6A3C; }}
-.bts .axh {{ background:#E9EEF8; padding:10px 4px; }}
-.bts .axh p {{ color:#0B1E6E; font-size:16px; font-weight:700; text-align:center; }}
+.bts .axh {{ background:#E9EEF8; padding:10px 4px; color:#0B1E6E; font-size:16px; font-weight:700; text-align:center; }}
 .bts .axh.axsm {{ background:#D3DDF5; }}
-.bts .axh.axk {{ background:none; }}
-.bts .axh.axk p {{ color:#4A5568; text-align:left; padding-left:10px; }}
-.bts .axc {{ padding:11px 4px; border-bottom:1px solid #E1E5EE; }}
-.bts .axc p {{ font-size:19px; color:#0B1E6E; text-align:center; font-variant-numeric:tabular-nums; }}
-.bts .axc.axk p {{ text-align:left; font-weight:600; padding-left:10px; white-space:nowrap; font-size:20px; }}
-.bts .axc.axr {{ background:#F3F5FA; }}
-.bts .axc.axr p {{ font-weight:700; color:#0B1E6E; }}
-.bts .axc.up p {{ color:#1f6b45; }}
-.bts .axc.dn p {{ color:#a12d2d; }}
-.bts .axc.axr.up p, .bts .axc.axr.dn p {{ font-weight:700; }}
+.bts .axh.axk {{ background:none; color:#4A5568; text-align:left; padding-left:10px; }}
+.bts .axc {{ padding:11px 4px; border-bottom:1px solid #E1E5EE; font-size:19px; color:#0B1E6E; text-align:center; font-variant-numeric:tabular-nums; }}
+.bts .axc.axk {{ text-align:left; font-weight:600; padding-left:10px; white-space:nowrap; font-size:20px; }}
+.bts .axc.axr {{ background:#F3F5FA; font-weight:700; }}
+.bts .axc.up {{ color:#1f6b45; }}
+.bts .axc.dn {{ color:#a12d2d; }}
 .bts .axt {{ background:#D3DDF5; display:flex; align-items:center; justify-content:center; }}
 .bts .axt p {{ font-family:Fraunces, Georgia, serif; font-size:30px; letter-spacing:-0.5px; color:#0B1E6E; }}
 .bts .ax26t {{ background:#F3ECE1; }}
@@ -774,11 +761,14 @@ section.bts {{ background:#FFFFFF; color:#0B1E6E; padding:100px 128px 120px; dis
 .bts .tk3.tot {{ background:{NOCHE}; border-top-color:{ORO}; padding:14px 22px; }}
 .bts .tk3.tot .tk3-h {{ color:{ORO2}; font-size:19px; text-transform:uppercase; letter-spacing:2px; }}
 .bts .tk3.tot p.tkbig {{ font-family:Fraunces, Georgia, serif; font-size:56px; color:#fff; line-height:1; margin:2px 0 4px; }}
-.bts .tk3.tot p.tkd {{ display:flex; justify-content:space-between; font-size:22px; color:#C9D2EC; border-top:1px solid #2B3B58; padding-top:6px; margin:0; }}
-.bts .tk3.tot p.tkd b {{ color:#fff !important; }}
-.bts .tk3.tot p.tkd b[style*="a12d2d"] {{ color:#F2A7A7 !important; }}
-.bts .tk3 p.tkm {{ font-size:34px; font-weight:700; margin:0; }}
-.bts .tk3 p.tkm span {{ font-size:20px; font-weight:400; color:#5B6385; }}
+.bts .tkd {{ display:flex; justify-content:space-between; align-items:baseline; border-top:1px solid #2B3B58; padding-top:6px; }}
+.bts .tkd p {{ font-size:22px; color:#C9D2EC; }}
+.bts .tkd p.tkv {{ font-size:26px; font-weight:800; color:#fff; }}
+.bts .tkd p.tkv.neg {{ color:#F2A7A7; }}
+.bts .tkd p.tkv.pos {{ color:#8FD6AE; }}
+.bts .tkm {{ display:flex; align-items:baseline; gap:10px; }}
+.bts .tkm p.tkn {{ font-size:34px; font-weight:700; }}
+.bts .tkm p.tkl {{ font-size:20px; color:#5B6385; }}
 .bts .tk3 p.tks {{ font-size:18px; color:#4A5568; margin:0; }}
 .bts .tk3w {{ flex:1; display:flex; flex-direction:column; gap:6px; }}
 .bts .tk3 {{ background:#F3F5FA; border-radius:14px; padding:12px 18px; border-top:5px solid #C9A97E; display:flex; flex-direction:column; gap:6px; }}
