@@ -140,7 +140,7 @@ def svg_bars(cats, series, w=1060, h=600, fmt=f1, legend=True, zero_line=False):
                 fill, ink = ("#DFF3E8", VERDE) if up else ("#FBE3E5", ROJO) if d < -0.005 else ("#F3ECE1", AMBAR)
                 py = (top + bot) / 2 - 11 if bot - top >= 34 else ly - fs - 26  # en el medio de la barra si entra
                 out.append(f'<rect x="{x-3:.1f}" y="{py:.1f}" width="{bw+6:.1f}" height="22" rx="11" fill="{fill}"/>')
-                out.append(f'<text x="{x+bw/2:.1f}" y="{py+16:.1f}" text-anchor="middle" font-size="14" font-weight="800" fill="{ink}">{"▲" if up else "▼" if d < -0.005 else "="}{E(f1(abs(d)))}</text>')
+                out.append(f'<text x="{x+bw/2:.1f}" y="{py+16:.1f}" text-anchor="middle" font-size="{14 if bw >= 40 else 11}" font-weight="800" fill="{ink}">{"▲" if up else "▼" if d < -0.005 else "="}{E(f1(abs(d)))}</text>')
             if multi:
                 out.append(f'<text x="{x+bw/2:.1f}" y="{h-pad_b+22:.1f}" text-anchor="middle" font-size="12" fill="#8A91AE">{E(s.get("short", s["name"]))}</text>')
         cfs = 24 if gw >= 230 else 19
@@ -503,26 +503,54 @@ for c, label in CATS:
     concl_k = (f"La Salud de Marca Drean {'sube' if sd[2] > sd[1] else 'baja'} {f1(abs(sd[2]-sd[1]))} puntos vs 2025: {mov}; "
                f"el mayor cambio es {mx} ({'+' if dd[mx] > 0 else '−'}{fx(abs(dd[mx]))} pts). "
                f"Entre los compradores del último año llega a {f1(sd[3])}: {'+' if sd[3] > sd[1] else '−'}{f1(abs(sd[3]-sd[1]))} pts vs 2025.")
-    slides.append((f"{c}-kpis", content(f"{c}-kpis", label, f"{label} · Salud de Marca Drean",
+    slides.append((f"{c}-kpis", content(f"{c}-kpis", label, "Salud de Marca Drean",
         "Drean · Salud de Marca y los 4 indicadores que la componen · %",
         svg_bars(["Salud de Marca"] + [l for _, l in DIMS], [{"name": n, "short": L4S.get(n, n), "values": [serie(c, "Drean", k)[i] for k in ["salud"] + [k for k, _ in DIMS]], "color": col,
                    **({"delta": [serie(c, "Drean", k)[i] - serie(c, "Drean", k)[1] for k in ["salud"] + [k for k, _ in DIMS]]} if i in (2, 3) else {})} for i, (n, col) in enumerate(zip(L4, C4))], fmt=f1),
         evo("Salud de Marca", serie(c, "Drean", "salud"), col=NAVY, big=True) + "".join(evo(l, serie(c, "Drean", k), k=k, compact=True) for k, l in DIMS), concl=concl_k)))
+
+    def concl_merc(con, k, nombre):
+        """Conclusión de las slides de mercado: puesto de Drean, líder, mayor suba y último año."""
+        sg2 = lambda d: ("+" if d > 0 else "−") + (f1(abs(d)) if k in ("salud", "poder") else fx(abs(d)))
+        dr = serie(c, "Drean", k)
+        c25 = sorted([m for m in con if val(c, m, S25, k) is not None], key=lambda m: -val(c, m, S25, k))
+        p26, p25 = con.index("Drean") + 1, (c25.index("Drean") + 1 if "Drean" in c25 else None)
+        t = f"Drean queda {p26}º de {len(con)}" + (f" ({p25}º en 2025)" if p25 and p25 != p26 else " (mismo puesto que en 2025)" if p25 else "")
+        t += f" y {'sube' if dr[2] > dr[1] else 'baja'} {sg2(dr[2]-dr[1])[1:]} pts vs 2025. "
+        if con[0] == "Drean":
+            t += f"Lidera con {sg2(dr[2]-val(c, con[1], S26, k))} pts sobre {con[1]}. "
+        else:
+            t += f"Lidera {con[0]} con {fk(k, val(c, con[0], S26, k))}, {sg2(val(c, con[0], S26, k)-dr[2])[1:]} pts por encima de Drean. "
+        otros = [m for m in c25 if m != "Drean"]
+        if otros:
+            ms = max(otros, key=lambda m: val(c, m, S26, k) - val(c, m, S25, k))
+            dm = val(c, ms, S26, k) - val(c, ms, S25, k)
+            t += (f"La mayor suba del mercado es {ms} ({sg2(dm)} pts). " if dm > 0 else f"Todas las marcas caen vs 2025; la que menos, {ms} ({sg2(dm)} pts). ")
+        if dr[3] is not None:
+            t += f"Entre los compradores del último año Drean llega a {fk(k, dr[3])}: {sg2(dr[3]-dr[1])} pts vs 2025."
+        return t
+
+    def series_merc(con, k):
+        return [{"name": n, "short": L4S.get(n, n), "values": [serie(c, m, k)[i] for m in con], "color": col,
+                 **({"colors": [NAVY if m == "Drean" else "#5B6385" for m in con]} if n == "2026" else {}),
+                 **({"delta": [(serie(c, m, k)[i] - serie(c, m, k)[1]) if serie(c, m, k)[i] is not None and serie(c, m, k)[1] is not None else None for m in con]} if i in (2, 3) else {})}
+                for i, (n, col) in enumerate(zip(L4, C4))]
 
     # 2 · Salud de Marca por marca
     con = sorted([m for m in marcas if val(c, m, S26, "salud") is not None], key=lambda m: -val(c, m, S26, "salud"))
     lider = con[0] if con[0] != "Drean" else con[1]
     sube = max([m for m in con if m not in ("Drean", lider) and val(c, m, S25, "salud") is not None], key=lambda m: val(c, m, S26, "salud") - val(c, m, S25, "salud"))
     rs = "mayor suba vs 2025" if val(c, sube, S26, "salud") > val(c, sube, S25, "salud") else "la que menos cae vs 2025"
+    _best = max([m for m in con if m != "Drean" and val(c, m, S25, "salud") is not None], key=lambda m: val(c, m, S26, "salud") - val(c, m, S25, "salud"))
+    if _best == lider:
+        rs = rs.replace("mayor suba", "2ª mayor suba").replace("la que menos cae", "2ª que menos cae")
     pos = con.index("Drean") + 1
-    slides.append((f"{c}-comp", content(f"{c}-comp", label, f"{label} · Salud de Marca por marca",
+    slides.append((f"{c}-comp", content(f"{c}-comp", label, "Salud de Marca mercado",
         f"Salud de Marca por marca, ordenadas por 2026 · Drean {pos}º de {len(con)} · puntos",
-        svg_bars(con, [{"name": n, "short": L4S.get(n, n), "values": [serie(c, m, "salud")[i] for m in con], "color": col,
-                        **({"colors": [NAVY if m == "Drean" else "#5B6385" for m in con]} if n == "2026" else {})}
-                       for i, (n, col) in enumerate(zip(L4, C4))]),
+        svg_bars(con, series_merc(con, "salud")),
         [evo(f"Drean · {pos}º", serie(c, "Drean", "salud"), col=NAVY),
          evo(f"{lider} · {'1º' if con[0] == lider else '2º'}", serie(c, lider, "salud"), col=GRIS),
-         evo(f"{sube} · {rs}", serie(c, sube, "salud"), col=GRIS)])))
+         evo(f"{sube} · {rs}", serie(c, sube, "salud"), col=GRIS)], concl=concl_merc(con, "salud", "Salud de Marca"))))
 
     # 3 · Poder de marca por marca
     conp = sorted([m for m in marcas if val(c, m, S26, "poder") is not None], key=lambda m: -val(c, m, S26, "poder"))
@@ -530,14 +558,15 @@ for c, label in CATS:
     lp = conp[0] if conp[0] != "Drean" else conp[1]
     sp = max([m for m in conp if m not in ("Drean", lp) and val(c, m, S25, "poder") is not None], key=lambda m: val(c, m, S26, "poder") - val(c, m, S25, "poder"))
     rsp = "mayor suba vs 2025" if val(c, sp, S26, "poder") > val(c, sp, S25, "poder") else "la que menos cae vs 2025"
-    slides.append((f"{c}-poder", content(f"{c}-poder", label, f"{label} · Poder de marca por marca",
+    _bp = max([m for m in conp if m != "Drean" and val(c, m, S25, "poder") is not None], key=lambda m: val(c, m, S26, "poder") - val(c, m, S25, "poder"))
+    if _bp == lp:
+        rsp = rsp.replace("mayor suba", "2ª mayor suba").replace("la que menos cae", "2ª que menos cae")
+    slides.append((f"{c}-poder", content(f"{c}-poder", label, "Poder de marca mercado",
         f"Poder de marca por marca, ordenadas por 2026 · Drean {rp}º de {len(conp)} · %",
-        svg_bars(conp, [{"name": n, "short": L4S.get(n, n), "values": [serie(c, m, "poder")[i] for m in conp], "color": col,
-                         **({"colors": [NAVY if m == "Drean" else "#5B6385" for m in conp]} if n == "2026" else {})}
-                        for i, (n, col) in enumerate(zip(L4, C4))]),
+        svg_bars(conp, series_merc(conp, "poder")),
         [evo(f"Drean · {rp}º", serie(c, "Drean", "poder"), k="poder", col=NAVY),
          evo(f"{lp} · {'1º' if conp[0] == lp else '2º'}", serie(c, lp, "poder"), k="poder", col=GRIS),
-         evo(f"{sp} · {rsp}", serie(c, sp, "poder"), k="poder", col=GRIS)])))
+         evo(f"{sp} · {rsp}", serie(c, sp, "poder"), k="poder", col=GRIS)], concl=concl_merc(conp, "poder", "Poder de marca"))))
 
     # 4 · Componentes del Poder de marca
     conh = sorted([m for m in marcas if val(c, m, S26, "sig") is not None], key=lambda m: -val(c, m, S26, "poder") if val(c, m, S26, "poder") else 0)
@@ -560,7 +589,7 @@ for c, label in CATS:
     tabla = (f'<div class="gt hxg">{"".join(hx)}</div>'
              '<div class="hxn"><p class="hxs" style="background:#DFF3E8">105 o más</p><p>sobre el promedio de las marcas</p>'
              '<p class="hxs" style="background:#FBE3E5">95 o menos</p><p>debajo del promedio</p></div>')
-    slides.append((f"{c}-helice", content(f"{c}-helice", label, f"{label} · Componentes del Poder de marca",
+    slides.append((f"{c}-helice", content(f"{c}-helice", label, "Componentes del Poder de marca",
         "Significativa, Diferente y Saliente · índice (100 = promedio de las marcas)",
         tabla, "".join(evo(f"Drean · {l}", serie(c, "Drean", k), k="sig", col=NAVY) for k, l in HELICE))))
 
