@@ -407,11 +407,27 @@ segs = [{"name": l, "color": col, "ink": ink, "values": [D["pesos"][w][c] * sm_r
         for (c, l), col, ink in zip(CATS, [NAVY, CIELO, ORO], ["#FFFFFF", NAVY, NAVY])]
 tot = [GLOBAL[1], GLOBAL[2], GLOBAL[3]]
 apo = {c: [D["pesos"][w][c] * sm_raw(D[c]["Drean"][w]) for w in YRS] + [D["pesos"][W[3]][c] * sm_raw(U[c]["Drean"])] for c, _ in CATS}
+def apt_html():
+    """Tabla legible: puntos que aporta cada categoría (Salud de Marca × peso) y cambio vs 2025."""
+    def fila(nombre, vals, cls="", col=None):
+        d = vals[2] - vals[1]
+        sw = f'<i style="background:{col}"></i>' if col else ""
+        return (f'<tr class="{cls}"><th>{sw}{E(nombre)}</th>' + "".join(f"<td>{f1(x)}</td>" for x in vals)
+                + f'<td class="dv" style="color:{tono(d, 0.005)}">{sg(d)}</td></tr>')
+    rows = "".join(fila(l, apo[c][:3], col=col) for (c, l), col in zip(CATS, [NAVY, CIELO, ORO]))
+    rows += fila("Drean total", tot, "tt")
+    mx = min(CATS, key=lambda t: apo[t[0]][2] - apo[t[0]][1])
+    mn = max(CATS, key=lambda t: apo[t[0]][2] - apo[t[0]][1])
+    return (f'<p class="aph">Puntos que aporta cada categoría</p>'
+            f'<table class="apt"><thead><tr><th></th><th>2024</th><th>2025</th><th>2026</th><th>vs 2025</th></tr></thead><tbody>{rows}</tbody></table>'
+            f'<div class="apo"><span>Objetivo 2026</span><b>{f0(GOB)}</b><span>Desvío</span><b style="color:{tono(GLOBAL[3]-GOB, 0.005)}">{sg(GLOBAL[3]-GOB)}</b></div>'
+            f'<p class="apn">{E(mx[1])} explica la baja: {sg(apo[mx[0]][2]-apo[mx[0]][1])} puntos. {E(mn[1])} suma {sg(apo[mn[0]][2]-apo[mn[0]][1])}.</p>')
+
+
 slides.append(("general", content("general", "Drean total", "Aporte de cada categoría a la Salud de Marca",
     "Salud de Marca Drean · cada tramo = Salud de Marca de la categoría × su peso · puntos",
     svg_stack(list(lect), segs, tot),
-    evo("Drean total", [GLOBAL[1], GLOBAL[2], GLOBAL[3], GU], obj=GOB, col=NAVY, big=True)
-    + "".join(evo(f"Aporte {l}", apo[c]) for c, l in CATS))))
+    apt_html())))
 
 # Ventaja entre compradores del último año, Drean vs competencia
 def gap(c):
@@ -503,6 +519,20 @@ slides.append(("fin", '<section id="fin" class="dark">\n<img class="logo-w" src=
                + "".join(f'<div class="fin-row" style="border-left-color:{col}"><h3>{E(a)}</h3><p>{E(b)}</p></div>' for a, b, col in fin) + "</div>\n</section>\n"))
 
 CSS = f"""
+.aph {{ font-size:18px; letter-spacing:2px; text-transform:uppercase; color:{ORO}; font-weight:700; margin:0 0 10px; }}
+.apt {{ border-collapse:collapse; width:100%; font-size:24px; color:#3D4466; }}
+.apt th, .apt td {{ padding:14px 6px; text-align:center; border-bottom:1px solid #DDE1EC; }}
+.apt thead th {{ font-size:17px; color:#8A91AE; font-weight:600; border-bottom:2px solid {NAVY}; }}
+.apt tbody th {{ text-align:left; font-weight:600; color:{NAVY}; white-space:nowrap; }}
+.apt tbody th i {{ display:inline-block; width:14px; height:14px; border-radius:3px; margin-right:10px; }}
+.apt td:nth-child(4) {{ font-weight:800; color:{NAVY}; }}
+.apt td.dv {{ font-weight:800; }}
+.apt tr.tt th, .apt tr.tt td {{ background:{NOCHE}; color:#fff; font-size:27px; border-bottom:none; }}
+.apt tr.tt td:nth-child(4) {{ font-family:Fraunces, Georgia, serif; font-size:34px; color:#fff; }}
+.apt tr.tt td.dv {{ color:#F2A7A7 !important; }}
+.apo {{ display:flex; align-items:baseline; gap:14px; background:#F3F5FA; border-radius:12px; padding:12px 16px; margin-top:14px; font-size:20px; color:#5B6385; }}
+.apo b {{ font-size:28px; color:{NAVY}; margin-right:22px; }}
+.apn {{ font-size:20px; color:#3D4466; margin:14px 0 0; line-height:1.4; }}
 .m2band {{ margin-top:28px; background:{NOCHE}; border-radius:22px; padding:26px 36px; display:flex; align-items:center; gap:18px; color:#fff; font-size:27px; white-space:nowrap; }}
 .m2bl {{ font-family:Fraunces, Georgia, serif; font-size:32px; }}
 .m2be, .m2bp {{ color:#9AA6C4; }}
