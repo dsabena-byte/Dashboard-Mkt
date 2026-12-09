@@ -75,6 +75,11 @@ def smu(c, m="Drean"):
 GU = sum(D["pesos"][W[3]][c] * sm_raw(U[c]["Drean"]) for c, _ in CATS)
 
 
+def flecha(d, f=f1):
+    """▲ / ▼ y el valor sin signo (el color lo pone la clase pos/neg)."""
+    return ("▲ " if d > 0.005 else "▼ " if d < -0.005 else "= ") + f(abs(d))
+
+
 def tono(d, u=0.5):
     return VERDE if d >= u else ROJO if d <= -u else AMBAR
 
@@ -345,17 +350,17 @@ pesos_html = "".join('<table class="btw"><tr>' + "".join(f'<td style="width:100p
                      + '<td style="width:112px;text-align:center">100%</td></tr></table>' for _, w in OLAS3)
 VD, RJ = "#1f6b45", "#a12d2d"
 def bnum(x, f=lambda z: f1(z)):
-    return f'<b style="color:{VD if x > 0 else RJ if x < 0 else TINTA}">{sg(x, f)}</b>'
+    return f'<b style="color:{VD if x > 0 else RJ if x < 0 else TINTA}">{flecha(x, f)}</b>'
 tk = (f'<div class="tk3w tkt"><div class="tk3 tot"><p class="tk3-h">Salud de Marca Drean 2026</p>'
       f'<p class="tkbig">{f1(GLOBAL[3])}</p>'
-      f'<div class="tkd"><p>vs 2025</p><p class="tkv {"neg" if GLOBAL[3] < GLOBAL[2] else "pos"}">{sg(GLOBAL[3]-GLOBAL[2])}</p></div>'
-      f'<div class="tkd"><p>vs objetivo {f0(GOB)}</p><p class="tkv {"neg" if GLOBAL[3] < GOB else "pos"}">{sg(GLOBAL[3]-GOB)}</p></div></div></div>')
+      f'<div class="tkd"><p>vs 2025</p><p class="tkv {"neg" if GLOBAL[3] < GLOBAL[2] else "pos"}">{flecha(GLOBAL[3]-GLOBAL[2])}</p></div>'
+      f'<div class="tkd"><p>vs objetivo {f0(GOB)}</p><p class="tkv {"neg" if GLOBAL[3] < GOB else "pos"}">{flecha(GLOBAL[3]-GOB)}</p></div></div></div>')
 for c, l in CATS:
     a, b = D[c]["Drean"][S25], D[c]["Drean"][S26]
     ds = sm_raw(b) - sm_raw(a)
     partes = " · ".join(f'{n} {bnum(b[k]-a[k])}' for k, n in [("tom", "TOM"), ("som", "SOM"), ("int", "Intención"), ("poder", "Poder")])
     tk += (f'<div class="tk3w">{ICON[c]}<div class="tk3 {"up" if ds > 0 else "dn"}"><p class="tk3-h">{l}</p>'
-           f'<div class="tkm"><p class="tkn" style="color:{VD if ds > 0 else RJ}">{sg(ds)}</p><p class="tkl">Salud de Marca vs 2025</p></div><p class="tks">Por indicador: {partes}</p></div></div>')
+           f'<div class="tkm"><p class="tkn" style="color:{VD if ds > 0 else RJ}">{flecha(ds)}</p><p class="tkl">Salud de Marca vs 2025</p></div><p class="tks">Por indicador: {partes}</p></div></div>')
 slides.append(("resultado", f'''<section id="resultado" class="s bts">
 <p class="eyebrow">Resultado general</p><h2 class="t">Evolución Salud de Marca</h2>
 <div class="axg axbt bt2">{"".join(cells)}</div>
@@ -397,9 +402,9 @@ def evo(tit, vals, k="salud", obj=None, col=None, big=False, compact=False):
     cls = lambda d: "neg" if d < -0.005 else "pos" if d > 0.005 else ""
     cols = [("2026", f'<p class="evn">{fk(k, v26)}</p>')]
     if d25 is not None:
-        cols.append(("vs 2025", f'<p class="evx {cls(d25)}">{sg(d25, lambda z: fk(k, z))}</p>'))
+        cols.append(("vs 2025", f'<p class="evx {cls(d25)}">{flecha(d25, lambda z: fk(k, z))}</p>'))
     if obj is not None and v26 is not None:
-        cols.append((f"vs objetivo {f0(obj)}", f'<p class="evx {cls(v26 - obj)}">{sg(v26 - obj)}</p>'))
+        cols.append((f"vs objetivo {f0(obj)}", f'<p class="evx {cls(v26 - obj)}">{flecha(v26 - obj)}</p>'))
     cols.append(("Últ. año", f'<p class="evu">{fk(k, vu)}</p>'))
     celdas = "".join(f'<div class="evc"><p class="evl">{lb}</p>{v}</div>' for lb, v in cols)
     return (f'<div class="ev{" big" if big else ""}{" cp" if compact else ""}" style="border-left-color:{col}"><p class="evt">{E(tit)}</p>'
