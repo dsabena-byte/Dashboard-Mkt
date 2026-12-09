@@ -465,7 +465,7 @@ def fk(k, x):
     return "—" if x is None else (f1(x) if k == "salud" else fx(x))
 
 
-def evo(tit, vals, k="salud", obj=None, col=None, big=False, compact=False):
+def evo(tit, vals, k="salud", obj=None, col=None, big=False, compact=False, du=False):
     """Card: 2026 · desvío vs 2025 (· vs objetivo) · último año, cada dato con su rótulo arriba."""
     v24, v25, v26, vu = vals
     d25 = v26 - v25 if v26 is not None and v25 is not None else None
@@ -477,7 +477,9 @@ def evo(tit, vals, k="salud", obj=None, col=None, big=False, compact=False):
     if obj is not None and v26 is not None:
         cols.append((f"vs objetivo {f0(obj)}", fl_html(v26 - obj, f1(abs(v26 - obj)), "evx " + cls(v26 - obj))))
     cols.append(("Últ. año", f'<p class="evu">{fk(k, vu)}</p>'))
-    celdas = "".join(f'<div class="evc"><p class="evl">{lb}</p>{v}</div>' for lb, v in cols)
+    if du and vu is not None and v25 is not None:  # último año vs 2025 (nunca vs 2026)
+        cols.append(("Últ. año<br>vs 2025", fl_html(vu - v25, fk(k, abs(vu - v25)), "evx " + cls(vu - v25))))
+    celdas = "".join(f'<div class="evc"><p class="evl{' w2' if '<br>' in lb else ''}">{lb}</p>{v}</div>' for lb, v in cols)
     return (f'<div class="ev{" big" if big else ""}{" cp" if compact else ""}" style="border-left-color:{col}"><p class="evt">{E(tit)}</p>'
             f'<div class="evr3">{celdas}</div></div>')
 
@@ -581,7 +583,7 @@ for c, label in CATS:
         "Drean · Salud de Marca y los 4 indicadores que la componen · %",
         svg_bars(["Salud de Marca"] + [l for _, l in DIMS], [{"name": n, "short": L4S.get(n, n), "values": [serie(c, "Drean", k)[i] for k in ["salud"] + [k for k, _ in DIMS]], "color": col,
                    **({"delta": [serie(c, "Drean", k)[i] - serie(c, "Drean", k)[1] for k in ["salud"] + [k for k, _ in DIMS]]} if i in (2, 3) else {})} for i, (n, col) in enumerate(zip(L4, C4))], fmt=[f1, fx, fx, fx, fx]),
-        evo("Salud de Marca", serie(c, "Drean", "salud"), col=NAVY, big=True) + "".join(evo(l, serie(c, "Drean", k), k=k, compact=True) for k, l in DIMS), concl=concl_k)))
+        evo("Salud de Marca", serie(c, "Drean", "salud"), col=NAVY, big=True, du=True) + "".join(evo(l, serie(c, "Drean", k), k=k, compact=True, du=True) for k, l in DIMS), concl=concl_k)))
 
     def concl_merc(con, k, nombre):
         """Conclusión de las slides de mercado: puesto de Drean, líder, mayor suba y último año."""
@@ -783,9 +785,10 @@ p, h1, h2, h3, ul {{ margin:0; }}
 .concl {{ display:flex; align-items:baseline; gap:18px; margin-top:20px; padding:14px 22px; background:#F3F5FA; border-left:8px solid {ORO}; border-radius:12px; }}
 .concl p.cl {{ font-size:16px; letter-spacing:2px; text-transform:uppercase; color:{ORO}; font-weight:700; white-space:nowrap; }}
 .concl p.ct2 {{ font-size:21px; color:{NAVY}; line-height:1.35; }}
-.ev .evr3 {{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:8px; }}
-.ev .evc {{ background:#FFFFFF; border-radius:10px; padding:6px 10px; text-align:center; }}
-.ev p.evl {{ font-size:14px; color:#8A91AE; font-weight:600; white-space:nowrap; }}
+.ev .evr3 {{ display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:8px; margin-top:8px; }}
+.ev .evc {{ background:#FFFFFF; border-radius:10px; padding:6px 8px; text-align:center; display:flex; flex-direction:column; justify-content:space-between; }}
+.ev p.evl.w2 {{ white-space:normal; line-height:1.05; }}
+.ev p.evl {{ font-size:13px; color:#8A91AE; font-weight:600; white-space:nowrap; }}
 .ev p.evn, .ev p.evx, .ev p.evu {{ font-family:Inter, Arial, sans-serif; font-size:30px; font-weight:700; line-height:1.2; color:{NAVY}; }}
 .ev p.evx {{ color:{AMBAR}; }}
 .ev p.evx.pos {{ color:{VERDE}; }}
