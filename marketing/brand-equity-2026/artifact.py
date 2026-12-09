@@ -80,6 +80,13 @@ def flecha(d, f=f1):
     return ("▲ " if d > 0.005 else "▼ " if d < -0.005 else "= ") + f(abs(d))
 
 
+def fl_html(d, txt, cls, color=None):
+    """Flecha chica y valor en dos <p> alineados (el editor no deja tamaños distintos dentro de una línea)."""
+    a = "▲" if d > 0.005 else "▼" if d < -0.005 else "="
+    st = f' style="color:{color}"' if color else ""
+    return f'<div class="fl"><p class="fla {cls}"{st}>{a}</p><p class="{cls}"{st}>{txt}</p></div>'
+
+
 def tono(d, u=0.5):
     return VERDE if d >= u else ROJO if d <= -u else AMBAR
 
@@ -97,15 +104,16 @@ def svg_bars(cats, series, w=1060, h=600, fmt=f1, legend=True, zero_line=False):
     pad_l, pad_b, pad_t = 64, (84 if multi else 56), 24  # con varias series, la referencia va debajo de cada barra
     vals = [v for s in series for v in s["values"] if v is not None]
     con_delta = any(s.get("delta") for s in series)
-    pad_t = 44 if con_delta else pad_t
-    vmax = max(vals + [0]) * (1.3 if con_delta else 1.15) or 1
+    if con_delta:
+        pad_b += 34  # la referencia de las pastillas va debajo del gráfico
+    vmax = max(vals + [0]) * 1.15 or 1
     vmin = min(vals + [0]) * 1.7  # espacio para la etiqueta de las barras negativas
     ih, iw = h - pad_t - pad_b, w - pad_l - 16
     y = lambda v: pad_t + ih * (vmax - v) / (vmax - vmin)
     out = [f'<svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" aria-label="{E(series[0].get("aria", "gráfico"))}">']
-    if con_delta:  # referencia de las pastillas de desvío
-        out.append(f'<rect x="{pad_l}" y="2" width="150" height="24" rx="12" fill="#DFF3E8"/><text x="{pad_l+75}" y="19" text-anchor="middle" font-size="15" font-weight="800" fill="{VERDE}">▲▼ vs 2025</text>'
-                   f'<text x="{pad_l+164}" y="19" font-size="15" fill="#5B6385">desvío de 2026 y del último año contra 2025, en puntos</text>')
+    if con_delta:  # referencia de las pastillas de desvío, al pie
+        out.append(f'<rect x="{pad_l}" y="{h-28}" width="120" height="24" rx="12" fill="#DFF3E8"/><text x="{pad_l+60}" y="{h-11}" text-anchor="middle" font-size="15" font-weight="800" fill="{VERDE}">▲▼ vs 2025</text>'
+                   f'<text x="{pad_l+134}" y="{h-11}" font-size="15" fill="#5B6385">dentro de la barra: desvío de 2026 y del último año contra 2025, en puntos</text>')
     for i in range(5):  # grilla
         v = vmin + (vmax - vmin) * i / 4
         out.append(f'<line x1="{pad_l}" x2="{w-16}" y1="{y(v):.1f}" y2="{y(v):.1f}" stroke="#E3E6EF" stroke-width="1"/>')
@@ -130,14 +138,14 @@ def svg_bars(cats, series, w=1060, h=600, fmt=f1, legend=True, zero_line=False):
                 d = s["delta"][ci]
                 up = d > 0.005
                 fill, ink = ("#DFF3E8", VERDE) if up else ("#FBE3E5", ROJO) if d < -0.005 else ("#F3ECE1", AMBAR)
-                py = ly - fs - 26
+                py = top + 6 if bot - top >= 34 else ly - fs - 26  # dentro de la barra si entra
                 out.append(f'<rect x="{x-3:.1f}" y="{py:.1f}" width="{bw+6:.1f}" height="22" rx="11" fill="{fill}"/>')
                 out.append(f'<text x="{x+bw/2:.1f}" y="{py+16:.1f}" text-anchor="middle" font-size="14" font-weight="800" fill="{ink}">{"▲" if up else "▼" if d < -0.005 else "="}{E(f1(abs(d)))}</text>')
             if multi:
                 out.append(f'<text x="{x+bw/2:.1f}" y="{h-pad_b+22:.1f}" text-anchor="middle" font-size="12" fill="#8A91AE">{E(s.get("short", s["name"]))}</text>')
         cfs = 24 if gw >= 230 else 19
         cw = ' font-weight="800" fill="#0B1E6E"' if cat == "Salud de Marca" else ' fill="#4A5277"'
-        out.append(f'<text x="{pad_l+ci*gw+gw/2:.1f}" y="{h-16}" text-anchor="middle" font-size="{cfs}"{cw}>{E(cat)}</text>')
+        out.append(f'<text x="{pad_l+ci*gw+gw/2:.1f}" y="{h-pad_b+56 if con_delta else h-16}" text-anchor="middle" font-size="{cfs}"{cw}>{E(cat)}</text>')
     if False:
         lx = pad_l
         for s in series:
@@ -353,14 +361,14 @@ def bnum(x, f=lambda z: f1(z)):
     return f'<b style="color:{VD if x > 0 else RJ if x < 0 else TINTA}">{flecha(x, f)}</b>'
 tk = (f'<div class="tk3w tkt"><div class="tk3 tot"><p class="tk3-h">Salud de Marca Drean 2026</p>'
       f'<p class="tkbig">{f1(GLOBAL[3])}</p>'
-      f'<div class="tkd"><p>vs 2025</p><p class="tkv {"neg" if GLOBAL[3] < GLOBAL[2] else "pos"}">{flecha(GLOBAL[3]-GLOBAL[2])}</p></div>'
-      f'<div class="tkd"><p>vs objetivo {f0(GOB)}</p><p class="tkv {"neg" if GLOBAL[3] < GOB else "pos"}">{flecha(GLOBAL[3]-GOB)}</p></div></div></div>')
+      f'<div class="tkd"><p>vs 2025</p>{fl_html(GLOBAL[3]-GLOBAL[2], f1(abs(GLOBAL[3]-GLOBAL[2])), "tkv " + ("neg" if GLOBAL[3] < GLOBAL[2] else "pos"))}</div>'
+      f'<div class="tkd"><p>vs objetivo {f0(GOB)}</p>{fl_html(GLOBAL[3]-GOB, f1(abs(GLOBAL[3]-GOB)), "tkv " + ("neg" if GLOBAL[3] < GOB else "pos"))}</div></div></div>')
 for c, l in CATS:
     a, b = D[c]["Drean"][S25], D[c]["Drean"][S26]
     ds = sm_raw(b) - sm_raw(a)
     partes = " · ".join(f'{n} {bnum(b[k]-a[k])}' for k, n in [("tom", "TOM"), ("som", "SOM"), ("int", "Intención"), ("poder", "Poder")])
     tk += (f'<div class="tk3w">{ICON[c]}<div class="tk3 {"up" if ds > 0 else "dn"}"><p class="tk3-h">{l}</p>'
-           f'<div class="tkm"><p class="tkn" style="color:{VD if ds > 0 else RJ}">{flecha(ds)}</p><p class="tkl">Salud de Marca vs 2025</p></div><p class="tks">Por indicador: {partes}</p></div></div>')
+           f'<div class="tkm">{fl_html(ds, f1(abs(ds)), "tkn", VD if ds > 0 else RJ)}<p class="tkl">Salud de Marca vs 2025</p></div><p class="tks">Por indicador: {partes}</p></div></div>')
 slides.append(("resultado", f'''<section id="resultado" class="s bts">
 <p class="eyebrow">Resultado general</p><h2 class="t">Evolución Salud de Marca</h2>
 <div class="axg axbt bt2">{"".join(cells)}</div>
@@ -402,9 +410,9 @@ def evo(tit, vals, k="salud", obj=None, col=None, big=False, compact=False):
     cls = lambda d: "neg" if d < -0.005 else "pos" if d > 0.005 else ""
     cols = [("2026", f'<p class="evn">{fk(k, v26)}</p>')]
     if d25 is not None:
-        cols.append(("vs 2025", f'<p class="evx {cls(d25)}">{flecha(d25, lambda z: fk(k, z))}</p>'))
+        cols.append(("vs 2025", fl_html(d25, fk(k, abs(d25)), "evx " + cls(d25))))
     if obj is not None and v26 is not None:
-        cols.append((f"vs objetivo {f0(obj)}", f'<p class="evx {cls(v26 - obj)}">{flecha(v26 - obj)}</p>'))
+        cols.append((f"vs objetivo {f0(obj)}", fl_html(v26 - obj, f1(abs(v26 - obj)), "evx " + cls(v26 - obj))))
     cols.append(("Últ. año", f'<p class="evu">{fk(k, vu)}</p>'))
     celdas = "".join(f'<div class="evc"><p class="evl">{lb}</p>{v}</div>' for lb, v in cols)
     return (f'<div class="ev{" big" if big else ""}{" cp" if compact else ""}" style="border-left-color:{col}"><p class="evt">{E(tit)}</p>'
@@ -582,6 +590,12 @@ p, h1, h2, h3, ul {{ margin:0; }}
 .apo p.apn {{ margin-left:auto; font-size:18px; color:#5B6385; white-space:nowrap; padding-bottom:8px; }}
 .ev {{ background:#F3F5FA; border-radius:16px; border-left:8px solid {TEAL}; padding:14px 22px; }}
 .ev p.evt {{ font-size:18px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:#5B6385; margin:0; }}
+.fl {{ display:flex; align-items:center; justify-content:center; gap:6px; }}
+.fl p.fla {{ font-size:15px !important; line-height:1; }}
+.bts .fl {{ justify-content:flex-start; }}
+.cards .ev {{ flex:1; display:flex; flex-direction:column; justify-content:center; }}
+.cards .ev.big {{ flex:1.3; }}
+.cards .ev.cp {{ flex-direction:row; align-items:center; }}
 .ev .evr3 {{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:8px; }}
 .ev .evc {{ background:#FFFFFF; border-radius:10px; padding:6px 10px; text-align:center; }}
 .ev p.evl {{ font-size:14px; color:#8A91AE; font-weight:600; white-space:nowrap; }}
