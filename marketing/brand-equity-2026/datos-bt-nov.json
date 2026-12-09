@@ -918,24 +918,7 @@
   "fuente": "071226_SC_BT2026_ARG.pdf (Kantar para Mabe), págs. 6-11"
  },
  "objetivo_2026": {
-  "fuente": "kpi_meta_valores, plan Objetivos Estratégicos, nov-2026 (Kantar: equity objetivo 34)",
-  "lav": {
-   "tom": 40,
-   "som": 71,
-   "int": 40,
-   "poder": 18
-  },
-  "ref": {
-   "tom": 13,
-   "som": 36,
-   "int": 25,
-   "poder": 11
-  },
-  "coc": {
-   "tom": 9,
-   "som": 19,
-   "int": 16,
-   "poder": 11
-  }
+  "total": 34,
+  "fuente": "Kantar BT2026 Argentina Scorecard, pág. 2 (Equity: objetivo 2026 = 34). Es el único objetivo: no hay objetivos por categoría."
  }
 }
