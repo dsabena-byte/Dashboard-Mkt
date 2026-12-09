@@ -249,32 +249,37 @@ mod = {c: MU["total"] - muu[c] for c, _ in CATS}
 grupo_html = lambda tit, sub, vals: (f'<div class="mg"><p class="mgt">{tit}</p><p class="mgs">{sub}</p>'
                                      f'<div class="mgn">{"".join(f"<div><b>{vals[c]}</b><span>{l}</span></div>" for c, l in [("lav", "Lavado"), ("ref", "Refri"), ("coc", "Cocción")])}</div></div>')
 pw = D["pesos"][S26]
+IND4 = [("Top of Mind", "La primera marca que se nombra, sin ayuda."),
+        ("Share of Mind", "La marca se nombra sin ayuda, en cualquier orden."),
+        ("Intención de compra", "Es la primera opción para la próxima compra."),
+        ("Poder de marca", "Predisposición a elegirla: cuán significativa, diferente y saliente es.")]
+CATL = [("lav", "Lavado"), ("ref", "Refrigeración"), ("coc", "Cocción")]
 slides.append(("metodo", f"""<section id="metodo" class="light">
 <p class="eyebrow">Metodología · Kantar Brand Tracking</p>
 <h2>Cómo se mide la Salud de Marca</h2>
-<div class="mt3">
-<div class="mcol"><h3>1 · La muestra</h3>
-<p class="mbig">{MU["total"]}</p><p class="msub">compradores de la categoría por ola, en cada una de las tres categorías</p>
-{grupo_html("Últimos 12 meses", "Compraron en el último año", muu)}
-{grupo_html("Entre 13 y 24 meses", "Compraron el año anterior", mod)}
-<p class="mft">Variaciones significativas al 95% de confianza</p></div>
-<div class="mcol"><h3>2 · Los 4 indicadores</h3>
-<dl>
-<dt>Top of Mind</dt><dd>Primera marca que se menciona sin ayuda.</dd>
-<dt>Share of Mind</dt><dd>Menciones espontáneas de la marca, en cualquier orden.</dd>
-<dt>Intención de compra</dt><dd>Marca elegida como primera opción para la próxima compra.</dd>
-<dt>Poder de marca</dt><dd>Predisposición a elegir la marca: índice de Kantar que combina cuán significativa, diferente y saliente es.</dd>
-</dl></div>
-<div class="mcol"><h3>3 · El cálculo</h3>
-<p class="mlbl">Por categoría</p>
-<p class="mf">(Top of Mind + Share of Mind + Intención + Poder) ÷ 4</p>
-<p class="mlbl">Drean total</p>
-<p class="mf">Lavado × {round(pw["lav"]*100)}% + Refrigeración × {round(pw["ref"]*100)}% + Cocción × {round(pw["coc"]*100)}%</p>
-<p class="mlbl">Objetivo 2026</p>
-<p class="mobj">{f0(GOB)}</p></div>
+<div class="m2">
+<div class="m2c"><p class="m2n">1</p><h3>La muestra</h3>
+<p class="m2lead"><b>{MU["total"]}</b> compradores por categoría en cada ola, en dos grupos:</p>
+<table class="m2t"><thead><tr><th></th>{"".join(f"<th>{l}</th>" for _, l in CATL)}</tr></thead><tbody>
+<tr><th><i style="background:{NAVY}"></i>Compraron en los últimos 12 meses</th>{"".join(f"<td>{muu[c]}</td>" for c, _ in CATL)}</tr>
+<tr><th><i style="background:{CIELO}"></i>Compraron hace 13 a 24 meses</th>{"".join(f"<td>{mod[c]}</td>" for c, _ in CATL)}</tr>
+</tbody></table>
+<p class="m2ft">Las diferencias se consideran significativas con 95% de confianza.</p></div>
+<div class="m2c"><p class="m2n">2</p><h3>Los 4 indicadores</h3>
+<p class="m2lead">La Salud de Marca resume cuatro indicadores:</p>
+<ul class="m2ul">{"".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in IND4)}</ul></div>
+<div class="m2c"><p class="m2n">3</p><h3>El cálculo</h3>
+<p class="m2k">En cada categoría</p>
+<div class="m2box"><p class="m2eq"><b>Salud de Marca</b> = promedio de los 4 indicadores</p>
+<p class="m2sm">(Top of Mind + Share of Mind + Intención + Poder) ÷ 4</p></div>
+<p class="m2k">Drean total</p>
+<div class="m2box"><p class="m2eq">Suma de las 3 categorías, cada una con su peso</p>
+{"".join(f'<div class="m2w"><span>Salud de Marca {l}</span><em>×</em><b>{round(pw[c]*100)}%</b></div>' for c, l in CATL)}
+</div></div>
 </div>
+<div class="m2band"><span class="m2bl">Salud de Marca Drean</span><span class="m2be">=</span>{' <span class="m2bp">+</span> '.join(f'<span class="m2bt">SM {l} <em>× {round(pw[c]*100)}%</em></span>' for c, l in CATL)}</div>
 <img class="logo-n" src="{LOGO_N}" alt="Drean">
-<p class="foot">Fuente: Kantar Brand Tracking · Argentina Scorecard 2026</p>
+<p class="foot">Fuente: Kantar Brand Tracking · Argentina Scorecard 2026 · pesos de cada categoría 2026</p>
 </section>
 """))
 
@@ -503,6 +508,41 @@ slides.append(("fin", '<section id="fin" class="dark">\n<img class="logo-w" src=
                + "".join(f'<div class="fin-row" style="border-left-color:{col}"><h3>{E(a)}</h3><p>{E(b)}</p></div>' for a, b, col in fin) + "</div>\n</section>\n"))
 
 CSS = f"""
+.m2band {{ margin-top:28px; background:{NOCHE}; border-radius:22px; padding:26px 36px; display:flex; align-items:center; gap:18px; color:#fff; font-size:27px; white-space:nowrap; }}
+.m2bl {{ font-family:Fraunces, Georgia, serif; font-size:32px; }}
+.m2be, .m2bp {{ color:#9AA6C4; }}
+.m2bt {{ font-weight:600; }}
+.m2bt em {{ font-style:normal; color:{ORO2}; font-weight:800; margin-left:6px; }}
+.m2 {{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:28px; margin-top:36px; }}
+.m2c {{ background:#F3F5FA; border-radius:22px; padding:28px 32px; position:relative; }}
+.m2n {{ position:absolute; top:26px; right:30px; margin:0; font-family:Fraunces, Georgia, serif; font-size:44px; color:{ORO2}; line-height:1; }}
+.m2c h3 {{ font-size:28px; color:{NAVY}; font-weight:700; margin:0 0 16px; padding-bottom:14px; border-bottom:2px solid {ORO}; }}
+.m2lead {{ font-size:20px; color:#3D4466; margin:0 0 14px; line-height:1.4; }}
+.m2lead b {{ font-family:Fraunces, Georgia, serif; font-size:30px; color:{NAVY}; font-weight:400; }}
+.m2t {{ border-collapse:collapse; width:100%; font-size:17px; }}
+.m2t th, .m2t td {{ padding:10px 4px; border-bottom:1px solid #DDE1EC; text-align:center; }}
+.m2t thead th {{ font-size:15px; color:#8A91AE; font-weight:600; }}
+.m2t tbody th {{ text-align:left; font-weight:600; color:#3D4466; font-size:17px; line-height:1.3; }}
+.m2t tbody th i {{ display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:8px; }}
+.m2t td {{ font-family:Fraunces, Georgia, serif; font-size:26px; color:{NAVY}; }}
+.m2ft {{ font-size:17px; color:#5B6385; margin:18px 0 0; }}
+.m2ul {{ list-style:none; margin:0; padding:0; }}
+.m2ul li {{ position:relative; padding:0 0 14px 30px; margin-bottom:14px; border-bottom:1px solid #DDE1EC; }}
+.m2ul li:last-child {{ border-bottom:none; margin-bottom:0; padding-bottom:0; }}
+.m2ul li::before {{ content:""; position:absolute; left:2px; top:8px; width:12px; height:12px; border-radius:50%; background:{TEAL}; }}
+.m2ul b {{ display:block; font-size:21px; color:{NAVY}; }}
+.m2ul span {{ display:block; font-size:18px; color:#3D4466; line-height:1.35; margin-top:2px; }}
+.m2k {{ font-size:15px; letter-spacing:2px; text-transform:uppercase; color:{ORO}; font-weight:700; margin:0 0 8px; }}
+.m2k + .m2box {{ margin-bottom:20px; }}
+.m2box {{ background:#FFFFFF; border-radius:14px; padding:14px 18px; }}
+.m2eq {{ font-size:19px; color:#3D4466; margin:0 0 6px; line-height:1.35; }}
+.m2eq b {{ color:{NAVY}; }}
+.m2sm {{ font-size:16px; color:#5B6385; margin:0; }}
+.m2w {{ display:flex; align-items:center; padding:8px 0; border-top:1px solid #E3E6EF; font-size:19px; color:{NAVY}; font-weight:600; }}
+.m2w span {{ flex:1; }}
+.m2w em {{ font-style:normal; color:#9AA1BD; margin-right:12px; }}
+.m2w b {{ background:{NAVY}; color:#fff; border-radius:999px; padding:3px 14px; font-size:19px; min-width:44px; text-align:center; }}
+
 .ev {{ background:#F3F5FA; border-radius:18px; border-left:10px solid {TEAL}; padding:12px 22px 10px; }}
 .ev .evt {{ font-size:19px; font-weight:700; text-transform:uppercase; letter-spacing:2px; color:#5B6385; margin:0 0 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }}
 .ev .evr {{ display:flex; }}
