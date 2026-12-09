@@ -16,9 +16,10 @@ OLAS = ["Nov " + w[4:] for w in W]
 CATS = [("lav", "Lavado"), ("ref", "Refrigeración"), ("coc", "Cocción")]
 DIMS = [("tom", "Top of Mind"), ("som", "Share of Mind"), ("int", "Intención de compra"), ("poder", "Poder de marca")]
 HELICE = [("sig", "Significativa"), ("dif", "Diferente"), ("sal", "Saliente")]
-NAVY, TEAL, CIELO, GRIS, GRIS2, TINTA = "#00064F", "#007297", "#7CC4DD", "#A9B0C8", "#D5D9E6", "#0B1240"
-VERDE, ROJO, AMBAR = "#00A651", "#D62F3A", "#E8A200"
-COMP = ["#A9B0C8", "#7CC4DD", "#5B6385", "#D5D9E6", "#007297", "#8B93B3"]
+NAVY, TEAL, CIELO, GRIS, GRIS2, TINTA = "#0B1E6E", "#2348B8", "#A9BBEB", "#A9B0C8", "#D5D9E6", "#0B1E6E"  # identidad del deck Plan de Mkt 2026-2027
+ORO, ORO2, NOCHE = "#B08D5E", "#D8C3A5", "#0f1e33"
+VERDE, ROJO, AMBAR = "#1f6b45", "#a12d2d", "#B08D5E"
+COMP = ["#A9B0C8", "#A9BBEB", "#5B6385", "#D5D9E6", "#2348B8", "#8B93B3"]
 
 
 def f1(v):
@@ -64,7 +65,7 @@ def sm_raw(o):
 GLOBAL = glob(lambda c, w: sm_raw(D[c]["Drean"][w]))  # con 2 decimales en pantalla: la variación coincide con lo que se ve
 U, MU = D["uno"], D["muestra"]  # compradores del último año (columna "1 año" de Kantar)
 LU, LUC = "Compradores 1 año", "Compr. 1 año"
-UC = "#BFDDE8"  # compradores 1 año = lectura de tendencia, no evaluación: siempre en segundo plano
+UC = "#D3DDF5"  # compradores 1 año = lectura de tendencia, no evaluación: siempre en segundo plano
 
 
 def smu(c, m="Drean"):
@@ -236,12 +237,7 @@ slides.append(("cover", f'''<section id="cover" class="dark">
 <img class="logo-w" src="{LOGO_W}" alt="Drean">
 <p class="eyebrow-l">Brand Tracking · Kantar · Noviembre 2026</p>
 <h1>Resultado<br>Brand Tracking 2026</h1>
-<p class="lead">Salud de marca de Drean en noviembre 2026, vs 2025 y vs el objetivo de marca ({f0(GOB)}).</p>
-<div class="kpi-row">
-<div class="kpi"><p class="big">{f1(GLOBAL[3])}</p><p class="lbl">Salud de Marca Drean · nov-26</p></div>
-<div class="kpi"><p class="big">{sg(GLOBAL[3]-GLOBAL[2])}</p><p class="lbl">vs nov-25</p></div>
-<div class="kpi"><p class="big">{sg(GLOBAL[3]-GOB)}</p><p class="lbl">vs objetivo 2026 ({f0(GOB)})</p></div>
-</div>
+<p class="lead">Salud de marca de Drean: total, Lavado, Refrigeración y Cocción.</p>
 </section>
 '''))
 
@@ -253,13 +249,13 @@ def calc_col(c, label):
     rows = "".join(f'<div class="ci"><span>{corto[k]}</span><b>{fx(t[k])}</b><i>{fx(u[k])}</i></div>' for k, _ in DIMS)
     return (f'<div class="cc"><h3>{E(label)}</h3><div class="ci ch"><span></span><b>Nov 26</b><i>1 año</i></div>{rows}'
             f'<div class="ci cs"><span>Salud de Marca</span><b>{f1(sm(t))}</b><i>{f1(smu(c))}</i></div>'
-            f'<div class="cw">× peso {round(D["pesos"][S26][c]*100)}%</div></div>')
+            '</div>')
 
 
 slides.append(("calc", '<section id="calc" class="light">\n<p class="eyebrow">Cómo se calcula</p>\n<h2>Salud de Marca por categorías</h2>\n'
                + '<div class="calc">' + "".join(calc_col(c, l) for c, l in CATS)
                + f'<div class="ceq">=</div><div class="ctot"><p class="tl">Salud de Marca Drean · nov-26</p><p class="tb">{f1(GLOBAL[3])}</p>'
-               + f'<p class="tu2"><span>{f1(GU)}</span>{LU.lower()}</p><p class="cn">Objetivo de marca 2026: {f0(GOB)} (solo para el total). Pesos 2026: Lavado 62 · Refri 35 · Cocción 3.</p></div></div>\n'
+               + f'<p class="tu2"><span>{f1(GU)}</span>{LU.lower()}</p><p class="cn">Objetivo de marca 2026: {f0(GOB)}.</p></div></div>\n'
                + '<div class="defs4">'
                + "".join(f'<div class="def"><h3>{E(a)}</h3><p>{E(b)}</p></div>' for a, b in [
                    ("Top of Mind", "% que nombra a la marca primero, sin ayuda."), ("Share of Mind", "% que nombra a la marca sin ayuda."),
@@ -267,28 +263,39 @@ slides.append(("calc", '<section id="calc" class="light">\n<p class="eyebrow">C�
                    ("Poder de marca", "Predisposición a elegirla. Kantar lo arma con la hélice.")])
                + f'</div>\n<img class="logo-n" src="{LOGO_N}" alt="Drean">\n<p class="foot">Fuente: Kantar Brand Tracking nov-26 · objetivo 2026 de marca · los indicadores se leen por categoría, nunca promediados entre categorías</p>\n</section>\n'))
 
-# La muestra
-mu = MU["uno"]
-moe = lambda n: 1.96 * (0.25 / n) ** 0.5 * 100  # margen al 95% con p = 50%
-nums = "".join(f'<div><p class="tb">{mu[c]}</p><p class="mt">{E(l)}</p></div>' for c, l in CATS)
-slides.append(("muestra", f"""<section id="muestra" class="light">
-<p class="eyebrow">La muestra</p>
-<h2>Nos evaluamos con la muestra total; los compradores del último año dan una lectura de tendencia</h2>
-<div class="mu">
-<div class="mbox"><p class="tl">Muestra total por categoría</p><p class="tb">{MU["total"]}</p><p class="mt">entrevistas por categoría en cada ola de noviembre. <b>Es el resultado con el que nos evaluamos</b> (nov-25, nov-26 y objetivo).</p>
-<p class="mm">Margen ±{f1(moe(MU["total"]))} pts</p></div>
-<div class="marrow">→</div>
-<div class="mbox hi"><p class="tl">{LU} · nov-26</p><div class="mnums">{nums}</div>
-<p class="mt">Parte de la muestra que compró en la categoría en los últimos 12 meses. Su elección se formó en 2026: anticipa la tendencia, pero no es el dato con el que se evalúa.</p>
-<p class="mm">Margen ±{f1(moe(max(mu.values())))} a ±{f1(moe(min(mu.values())))} pts</p></div>
-</div>
-<div class="mnote">
-<div><h3>Cómo leerlo</h3><p>No es otra ola: es un corte de nov-26. Se compara contra el total de la misma ola; el informe no trae este corte para nov-25.</p></div>
-<div><h3>Con cuidado</h3><p>Con 109 a 134 casos el margen crece. Kantar marca las diferencias significativas al 95%: para Drean, el Top of Mind de Cocción (13% vs 6%).</p></div>
-<div><h3>Qué no dice el informe</h3><p>Cómo se recluta la muestra (perfil, edad, zona). Hay que pedírselo a Kantar.</p></div>
+# Metodología (slide 2): muestra, indicadores, cálculo por categoría y general
+hp = MU["helice_pesos"]
+pz = lambda w: " · ".join(f"{l} {round(D['pesos'][w][c]*100)}%" for c, l in [("lav", "Lav"), ("ref", "Refri"), ("coc", "Cocc")])
+slides.append(("metodo", f"""<section id="metodo" class="light">
+<p class="eyebrow">Metodología · Kantar Brand Tracking</p>
+<h2>Cómo se mide la Salud de Marca</h2>
+<div class="mt3">
+<div class="mcol"><h3>1 · La muestra</h3>
+<p class="mbig">{MU["total"]}</p><p class="msub">entrevistas por categoría (Lavado, Refrigeración, Cocción) en cada ola de noviembre.</p>
+<ul><li>Una ola por año, en noviembre; no se usan las mediciones de mitad de año.</li>
+<li>Diferencias vs el año anterior: Kantar marca las significativas al 95% de confianza (margen ±6,2 pts).</li>
+<li>Compradores del último año ({MU["uno"]["lav"]} · {MU["uno"]["ref"]} · {MU["uno"]["coc"]} casos): corte de nov-26 para leer tendencia; no se evalúa con él.</li>
+<li>El informe no detalla cómo se recluta (perfil, edad, zona): hay que pedírselo a Kantar.</li></ul></div>
+<div class="mcol"><h3>2 · Los 4 indicadores</h3>
+<dl>
+<dt>Top of Mind (TOM)</dt><dd>% que nombra a la marca en primer lugar, sin ayuda.</dd>
+<dt>Share of Mind (SOM)</dt><dd>% que nombra a la marca sin ayuda, en cualquier posición.</dd>
+<dt>Intención de compra</dt><dd>Top box: % para el que la marca sería su primera opción de compra.</dd>
+<dt>Poder de marca</dt><dd>Predisposición a elegir la marca. Kantar lo arma con la hélice: Significativa, Saliente y Diferente, con peso propio por categoría (Lav {hp["lav"]["sig"]}/{hp["lav"]["sal"]}/{hp["lav"]["dif"]} · Refri {hp["ref"]["sig"]}/{hp["ref"]["sal"]}/{hp["ref"]["dif"]} · Cocc {hp["coc"]["sig"]}/{hp["coc"]["sal"]}/{hp["coc"]["dif"]}).</dd>
+</dl>
+<p class="mnote2">El texto exacto de cada pregunta no está en el informe de resultados: lo tiene Kantar.</p></div>
+<div class="mcol"><h3>3 · El cálculo</h3>
+<p class="mlbl">Por categoría</p>
+<p class="mf">Salud de Marca = (TOM + SOM + Intención + Poder) ÷ 4</p>
+<p class="mlbl">Drean total</p>
+<p class="mf">Lavado × peso + Refri × peso + Cocción × peso</p>
+<table class="mpz"><tr><th>Pesos</th><th>Lavado</th><th>Refri</th><th>Cocción</th></tr>
+{"".join(f"<tr><td>{y}</td>" + "".join(f"<td>{round(D['pesos'][w][c]*100)}%</td>" for c, _ in CATS) + "</tr>" for y, w in [("2024", W[1]), ("2025", W[2]), ("2026", W[3])])}</table>
+<p class="mlbl">Objetivo 2026</p>
+<p class="mf">{f0(GOB)} · solo para el total de marca (no hay objetivo por categoría)</p></div>
 </div>
 <img class="logo-n" src="{LOGO_N}" alt="Drean">
-<p class="foot">Fuente: Kantar Brand Tracking 2026 · Argentina Scorecard (dic-26), bases de cada tabla</p>
+<p class="foot">Fuente: Kantar Brand Tracking 2026 · Argentina Scorecard (dic-26); pesos de categoría definidos por Marketing</p>
 </section>
 """))
 
@@ -494,39 +501,40 @@ slides.append(("fin", '<section id="fin" class="dark">\n<img class="logo-w" src=
 
 CSS = f"""
 section {{ padding:96px 112px; font-family:'Inter', Arial, sans-serif; color:{TINTA}; }}
-h1, h2, h3 {{ font-family:'Montserrat', Arial, sans-serif; margin:0; }}
-section.dark {{ background:{NAVY}; color:#F4F6FB; }}
-section.light, section.ct-slide {{ background:#F5F7FB; }}
+h1, h2 {{ font-family:Fraunces, Georgia, serif; font-weight:400 !important; margin:0; }}
+h3 {{ font-family:Inter, Arial, sans-serif; margin:0; }}
+section.dark {{ background:{NOCHE}; color:#f4f1ec; }}
+section.light, section.ct-slide {{ background:#FFFFFF; }}
 .logo-w {{ position:absolute; left:112px; top:96px; width:240px; height:75px; object-fit:contain; }}
 .logo-n {{ position:absolute; right:112px; top:88px; width:160px; height:50px; object-fit:contain; }}
-.eyebrow-l {{ font-size:28px; letter-spacing:4px; text-transform:uppercase; color:{CIELO}; margin:250px 0 24px; font-weight:600; }}
-.dark h1 {{ font-size:120px; line-height:1.0; font-weight:800; color:#FFFFFF; }}
+.eyebrow-l {{ font-size:28px; letter-spacing:4px; text-transform:uppercase; color:{ORO2}; margin:250px 0 24px; font-weight:600; }}
+.dark h1 {{ font-size:120px; line-height:1.02; color:#f4f1ec; }}
 .lead {{ font-size:32px; line-height:1.4; color:#C9D2EC; width:1200px; margin:32px 0 0; }}
 .kpi-row {{ position:absolute; left:112px; bottom:96px; display:flex; gap:24px; }}
-.kpi {{ background:#0B1466; border-radius:24px; padding:28px 40px; width:420px; }}
-.kpi .big {{ font-family:'Montserrat', Arial, sans-serif; font-size:72px; font-weight:800; color:#FFFFFF; margin:0; }}
-.kpi .lbl {{ font-size:24px; color:{CIELO}; margin:8px 0 0; }}
+.kpi {{ background:#14263f; border-radius:24px; padding:28px 40px; width:420px; }}
+.kpi .big {{ font-family:Fraunces, Georgia, serif; font-size:72px; font-weight:800; color:#FFFFFF; margin:0; }}
+.kpi .lbl {{ font-size:24px; color:{ORO2}; margin:8px 0 0; }}
 .sep h1 {{ font-size:140px; }}
-.eyebrow {{ font-size:24px; letter-spacing:4px; text-transform:uppercase; color:{TEAL}; font-weight:700; margin:0 0 12px; }}
-.ct-slide h2, .light h2 {{ font-size:48px; line-height:1.12; font-weight:800; color:{NAVY}; width:1500px; }}
+.eyebrow {{ font-size:24px; letter-spacing:4px; text-transform:uppercase; color:{ORO}; font-weight:600; margin:0 0 12px; }}
+.ct-slide h2, .light h2 {{ font-size:60px; line-height:1.08; color:{NAVY}; width:1500px; }}
 .sub {{ font-size:24px; color:#5B6385; margin:14px 0 0; }}
 .body {{ display:flex; gap:40px; margin-top:36px; }}
-.chart {{ background:#FFFFFF; border-radius:24px; padding:28px 32px 16px; width:1124px; box-shadow:0 2px 12px rgba(0,6,79,.06); }}
+.chart {{ background:#F3F5FA; border-radius:24px; padding:28px 32px 16px; width:1124px;  }}
 .cards {{ display:flex; flex-direction:column; gap:20px; width:532px; }}
-.card {{ background:#FFFFFF; border-radius:20px; border-left:10px solid {TEAL}; padding:20px 28px; box-shadow:0 2px 12px rgba(0,6,79,.06); }}
+.card {{ background:#F3F5FA; border-radius:20px; border-left:10px solid {TEAL}; padding:20px 28px;  }}
 .card .tag {{ font-size:24px; font-weight:700; text-transform:uppercase; letter-spacing:2px; margin:0 0 4px; }}
 .card h3 {{ font-size:32px; font-weight:800; color:{NAVY}; line-height:1.15; }}
 .card .ct {{ font-size:24px; line-height:1.35; color:#3D4466; margin:8px 0 0; }}
 .foot {{ position:absolute; left:112px; bottom:40px; font-size:24px; color:#8A91AE; margin:0; }}
 .defs {{ display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:48px; }}
-.def {{ background:#FFFFFF; border-radius:20px; padding:24px 32px; border-left:10px solid {TEAL}; }}
+.def {{ background:#F3F5FA; border-radius:20px; padding:24px 32px; border-left:10px solid {TEAL}; }}
 .def h3 {{ font-size:32px; color:{NAVY}; font-weight:800; }}
 .def p {{ font-size:24px; color:#3D4466; margin:8px 0 0; line-height:1.35; }}
 .note {{ font-size:24px; color:#5B6385; margin:32px 0 0; }}
-.h2l {{ font-size:72px; color:#FFFFFF; font-weight:800; }}
+.h2l {{ font-size:80px; color:#f4f1ec; }}
 .fin {{ display:flex; flex-direction:column; gap:16px; margin-top:40px; }}
-.fin-row {{ background:#0B1466; border-radius:20px; border-left:10px solid {TEAL}; padding:18px 32px; display:flex; gap:32px; align-items:center; }}
-.fin-row h3 {{ font-size:32px; color:#FFFFFF; width:300px; flex:0 0 300px; }}
+.fin-row {{ background:#14263f; border-radius:20px; border-left:10px solid {TEAL}; padding:18px 32px; display:flex; gap:32px; align-items:center; }}
+.fin-row h3 {{ font-size:30px; color:#f4f1ec; width:300px; flex:0 0 300px; }}
 .fin-row p {{ font-size:26px; color:#DDE3F5; margin:0; line-height:1.35; }}
 #fin .eyebrow-l {{ margin-top:150px; }}
 #cover .eyebrow-l {{ margin-top:190px; }}
@@ -534,32 +542,32 @@ section.light, section.ct-slide {{ background:#F5F7FB; }}
 .kpi {{ width:360px; padding:24px 32px; }}
 .kpi.ku {{ background:{TEAL}; }}
 .kpi.ku .lbl {{ color:#E3F4FA; }}
-.tile {{ background:#FFFFFF; border-radius:18px; border-left:10px solid {TEAL}; padding:8px 24px; box-shadow:0 2px 12px rgba(0,6,79,.06); }}
+.tile {{ background:#F3F5FA; border-radius:18px; border-left:10px solid {TEAL}; padding:8px 24px;  }}
 .tile .tl {{ font-size:20px; font-weight:700; text-transform:uppercase; letter-spacing:2px; color:#5B6385; margin:0; }}
 .tile .trow {{ display:flex; align-items:baseline; gap:20px; }}
-.tile .tb {{ font-family:'Montserrat', Arial, sans-serif; font-size:44px; font-weight:800; color:{NAVY}; margin:0; line-height:1.05; }}
+.tile .tb {{ font-family:Fraunces, Georgia, serif; font-size:44px; font-weight:800; color:{NAVY}; margin:0; line-height:1.05; }}
 .tile .tu {{ font-size:18px; color:#8A91AE; margin:0; font-weight:400; }}
 .tile .tu span {{ font-weight:700; margin-right:6px; }}
 .tile .td {{ font-size:22px; color:#3D4466; margin:2px 0 0; }}
 .cards:has(.tile) {{ gap:12px; }}
 .calc {{ display:flex; gap:20px; align-items:center; margin-top:36px; }}
-.cc {{ background:#FFFFFF; border-radius:22px; padding:20px 22px; width:420px; box-shadow:0 2px 12px rgba(0,6,79,.06); }}
+.cc {{ background:#F3F5FA; border-radius:22px; padding:20px 22px; width:420px;  }}
 .cc h3 {{ font-size:30px; color:{NAVY}; font-weight:800; margin-bottom:8px; }}
 .ci {{ display:flex; align-items:baseline; font-size:21px; white-space:nowrap; color:#3D4466; padding:5px 0; border-bottom:1px solid #EEF0F6; }}
 .ci span {{ flex:1; }}
 .ci b {{ width:76px; text-align:right; color:{NAVY}; font-size:26px; }}
 .ci em {{ width:80px; text-align:right; color:#8A91AE; font-style:normal; font-weight:700; font-size:24px; }}
-.ci.cs em {{ font-size:28px; font-family:'Montserrat', Arial, sans-serif; }}
+.ci.cs em {{ font-size:28px; font-family:Fraunces, Georgia, serif; }}
 .ci i {{ width:80px; text-align:right; color:#9AA1BD; font-style:normal; font-weight:400; font-size:20px; }}
 .ci.ch b, .ci.ch i {{ font-size:18px; text-transform:uppercase; letter-spacing:1px; }}
 .cop {{ font-size:20px; color:#8A91AE; text-align:center; margin:8px 0 2px; letter-spacing:1px; text-transform:uppercase; }}
 .ci.cs {{ margin-top:10px; border:0; background:#F0F3FA; border-radius:12px; padding:8px 10px; font-weight:700; }}
-.ci.cs b, .ci.cs i {{ font-size:24px; width:92px; font-family:'Montserrat', Arial, sans-serif; }}
+.ci.cs b, .ci.cs i {{ font-size:24px; width:92px; font-family:Fraunces, Georgia, serif; }}
 .cw {{ margin-top:10px; text-align:center; background:{NAVY}; color:#FFFFFF; border-radius:999px; font-size:24px; font-weight:700; padding:6px 0; }}
-.ceq {{ font-family:'Montserrat', Arial, sans-serif; font-size:80px; font-weight:800; color:{NAVY}; }}
-.ctot {{ background:{NAVY}; border-radius:24px; padding:28px 28px; width:330px; color:#FFFFFF; }}
-.ctot .tl {{ font-size:22px; letter-spacing:2px; text-transform:uppercase; color:{CIELO}; margin:0; font-weight:700; }}
-.ctot .tb {{ white-space:nowrap; font-family:'Montserrat', Arial, sans-serif; font-size:84px; font-weight:800; margin:4px 0; line-height:1; }}
+.ceq {{ font-family:Fraunces, Georgia, serif; font-size:80px; font-weight:800; color:{NAVY}; }}
+.ctot {{ background:{NOCHE}; border-radius:24px; padding:28px 28px; width:330px; color:#FFFFFF; }}
+.ctot .tl {{ font-size:22px; letter-spacing:2px; text-transform:uppercase; color:{ORO2}; margin:0; font-weight:700; }}
+.ctot .tb {{ white-space:nowrap; font-family:Fraunces, Georgia, serif; font-size:84px; font-weight:800; margin:4px 0; line-height:1; }}
 .ctot .tu2 {{ font-size:20px; color:#AEB6D6; margin:0; }}
 .ctot .tu2 span {{ font-weight:700; margin-right:6px; }}
 .ctot .cn {{ font-size:20px; color:#C9D2EC; margin:18px 0 0; line-height:1.35; }}
@@ -568,18 +576,18 @@ section.light, section.ct-slide {{ background:#F5F7FB; }}
 .defs4 .def h3 {{ font-size:24px; }}
 .defs4 .def p {{ font-size:21px; }}
 .mu {{ display:flex; gap:28px; align-items:stretch; margin-top:40px; }}
-.mbox {{ background:#FFFFFF; border-radius:24px; padding:28px 36px; width:640px; box-shadow:0 2px 12px rgba(0,6,79,.06); border-top:10px solid {GRIS}; }}
+.mbox {{ background:#F3F5FA; border-radius:24px; padding:28px 36px; width:640px;  border-top:10px solid {GRIS}; }}
 .mbox.hi {{ width:900px; border-top-color:{UC}; }}
 .mbox .tl {{ font-size:22px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#5B6385; margin:0; }}
-.mbox .tb {{ font-family:'Montserrat', Arial, sans-serif; font-size:96px; font-weight:800; color:{NAVY}; margin:4px 0 0; line-height:1; }}
+.mbox .tb {{ font-family:Fraunces, Georgia, serif; font-size:96px; font-weight:800; color:{NAVY}; margin:4px 0 0; line-height:1; }}
 .mbox.hi .tb {{ color:#7A82A3; font-size:72px; }}
 .mbox .mt {{ font-size:24px; color:#3D4466; line-height:1.38; margin:10px 0 0; }}
 .mbox .mm {{ display:inline-block; margin:16px 0 0; background:#F0F3FA; border-radius:999px; padding:6px 18px; font-size:22px; color:{NAVY}; font-weight:700; }}
 .mnums {{ display:flex; gap:48px; }}
 .mnums .mt {{ margin:0; font-weight:700; color:#5B6385; }}
-.marrow {{ font-family:'Montserrat', Arial, sans-serif; font-size:72px; color:{TEAL}; align-self:center; font-weight:800; }}
+.marrow {{ font-family:Fraunces, Georgia, serif; font-size:72px; color:{TEAL}; align-self:center; font-weight:800; }}
 .mnote {{ display:grid; grid-template-columns:repeat(3, 1fr); gap:24px; margin-top:28px; }}
-.mnote div {{ background:#FFFFFF; border-radius:20px; padding:18px 26px; border-left:10px solid {GRIS}; }}
+.mnote div {{ background:#F3F5FA; border-radius:20px; padding:18px 26px; border-left:10px solid {GRIS}; }}
 .mnote h3 {{ font-size:26px; color:{NAVY}; font-weight:800; }}
 .mnote p {{ font-size:22px; color:#3D4466; margin:6px 0 0; line-height:1.35; }}
 table.hx {{ width:100%; border-collapse:separate; border-spacing:0 6px; font-size:26px; color:#3D4466; }}
@@ -595,13 +603,13 @@ table.hx {{ width:100%; border-collapse:separate; border-spacing:0 6px; font-siz
 .rt {{ width:100%; border-collapse:separate; border-spacing:0; margin-top:28px; font-size:22px; }}
 .rt th, .rt td {{ padding:7px 8px; text-align:center; }}
 .rt td.dim {{ color:#9AA1BD; }}
-.rt .gt {{ background:{NAVY}; color:#FFFFFF; font-family:'Montserrat', Arial, sans-serif; font-size:26px; border-radius:12px 12px 0 0; border-left:6px solid #F5F7FB; }}
+.rt .gt {{ background:{NAVY}; color:#FFFFFF; font-family:Fraunces, Georgia, serif; font-size:26px; border-radius:12px 12px 0 0; border-left:6px solid #F5F7FB; }}
 .rt .gt.gob {{ background:#8A6A3D; }}
 .rt .gt.gu {{ background:#C9CEDD; color:{NAVY}; font-size:20px; }}
 .rt tr.sh th {{ font-size:17px; color:#5B6385; background:#E6EAF4; border-left:1px solid #F5F7FB; }}
 .rt th.kl {{ text-align:left; color:{NAVY}; font-size:21px; padding-left:4px; width:210px; background:transparent; }}
 .rt td {{ color:#3D4466; border-bottom:1px solid #E3E6EF; background:#FFFFFF; }}
-.rt td.tot {{ background:#DCE3F7; font-family:'Montserrat', Arial, sans-serif; font-size:40px; font-weight:800; color:{NAVY}; border-right:6px solid #F5F7FB; }}
+.rt td.tot {{ background:#DCE3F7; font-family:Fraunces, Georgia, serif; font-size:40px; font-weight:800; color:{NAVY}; border-right:6px solid #F5F7FB; }}
 .rt td.tot.gob {{ background:#F3EBDD; color:#8A6A3D; }}
 .rt td.tot.gu {{ background:#F0F2F7; color:#7A82A3; font-size:28px; }}
 .rt tr.rs th, .rt tr.rs td:not(.tot) {{ font-weight:800; background:#EEF1F8; }}
@@ -609,7 +617,7 @@ table.hx {{ width:100%; border-collapse:separate; border-spacing:0 6px; font-siz
 .rt tr.pw th {{ font-size:18px; }}
 .rn {{ font-size:20px; color:#5B6385; margin:12px 0 0; }}
 .rcs {{ display:grid; grid-template-columns:repeat(3, 1fr); gap:24px; margin-top:22px; }}
-.rc {{ background:#FFFFFF; border-radius:16px; border-top:6px solid {TEAL}; padding:14px 22px; box-shadow:0 2px 12px rgba(0,6,79,.06); }}
+.rc {{ background:#F3F5FA; border-radius:16px; border-top:6px solid {TEAL}; padding:14px 22px;  }}
 .rc h3 {{ font-size:26px; color:{NAVY}; font-weight:800; }}
 .rc p {{ font-size:21px; color:#3D4466; margin:6px 0 0; line-height:1.35; }}
 .hxn {{ font-size:20px; color:#5B6385; margin:12px 0 0; }}
@@ -657,6 +665,24 @@ section.bts {{ background:#FFFFFF; color:#0B1E6E; padding:100px 128px 120px; dis
 .bts .tk3 p {{ font-size:24px; line-height:1.35; color:#4A5568; }}
 .bts .pn {{ position:absolute; right:128px; bottom:36px; font-size:24px; color:#6B7280; }}
 .bts .logo-n {{ right:128px; }}
+
+.mt3 {{ display:grid; grid-template-columns:1fr 1.15fr 1fr; gap:28px; margin-top:32px; }}
+.mcol {{ background:#F3F5FA; border-radius:22px; padding:26px 30px;  border-top:5px solid {ORO}; }}
+.mcol h3 {{ font-size:30px; color:{NAVY}; font-weight:800; margin-bottom:12px; }}
+.mbig {{ font-family:Fraunces, Georgia, serif; font-size:88px; font-weight:800; color:{NAVY}; margin:0; line-height:1; }}
+.msub {{ font-size:22px; color:#3D4466; margin:6px 0 10px; line-height:1.35; }}
+.mcol ul {{ margin:0; padding-left:24px; }}
+.mcol li {{ font-size:20px; color:#3D4466; line-height:1.38; margin-bottom:8px; }}
+.mcol dl {{ margin:0; }}
+.mcol dt {{ font-size:22px; font-weight:800; color:{NAVY}; margin-top:10px; }}
+.mcol dd {{ font-size:20px; color:#3D4466; margin:2px 0 0; line-height:1.35; }}
+.mnote2 {{ font-size:18px; color:#8A91AE; margin:14px 0 0; }}
+.mlbl {{ font-size:18px; letter-spacing:2px; text-transform:uppercase; color:{ORO}; font-weight:700; margin:14px 0 4px; }}
+.mf {{ font-size:22px; font-weight:700; color:{NAVY}; background:#F0F3FA; border-radius:12px; padding:10px 14px; margin:0; line-height:1.35; }}
+.mpz {{ width:100%; border-collapse:collapse; margin-top:10px; font-size:20px; color:{NAVY}; }}
+.mpz th {{ font-size:16px; text-transform:uppercase; letter-spacing:1px; color:#5B6385; text-align:center; padding:6px; border-bottom:2px solid #D5D9E6; }}
+.mpz td {{ text-align:center; padding:6px; border-bottom:1px solid #EEF0F6; font-variant-numeric:tabular-nums; }}
+.mpz td:first-child, .mpz th:first-child {{ text-align:left; font-weight:700; }}
 """
 
 os.makedirs(os.path.join(OUT, "project/slides"), exist_ok=True)
@@ -664,16 +690,16 @@ for sid, h in slides:
     open(os.path.join(OUT, f"project/slides/{sid}.html"), "w").write(h)
 open(os.path.join(OUT, "project/deck.css"), "w").write(CSS)
 ids = [s for s, _ in slides]
-ids.remove("resultado"); ids.insert(1, "resultado")  # resultado general enseguida de la portada
+ids.remove("metodo"); ids.insert(1, "metodo")  # cómo se mide, enseguida de la portada
+ids.remove("resultado"); ids.insert(2, "resultado")
 ids.remove("ventaja"); ids.insert(ids.index("fin"), "ventaja")  # la tendencia va al final, no compite con el resultado
 deck = {"v": 5, "createdOnFiles": {"v": 1, "at": "2026-12-09T11:29:03Z"}, "lists": "css", "format": {"v": 1, "shared": ["project/deck.css"]},
         "title": "Resultado Brand Tracking 2026", "order": ids, "cover": "cover",
-        "sections": {"g": {"description": "Resultado Brand Tracking 2026", "start": "cover"}, "m": {"description": "Cálculo y muestra", "start": "calc"},
+        "sections": {"g": {"description": "Resultado Brand Tracking 2026", "start": "cover"}, "m": {"description": "Metodología", "start": "metodo"},
                      "t": {"description": "Drean total", "start": "general"}, "lav": {"description": "Lavado", "start": "lav-sep"},
                      "ref": {"description": "Refrigeración", "start": "ref-sep"}, "coc": {"description": "Cocción", "start": "coc-sep"}, "ten": {"description": "Tendencia", "start": "ventaja"},
                      "fin": {"description": "Conclusiones", "start": "fin"}},
-        "faces": {"fraunces": {"family": "Fraunces", "href": "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&display=swap"}, "montserrat": {"family": "Montserrat", "href": "https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap"},
-                  "inter": {"family": "Inter", "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"}},
+        "faces": {"fraunces": {"family": "Fraunces", "href": "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&display=swap"}, "inter": {"family": "Inter", "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"}},
         "designSystems": []}
 json.dump(deck, open(os.path.join(OUT, "project/deck.json"), "w"), ensure_ascii=False)
 print(len(ids), ids)
