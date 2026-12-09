@@ -629,7 +629,7 @@ for c, label in CATS:
     pos = con.index("Drean") + 1
     slides.append((f"{c}-comp", content(f"{c}-comp", label, "Salud de Marca mercado",
         f"Evolución de los 4 indicadores de la Salud de Marca por marca · Drean {pos}º de {len(con)} en Salud de Marca · %",
-        '<div class="mini4">' + "".join('<div class="mcb">' + svg_mini(l, [{"name": m, "values": serie(c, m, k), "color": color_marca(m, marcas)} for m in con], fx, w=430, h=290) + '</div>' for k, l in DIMS) + '</div>' + leyenda_marcas(con, marcas),
+        '<div class="mini4">' + "".join('<div class="mcb">' + svg_mini(l, [{"name": m, "values": serie(c, m, k), "color": color_marca(m, marcas)} for m in con], fx, w=520, h=290) + '</div>' for k, l in DIMS) + '</div>' + leyenda_marcas(con, marcas),
         marcas_html(c, con, "salud"), body_cls="mk")))
 
     # 3 · Poder de marca por marca
@@ -643,7 +643,7 @@ for c, label in CATS:
         rsp = rsp.replace("mayor suba", "2ª mayor suba").replace("la que menos cae", "2ª que menos cae")
     slides.append((f"{c}-poder", content(f"{c}-poder", label, "Poder de marca mercado",
         f"Poder de marca por marca, ordenadas por 2026 · Drean {rp}º de {len(conp)} · %",
-        '<div class="mini1">' + svg_mini("Poder de marca", [{"name": m, "values": serie(c, m, "poder"), "color": color_marca(m, marcas)} for m in conp], fx, w=930, h=540) + '</div>' + leyenda_marcas(conp, marcas),
+        '<div class="mini1 mcb">' + svg_mini("Poder de marca", [{"name": m, "values": serie(c, m, "poder"), "color": color_marca(m, marcas)} for m in conp], fx, w=1100, h=520) + '</div>' + leyenda_marcas(conp, marcas),
         marcas_html(c, conp, "poder"), body_cls="mk", concl=concl_merc(conp, "poder", "Poder de marca"))))
 
     # 4 · Componentes del Poder de marca
@@ -669,7 +669,7 @@ for c, label in CATS:
              '<p class="hxs" style="background:#FBE3E5">95 o menos</p><p>debajo del promedio</p></div>')
     slides.append((f"{c}-helice", content(f"{c}-helice", label, "Componentes del Poder de marca",
         "Significativa, Diferente y Saliente · índice (100 = promedio de las marcas)",
-        '<div class="mini3">' + "".join('<div class="mcb">' + svg_mini(l, [{"name": m, "values": serie(c, m, k), "color": color_marca(m, marcas)} for m in conh], fx, w=300, h=560) + '</div>' for k, l in HELICE) + '</div>' + leyenda_marcas(conh, marcas), "".join(evo(f"Drean · {l}", serie(c, "Drean", k), k="sig", col=NAVY) for k, l in HELICE), body_cls="mk")))
+        '<div class="mini3">' + "".join('<div class="mcb">' + svg_mini(l, [{"name": m, "values": serie(c, m, k), "color": color_marca(m, marcas)} for m in conh], fx, w=335, h=560) + '</div>' for k, l in HELICE) + '</div>' + leyenda_marcas(conh, marcas), "".join(evo(f"Drean · {l}", serie(c, "Drean", k), k="sig", col=NAVY) for k, l in HELICE), body_cls="mk")))
 
 # Cierre
 vu = {c: smu(c) for c, _ in CATS}
@@ -707,18 +707,18 @@ p, h1, h2, h3, ul {{ margin:0; }}
 .apx p.apxf {{ flex:1; font-size:20px; color:#5B6385; }}
 .apx p.apxr {{ font-size:22px; font-weight:800; color:{NAVY}; }}
 .apx.aps {{ border-top:2px solid {NAVY}; }}
-.mkc {{ flex:1; display:flex; flex-direction:column; }}
-.mkg {{ flex:1; grid-template-columns:1.6fr 1fr 1fr 1fr 1fr; grid-template-rows:auto; grid-auto-rows:1fr; border-radius:10px; overflow:hidden; }}
-.body.mk .chart {{ width:990px; background:none; padding:0; }}
-.body.mk .cards {{ width:690px; }}
-.body.mk .mcb {{ background:none; box-shadow:none; border-radius:0; padding:0 0 6px; border-top:1px solid #DDE1EC; padding-top:12px; }}
+.mkc {{ display:flex; flex-direction:column; }}
+.mkg {{ flex:1; grid-template-columns:1.6fr 1fr 1fr 1fr 1fr; grid-auto-rows:auto; border-radius:10px; overflow:hidden; background:#F3F5FA; }}
+.body.mk .chart {{ width:1130px; background:none; padding:0; }}
+.body.mk .cards {{ width:550px; }}
+.body.mk .mcb {{ background:#F3F5FA; box-shadow:none; border-radius:14px; padding:12px 14px 6px; }}
 .body.mk .lgm {{ margin-top:10px; }}
 .body.mk .lgm p {{ font-size:16px; }}
 .mkg p.gh {{ display:flex; align-items:center; justify-content:center; }}
 .mkg p.gh.gl {{ justify-content:flex-start; }}
-.mkg p.gh {{ font-size:14px !important; line-height:1.15; }}
-.mkg p.gc {{ font-size:17px !important; display:flex; align-items:center; justify-content:center; padding:4px; }}
-.mkg p.gc.gl {{ justify-content:flex-start; padding-left:10px; font-size:16px !important; white-space:nowrap; }}
+.mkg p.gh {{ font-size:13px !important; line-height:1.15; }}
+.mkg p.gc {{ font-size:15px !important; display:flex; align-items:center; justify-content:center; padding:12px 4px !important; border-bottom:1px solid #FFFFFF !important; }}
+.mkg p.gc.gl {{ justify-content:flex-start; padding-left:8px; font-size:14px !important; white-space:nowrap; }}
 .mkg p.g26, .mkg p.gd {{ font-weight:800; }}
 .mkg p.gu {{ color:#8A91AE; }}
 .apg {{ grid-template-columns:1.6fr 1fr 1fr 1fr 1fr; border-radius:12px; overflow:hidden; }}
