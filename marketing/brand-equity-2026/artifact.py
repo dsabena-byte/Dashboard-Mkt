@@ -348,7 +348,7 @@ slides.append(("resultado", f'''<section id="resultado" class="s bts">
 # ---------- serie 2024 · 2025 · 2026 · último año ----------
 YRS = [W[1], W[2], W[3]]
 L4 = ["2024", "2025", "2026", "Últ. año"]
-C4 = [GRIS2, GRIS, NAVY, UC]
+C4 = [GRIS2, GRIS, NAVY, ORO2]  # último año: color propio para distinguirlo, sin competir con 2026
 
 
 def val(c, m, w, k):
@@ -366,28 +366,20 @@ def fk(k, x):
     return "—" if x is None else (f1(x) if k in ("salud", "poder") else fx(x))
 
 
-def evo(tit, vals, k="salud", obj=None, col=None, big=False):
-    """Card con la evolución 2024 · 2025 · 2026 · último año y comparativos vs 2025 (y vs objetivo)."""
+def evo(tit, vals, k="salud", obj=None, col=None, big=False, compact=False):
+    """Card: 2026 grande + desvíos (vs 2025, vs objetivo) + historia 2024 · 2025 · último año en una línea."""
     v24, v25, v26, vu = vals
-    celdas = "".join(f'<div class="{cls}"><span>{lb}</span><b>{fk(k, x)}</b></div>'
-                     for lb, x, cls in zip(L4, vals, ["", "", "cur", "u"]))
     d25 = v26 - v25 if v26 is not None and v25 is not None else None
-    comps = []
-    if d25 is not None:
-        comps.append(f'vs 2025 <b style="color:{tono(d25, 0.005)}">{sg(d25, lambda z: fk(k, z))}</b>')
-    if obj is not None and v26 is not None:
-        comps.append(f'vs objetivo {f0(obj)} <b style="color:{tono(v26 - obj, 0.005)}">{sg(v26 - obj)}</b>')
     col = col or (tono(d25, 0.005) if d25 is not None else GRIS)
-    return (f'<div class="ev{" big" if big else ""}" style="border-left-color:{col}"><p class="evt">{E(tit)}</p>'
-            f'<div class="evr">{celdas}</div><p class="evd">{" · ".join(comps)}</p></div>')
-
-
-def comp_tabla(c):
-    """Componentes de la Salud de Marca de Drean: 2024 · 2025 · 2026 · último año y variación vs 2025."""
-    filas = "".join(f'<tr><th>{E(l)}</th>' + "".join(f'<td class="{cl}">{fk(k, x)}</td>' for x, cl in zip(serie(c, "Drean", k), ["", "", "cur", "u"]))
-                    + (lambda s: f'<td class="dv" style="color:{tono(s[2]-s[1], 0.005)}">{sg(s[2]-s[1], lambda z: fk(k, z))}</td>')(serie(c, "Drean", k)) + "</tr>"
-                    for k, l in DIMS)
-    return (f'<table class="ctb"><thead><tr><th></th>{"".join(f"<th>{h}</th>" for h in L4)}<th>vs 2025</th></tr></thead><tbody>{filas}</tbody></table>')
+    ds = []
+    if d25 is not None:
+        ds.append(f'<p class="evd"><span>vs 2025</span><b style="color:{tono(d25, 0.005)}">{sg(d25, lambda z: fk(k, z))}</b></p>')
+    if obj is not None and v26 is not None:
+        ds.append(f'<p class="evd"><span>vs objetivo {f0(obj)}</span><b style="color:{tono(v26 - obj, 0.005)}">{sg(v26 - obj)}</b></p>')
+    hist = " · ".join(f"{lb} <b>{fk(k, x)}</b>" for lb, x in [("2024", v24), ("2025", v25), ("Últ. año", vu)])
+    return (f'<div class="ev{" big" if big else ""}{" cp" if compact else ""}" style="border-left-color:{col}"><p class="evt">{E(tit)}</p>'
+            f'<div class="evm"><p class="evv"><span>2026</span>{fk(k, v26)}</p><div class="evds">{"".join(ds)}</div></div>'
+            f'<p class="evh">{hist}</p></div>')
 
 
 # Salud de Marca por categorías (2026 y último año) + total
@@ -458,7 +450,7 @@ for c, label in CATS:
     slides.append((f"{c}-kpis", content(f"{c}-kpis", label, f"{label} · Salud de Marca y sus componentes",
         "Drean · Top of Mind, Share of Mind, Intención de compra y Poder de marca · %",
         svg_bars([l for _, l in DIMS], [{"name": n, "values": [serie(c, "Drean", k)[i] for k, _ in DIMS], "color": col} for i, (n, col) in enumerate(zip(L4, C4))], fmt=fx),
-        evo("Salud de Marca", serie(c, "Drean", "salud"), col=NAVY, big=True) + comp_tabla(c))))
+        evo("Salud de Marca", serie(c, "Drean", "salud"), col=NAVY, big=True) + "".join(evo(l, serie(c, "Drean", k), k=k, compact=True) for k, l in DIMS))))
 
     # 2 · Salud de Marca por marca
     con = sorted([m for m in marcas if val(c, m, S26, "salud") is not None], key=lambda m: -val(c, m, S26, "salud"))
@@ -533,6 +525,32 @@ CSS = f"""
 .apo {{ display:flex; align-items:baseline; gap:14px; background:#F3F5FA; border-radius:12px; padding:12px 16px; margin-top:14px; font-size:20px; color:#5B6385; }}
 .apo b {{ font-size:28px; color:{NAVY}; margin-right:22px; }}
 .apn {{ font-size:20px; color:#3D4466; margin:14px 0 0; line-height:1.4; }}
+.ev {{ background:#F3F5FA; border-radius:16px; border-left:8px solid {TEAL}; padding:14px 22px; }}
+.ev .evt {{ font-size:18px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:#5B6385; margin:0; }}
+.ev .evm {{ display:flex; align-items:center; gap:22px; margin:4px 0 6px; }}
+.ev .evv {{ font-family:Fraunces, Georgia, serif; font-size:52px; color:{NAVY}; margin:0; line-height:1; display:flex; align-items:baseline; gap:10px; }}
+.ev .evv span {{ font-family:Inter, Arial, sans-serif; font-size:16px; color:#8A91AE; font-weight:600; }}
+.ev .evds {{ flex:1; }}
+.ev .evd {{ display:flex; justify-content:space-between; align-items:baseline; font-size:19px; color:#5B6385; margin:0; padding:3px 0; }}
+.ev .evd + .evd {{ border-top:1px solid #DDE1EC; }}
+.ev .evd b {{ font-size:26px; font-weight:800; }}
+.ev .evh {{ font-size:18px; color:#5B6385; margin:0; padding-top:6px; border-top:1px solid #DDE1EC; }}
+.ev .evh b {{ color:#3D4466; font-weight:700; }}
+.ev.big {{ background:{NOCHE}; }}
+.ev.big .evt {{ color:{ORO2}; }}
+.ev.big .evv {{ color:#fff; font-size:60px; }}
+.ev.big .evv span, .ev.big .evd, .ev.big .evh {{ color:#9AA6C4; }}
+.ev.big .evh, .ev.big .evd + .evd {{ border-top-color:#2B3B58; }}
+.ev.big .evh b {{ color:#C9D2EC; }}
+.ev.big .evd b[style*="a12d2d"] {{ color:#F2A7A7 !important; }}
+.ev.big .evd b[style*="1f6b45"] {{ color:#8FD6AE !important; }}
+.ev.cp {{ padding:8px 20px; }}
+.ev.cp .evm {{ margin:0; }}
+.ev.cp .evv {{ font-size:36px; }}
+.ev.cp .evv span {{ display:none; }}
+.ev.cp .evt {{ font-size:15px; }}
+.ev.cp .evh {{ font-size:16px; padding-top:4px; }}
+.cards:has(.ev) {{ gap:12px; }}
 .m2band {{ margin-top:28px; background:{NOCHE}; border-radius:22px; padding:26px 36px; display:flex; align-items:center; gap:18px; color:#fff; font-size:27px; white-space:nowrap; }}
 .m2bl {{ font-family:Fraunces, Georgia, serif; font-size:32px; }}
 .m2be, .m2bp {{ color:#9AA6C4; }}
@@ -568,24 +586,6 @@ CSS = f"""
 .m2w em {{ font-style:normal; color:#9AA1BD; margin-right:12px; }}
 .m2w b {{ background:{NAVY}; color:#fff; border-radius:999px; padding:3px 14px; font-size:19px; min-width:44px; text-align:center; }}
 
-.ev {{ background:#F3F5FA; border-radius:18px; border-left:10px solid {TEAL}; padding:12px 22px 10px; }}
-.ev .evt {{ font-size:19px; font-weight:700; text-transform:uppercase; letter-spacing:2px; color:#5B6385; margin:0 0 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }}
-.ev .evr {{ display:flex; }}
-.ev .evr div {{ flex:1; text-align:center; border-right:1px solid #DDE1EC; }}
-.ev .evr div:last-child {{ border-right:none; }}
-.ev .evr span {{ display:block; font-size:16px; color:#8A91AE; }}
-.ev .evr b {{ display:block; font-size:26px; color:#4A5277; font-weight:600; }}
-.ev .evr .cur b {{ font-family:Fraunces, Georgia, serif; color:{NAVY}; font-size:34px; font-weight:800; }}
-.ev .evr .u b {{ color:#9AA1BD; font-weight:400; font-size:22px; }}
-.ev .evd {{ font-size:19px; color:#3D4466; margin:6px 0 0; text-align:center; }}
-.ev.big {{ background:{NOCHE}; color:#fff; }}
-.ev.big .evt {{ color:{ORO2}; }}
-.ev.big .evr div {{ border-right-color:#2B3B58; }}
-.ev.big .evr span {{ color:#9AA6C4; }}
-.ev.big .evr b {{ color:#C9D2EC; }}
-.ev.big .evr .cur b {{ color:#fff; font-size:42px; }}
-.ev.big .evd {{ color:#C9D2EC; }}
-.cards:has(.ev) {{ gap:14px; }}
 .ctb, .cal, .hx4 {{ border-collapse:collapse; width:100%; font-size:21px; color:#3D4466; }}
 .ctb th, .ctb td, .cal th, .cal td {{ text-align:center; padding:7px 6px; border-bottom:1px solid #DDE1EC; }}
 .ctb th:first-child, .cal th:first-child {{ text-align:left; font-weight:600; }}
