@@ -378,19 +378,20 @@ def fk(k, x):
 
 
 def evo(tit, vals, k="salud", obj=None, col=None, big=False, compact=False):
-    """Card: 2026 grande + desvíos (vs 2025, vs objetivo) + historia 2024 · 2025 · último año en una línea."""
+    """Card: 2026 · desvío vs 2025 (· vs objetivo) · último año, cada dato con su rótulo arriba."""
     v24, v25, v26, vu = vals
     d25 = v26 - v25 if v26 is not None and v25 is not None else None
     col = col or (tono(d25, 0.005) if d25 is not None else GRIS)
-    ds = []
+    cls = lambda d: "neg" if d < -0.005 else "pos" if d > 0.005 else ""
+    cols = [("2026", f'<p class="evn">{fk(k, v26)}</p>')]
     if d25 is not None:
-        ds.append(f'<div class="evd"><p>vs 2025</p><p class="evx {"neg" if d25 < -0.005 else "pos" if d25 > 0.005 else ""}">{sg(d25, lambda z: fk(k, z))}</p></div>')
+        cols.append(("vs 2025", f'<p class="evx {cls(d25)}">{sg(d25, lambda z: fk(k, z))}</p>'))
     if obj is not None and v26 is not None:
-        ds.append(f'<div class="evd"><p>vs objetivo {f0(obj)}</p><p class="evx {"neg" if v26 < obj else "pos"}">{sg(v26 - obj)}</p></div>')
-    hist = " · ".join(f"{lb} <b>{fk(k, x)}</b>" for lb, x in [("2024", v24), ("2025", v25), ("Últ. año", vu)])
+        cols.append((f"vs objetivo {f0(obj)}", f'<p class="evx {cls(v26 - obj)}">{sg(v26 - obj)}</p>'))
+    cols.append(("Último año", f'<p class="evu">{fk(k, vu)}</p>'))
+    celdas = "".join(f'<div class="evc"><p class="evl">{lb}</p>{v}</div>' for lb, v in cols)
     return (f'<div class="ev{" big" if big else ""}{" cp" if compact else ""}" style="border-left-color:{col}"><p class="evt">{E(tit)}</p>'
-            f'<div class="evm"><div class="evv"><p class="evy">2026</p><p class="evn">{fk(k, v26)}</p></div><div class="evds">{"".join(ds)}</div></div>'
-            f'<p class="evh">{hist}</p></div>')
+            f'<div class="evr3">{celdas}</div></div>')
 
 
 # Salud de Marca por categorías (2026 y último año) + total
@@ -446,9 +447,9 @@ slides.append(("ventaja", content("ventaja", "Tendencia", "Compradores del últi
     "Salud de Marca: compradores del último año menos muestra total, 2026 · puntos",
     svg_bars([l for _, l in CATS], [{"name": "Drean", "values": gd_dr, "color": NAVY}, {"name": "Promedio competencia", "short": "Competencia", "values": gd_cp, "color": GRIS}], fmt=sg),
     [(f'<div class="ev" style="border-left-color:{tono(gd_dr[i] - gd_cp[i])}"><p class="evt">{E(l)}</p>'
-      f'<div class="evm"><div class="evv"><p class="evy">Drean</p><p class="evn">{sg(gd_dr[i])}</p></div><div class="evds">'
-      f'<div class="evd"><p>Promedio competencia</p><p class="evx">{sg(gd_cp[i])}</p></div></div></div>'
-      f'<p class="evh">{E({"lav": f"La que más mejora después de Drean: {[m for m, _ in gaps["lav"] if m != "Drean"][0]}.", "ref": "Sin diferencia frente al total de la muestra.", "coc": "La mayor diferencia del estudio: Top of Mind 13% vs 6%, significativa."}[c])}</p></div>')
+      f'<div class="evr3"><div class="evc"><p class="evl">Drean</p><p class="evn">{sg(gd_dr[i])}</p></div>'
+      f'<div class="evc"><p class="evl">Promedio competencia</p><p class="evu">{sg(gd_cp[i])}</p></div></div>'
+      f'<p class="evnote">{E({"lav": f"La que más mejora después de Drean: {[m for m, _ in gaps["lav"] if m != "Drean"][0]}.", "ref": "Sin diferencia frente al total de la muestra.", "coc": "La mayor diferencia del estudio: Top of Mind 13% vs 6%, significativa."}[c])}</p></div>')
      for i, (c, l) in enumerate(CATS)])))
 
 for c, label in CATS:
@@ -562,30 +563,31 @@ p, h1, h2, h3, ul {{ margin:0; }}
 .apo p.apn {{ font-size:19px; color:#3D4466; margin-left:auto; }}
 .ev {{ background:#F3F5FA; border-radius:16px; border-left:8px solid {TEAL}; padding:14px 22px; }}
 .ev p.evt {{ font-size:18px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:#5B6385; margin:0; }}
-.ev .evm {{ display:flex; align-items:center; gap:22px; margin:4px 0 6px; }}
-.ev .evv {{ display:flex; align-items:baseline; gap:10px; }}
-.ev p.evy {{ font-size:16px; color:#8A91AE; font-weight:600; }}
-.ev p.evn {{ font-family:Fraunces, Georgia, serif; font-size:52px; color:{NAVY}; line-height:1; }}
-.ev .evds {{ flex:1; }}
-.ev .evd {{ display:flex; justify-content:space-between; align-items:baseline; padding:3px 0; }}
-.ev .evd p {{ font-size:19px; color:#5B6385; }}
-.ev .evd p.evx {{ font-size:26px; font-weight:800; color:{AMBAR}; }}
-.ev .evd p.evx.pos {{ color:{VERDE}; }}
-.ev .evd p.evx.neg {{ color:{ROJO}; }}
-.ev p.evh {{ font-size:18px; color:#5B6385; padding-top:6px; border-top:1px solid #DDE1EC; }}
+.ev .evr3 {{ display:flex; align-items:flex-start; margin-top:4px; }}
+.ev .evc {{ flex:1; border-left:1px solid #DDE1EC; padding-left:14px; }}
+.ev .evc:first-child {{ border-left:none; padding-left:0; }}
+.ev p.evl {{ font-size:15px; color:#8A91AE; font-weight:600; text-transform:uppercase; letter-spacing:1px; white-space:nowrap; }}
+.ev p.evn {{ font-family:Fraunces, Georgia, serif; font-size:46px; color:{NAVY}; line-height:1.05; }}
+.ev p.evx {{ font-size:30px; font-weight:800; color:{AMBAR}; line-height:1.3; }}
+.ev p.evx.pos {{ color:{VERDE}; }}
+.ev p.evx.neg {{ color:{ROJO}; }}
+.ev p.evu {{ font-size:28px; color:#8A91AE; line-height:1.3; }}
+.ev p.evnote {{ font-size:18px; color:#5B6385; margin-top:6px; padding-top:6px; border-top:1px solid #DDE1EC; }}
 .ev.big {{ background:{NOCHE}; }}
 .ev.big p.evt {{ color:{ORO2}; }}
-.ev.big p.evn {{ color:#fff; font-size:60px; }}
-.ev.big p.evy, .ev.big .evd p, .ev.big p.evh {{ color:#9AA6C4; }}
-.ev.big p.evh {{ border-top-color:#2B3B58; }}
-.ev.big .evd p.evx.neg {{ color:#F2A7A7; }}
-.ev.big .evd p.evx.pos {{ color:#8FD6AE; }}
-.ev.cp {{ padding:8px 20px; }}
-.ev.cp .evm {{ margin:0; }}
-.ev.cp p.evn {{ font-size:36px; }}
-.ev.cp p.evy {{ font-size:14px; }}
-.ev.cp p.evt {{ font-size:15px; }}
-.ev.cp p.evh {{ font-size:16px; padding-top:4px; }}
+.ev.big p.evn {{ color:#fff; font-size:54px; }}
+.ev.big p.evl {{ color:#9AA6C4; }}
+.ev.big .evc {{ border-left-color:#2B3B58; }}
+.ev.big p.evu {{ color:#C9D2EC; }}
+.ev.big p.evx.neg {{ color:#FFB3B3; }}
+.ev.big p.evx.pos {{ color:#9FE3BD; }}
+.ev.cp {{ padding:10px 20px; display:flex; align-items:center; gap:16px; }}
+.ev.cp p.evt {{ width:160px; font-size:17px; line-height:1.25; }}
+.ev.cp .evr3 {{ flex:1; margin-top:0; }}
+.ev.cp p.evl {{ font-size:13px; letter-spacing:0; }}
+.ev.cp p.evn {{ font-size:38px; }}
+.ev.cp p.evx {{ font-size:26px; }}
+.ev.cp p.evu {{ font-size:24px; }}
 .m2band {{ margin-top:24px; background:{NOCHE}; border-radius:22px; padding:24px 36px; display:flex; align-items:baseline; gap:18px; }}
 .m2band p {{ color:#fff; font-size:27px; font-weight:600; white-space:nowrap; }}
 .m2band p.m2bl {{ font-family:Fraunces, Georgia, serif; font-size:32px; font-weight:400; }}
