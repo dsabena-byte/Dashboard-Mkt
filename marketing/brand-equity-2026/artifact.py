@@ -340,7 +340,7 @@ for c, l in CATS:
     ds = sm_raw(b) - sm_raw(a)
     partes = " · ".join(f'{n} {bnum(b[k]-a[k])}' for k, n in [("tom", "TOM"), ("som", "SOM"), ("int", "Intención"), ("poder", "Poder")])
     tk += (f'<div class="tk3w">{ICON[c]}<div class="tk3 {"up" if ds > 0 else "dn"}"><p class="tk3-h">{l}</p>'
-           f'<div class="tkm"><p class="tkn" style="color:{VD if ds > 0 else RJ}">{sg(ds)}</p><p class="tkl">pts vs 2025</p></div><p class="tks">{partes}</p></div></div>')
+           f'<div class="tkm"><p class="tkn" style="color:{VD if ds > 0 else RJ}">{sg(ds)}</p><p class="tkl">Salud de Marca vs 2025</p></div><p class="tks">Por indicador: {partes}</p></div></div>')
 slides.append(("resultado", f'''<section id="resultado" class="s bts">
 <p class="eyebrow">Resultado general</p><h2 class="t">Evolución Salud de Marca</h2>
 <div class="axg axbt bt2">{"".join(cells)}</div>
