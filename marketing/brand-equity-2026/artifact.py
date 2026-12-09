@@ -295,72 +295,63 @@ slides.append(("muestra", f"""<section id="muestra" class="light">
 # Drean total: barras apiladas con el aporte de cada categoría
 v = {c: sm_serie(c) for c, _ in CATS}
 vu = {c: smu(c) for c, _ in CATS}
-# Resultado general nov-26: tabla por año (formato del Plan de Mkt) + una tarjeta por categoría
-def grupo(tit, vals, salud, total, peso, cls="", ref=None):
-    """vals[c][k]; ref[c][k] colorea la celda (verde ≥ ref, rojo < ref)."""
-    filas = []
-    for k, _ in DIMS + [("salud", "")]:
-        tds = ""
-        for c, _ in CATS:
-            x = salud[c] if k == "salud" else vals[c][k]
-            col = ""
-            if ref is not None:
-                r = ref[1][c] if k == "salud" else ref[0][c][k]
-                col = f' style="color:{VERDE if x > r else ROJO if x < r else TINTA}"'
-            fmt = (lambda z: f1(z)) if (k in ("poder", "salud")) else fx
-            tds += f"<td{col}{' class="dim"' if cls == 'gu' else ''}>{fmt(x)}</td>"
-        filas.append(tds)
-    return {"tit": tit, "cls": cls, "filas": filas, "total": total, "peso": peso}
-
-
-g25 = grupo("2025", {c: D[c]["Drean"][S25] for c, _ in CATS}, {c: v[c][2] for c, _ in CATS}, GLOBAL[2], D["pesos"][S25])
-v25 = ({c: D[c]["Drean"][S25] for c, _ in CATS}, {c: v[c][2] for c, _ in CATS})
-v26 = ({c: D[c]["Drean"][S26] for c, _ in CATS}, {c: v[c][3] for c, _ in CATS})
-g26 = grupo("2026", *v26, GLOBAL[3], D["pesos"][S26], "g26", v25)
-gob = {"tit": "Objetivo 2026", "cls": "gob", "solo": True, "total": GOB}
-gu1 = grupo("Compradores 1 año", {c: U[c]["Drean"] for c, _ in CATS}, vu, GU, D["pesos"][S26], "gu")
-GR = [g25, g26, gob, gu1]
-nom = [l for _, l in DIMS] + ["Salud de marca"]
-thead = ('<tr><th></th>' + "".join(f'<th colspan="{1 if g.get("solo") else 4}" class="gt {g["cls"]}">{E(g["tit"])}</th>' for g in GR) + "</tr>"
-         + '<tr class="sh"><th class="kl">KPI</th>' + "".join("<th>Salud de marca</th>" if g.get("solo") else "<th>Lavado</th><th>Refri</th><th>Cocción</th><th>Salud de marca</th>" for g in GR) + "</tr>")
-tbody = ""
-for i, n in enumerate(nom):
-    tbody += f'<tr class="{"rs" if i == 4 else ""}"><th class="kl">{E(n)}</th>'
-    for g in GR:
-        if g.get("solo"):
-            if i == 0:
-                tbody += f'<td rowspan="5" class="tot {g["cls"]}">{f1(g["total"])}</td>'
-            continue
-        tbody += g["filas"][i]
-        if i == 0:
-            tbody += f'<td rowspan="5" class="tot {g["cls"]}">{f1(g["total"])}</td>'
-    tbody += "</tr>"
-tbody += '<tr class="pw"><th class="kl">Peso x categoría</th>' + "".join(
-    "<td>—</td>" if g.get("solo") else "".join(f"<td>{round(g['peso'][c]*100)}%</td>" for c, _ in CATS) + "<td>100%</td>" for g in GR) + "</tr>"
-
-
-def cat_card(c, label):
-    dr = D[c]["Drean"]
-    dd = {k: dr[S26][k] - dr[S25][k] for k, _ in DIMS}
-    ds = v[c][3] - v[c][2]
-    col = tono(ds)
-    partes = ", ".join(f"{sg(dd[k], fx)} {a}" for k, a in [("tom", "TOM"), ("som", "SOM"), ("int", "intención"), ("poder", "poder")])
-    sube = [l.lower() for k, l in DIMS if dd[k] > 0]
-    obj = (f"Sube en {', '.join(sube)}" if sube else "Baja en los 4 indicadores") + f"; compradores 1 año {f1(vu[c])}"
-    return (f'<div class="rc" style="border-top-color:{col}"><h3>{E(label)}</h3>'
-            f'<p><b style="color:{col}">{sg(ds)} pts vs 2025</b> ({f1(v[c][2])} → {f1(v[c][3])}): {E(partes)}. {E(obj)}.</p></div>')
-
-
-slides.append(("resultado", f'''<section id="resultado" class="light">
-<p class="eyebrow">Resultado · Brand Tracking noviembre 2026</p>
-<h2>Salud de Marca 2026</h2>
-<table class="rt"><thead>{thead}</thead><tbody>{tbody}</tbody></table>
-<p class="rn">2026: <span style="color:{VERDE}">verde</span> / <span style="color:{ROJO}">rojo</span> = sube / baja vs 2025. Compradores 1 año: solo lectura de tendencia. El objetivo es solo para el total de marca. Salud de marca = promedio de los 4 indicadores de cada categoría; el total pondera las categorías por su peso.</p>
-<div class="rcs">{"".join(cat_card(c, l) for c, l in CATS)}</div>
+# Resultado general: mismo diseño que la slide "Evolución Salud de Marca" del deck Plan de Mkt 2026-2027
+ICON = {
+    "lav": '<svg viewBox="0 0 48 48" width="44" height="44" aria-label="Lavarropas" fill="none" stroke="#0B1E6E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="5" width="30" height="38" rx="4"/><line x1="9" y1="13" x2="39" y2="13"/><circle cx="15" cy="9" r="1.2"/><circle cx="20" cy="9" r="1.2"/><circle cx="24" cy="28" r="9"/><path d="M18.5 29c2-2 4 2 6 0s4-2 5 0"/></svg>',
+    "ref": '<svg viewBox="0 0 48 48" width="44" height="44" aria-label="Heladera" fill="none" stroke="#0B1E6E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="3" width="24" height="42" rx="3.5"/><line x1="12" y1="19" x2="36" y2="19"/><line x1="16" y1="9" x2="16" y2="14"/><line x1="16" y1="24" x2="16" y2="31"/></svg>',
+    "coc": '<svg viewBox="0 0 48 48" width="44" height="44" aria-label="Cocina" fill="none" stroke="#0B1E6E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="7" width="32" height="36" rx="3.5"/><circle cx="16" cy="13" r="2.4"/><circle cx="24" cy="13" r="2.4"/><circle cx="32" cy="13" r="2.4"/><line x1="8" y1="19" x2="40" y2="19"/><rect x="13" y="24" width="22" height="14" rx="2"/><line x1="17" y1="28" x2="31" y2="28"/></svg>',
+}
+pc = lambda x: f"{x:.1f}".replace(".", ",") + "%"
+OLAS3 = [("2024", W[1]), ("2025", W[2]), ("2026", W[3])]
+cells = ['<div class="ax0"></div>']
+for i, (yl, w) in enumerate(OLAS3):
+    c0 = 3 + i * 5
+    cells.append(f'<div class="axy" style="grid-column:{c0} / {c0+4};grid-row:1"><p>{yl}</p></div>')
+    for j, h in enumerate(["Lavado", "Refri", "Cocción", "Salud de marca"]):
+        cells.append(f'<div class="axh{" axsm" if j == 3 else ""}" style="grid-column:{c0+j};grid-row:2"><p>{h}</p></div>')
+cells.append('<div class="axh axk" style="grid-column:1;grid-row:2"><p>KPI</p></div>')
+filas = [(k, l) for k, l in [("tom", "Top of mind"), ("som", "Share of mind"), ("int", "Intención de compra"), ("poder", "Poder de marca")]] + [("salud", "Salud de marca")]
+for r, (k, l) in enumerate(filas):
+    row = 3 + r
+    cells.append(f'<div class="axc axk{" axr" if k == "salud" else ""}" style="grid-column:1;grid-row:{row}"><p>{l}</p></div>')
+    for i, (yl, w) in enumerate(OLAS3):
+        for j, (c, _) in enumerate(CATS):
+            val = sm_raw(D[c]["Drean"][w]) if k == "salud" else D[c]["Drean"][w][k]
+            cl = ""
+            if i > 0:  # color vs el año anterior (2024 sin color: no se compara contra 2023)
+                pw = OLAS3[i - 1][1]
+                pv = sm_raw(D[c]["Drean"][pw]) if k == "salud" else D[c]["Drean"][pw][k]
+                cl = " up" if round(val, 2) > round(pv, 2) else " dn" if round(val, 2) < round(pv, 2) else ""
+            txt = f1(val) + "%" if k == "salud" else pc(val)
+            cells.append(f'<div class="axc{" axr" if k == "salud" else ""}{cl}" style="grid-column:{3+i*5+j};grid-row:{row}"><p>{txt}</p></div>')
+for i, (yl, w) in enumerate(OLAS3):
+    cells.append(f'<div class="axt" style="grid-column:{3+i*5+3};grid-row:3 / 8"><p>{f1(GLOBAL[W.index(w)])}%</p></div>')
+cells.append('<div class="axy ax26" style="grid-column:18;grid-row:1"><p>2026</p></div><div class="axh axsm" style="grid-column:18;grid-row:2"><p>Objetivo</p></div>'
+             f'<div class="axt ax26t" style="grid-column:18;grid-row:3 / 8"><p>{f0(GOB)}%</p></div>')
+pesos_html = "".join('<table class="btw"><tr>' + "".join(f'<td style="width:100px;text-align:center">{pc(D["pesos"][w][c]*100)}</td>' for c, _ in CATS)
+                     + '<td style="width:112px;text-align:center">100%</td></tr></table>' for _, w in OLAS3)
+VD, RJ = "#1f6b45", "#a12d2d"
+def bnum(x, f=lambda z: f1(z)):
+    return f'<b style="color:{VD if x > 0 else RJ if x < 0 else TINTA}">{sg(x, f)}</b>'
+tk = ""
+for c, l in CATS:
+    a, b = D[c]["Drean"][S25], D[c]["Drean"][S26]
+    ds = sm_raw(b) - sm_raw(a)
+    dd = {k: b[k] - a[k] for k, _ in DIMS}
+    partes = f'{bnum(dd["tom"])} TOM, {bnum(dd["som"])} SOM, {bnum(dd["int"])} intención de compra y {bnum(dd["poder"])} poder de marca'
+    tk += (f'<div class="tk3w">{ICON[c]}<div class="tk3 {"up" if ds > 0 else "dn"}"><p class="tk3-h">{l}</p>'
+           f'<p>{bnum(ds)} pts de salud de marca vs 2025: {partes}.</p></div></div>')
+slides.append(("resultado", f'''<section id="resultado" class="s bts">
+<p class="kick">RESULTADO · BRAND TRACKING NOVIEMBRE 2026</p><h2 class="t">Evolución <i>Salud de Marca</i></h2>
+<div class="axg axbt bt2">{"".join(cells)}</div>
+<div class="btwr"><p class="btwl" style="width:240px">Peso x categoría</p>{pesos_html}</div>
+<div class="row" style="gap:28px;margin-top:16px">{tk}</div>
 <img class="logo-n" src="{LOGO_N}" alt="Drean">
-<p class="foot">Fuente: Kantar Brand Tracking nov-25 y nov-26 · objetivo de marca 2026 = 34 (Kantar) · compradores 1 año = corte de nov-26</p>
+<p class="pn">2</p>
 </section>
 '''))
+
+
 
 lect = {"Nov 25": lambda c: v[c][2], "Nov 26": lambda c: v[c][3], "Objetivo 26": lambda c: 0}
 pesos_de = {"Nov 25": W[2]}
@@ -621,6 +612,49 @@ table.hx {{ width:100%; border-collapse:separate; border-spacing:0 6px; font-siz
 .rc p {{ font-size:21px; color:#3D4466; margin:6px 0 0; line-height:1.35; }}
 .hxn {{ font-size:20px; color:#5B6385; margin:12px 0 0; }}
 .hxn span {{ display:inline-block; width:22px; height:22px; border-radius:5px; vertical-align:-4px; margin:0 8px 0 20px; border:1px solid #D5D9E6; }}
+
+/* Slide "resultado" = diseño de "Evolución Salud de Marca" del deck Plan de Mkt 2026-2027 */
+section.bts {{ background:#FFFFFF; color:#0B1E6E; padding:100px 128px 120px; display:flex; flex-direction:column; gap:30px; }}
+.bts .kick {{ font-size:24px; letter-spacing:4px; font-weight:600; color:#B08D5E; margin:0; }}
+.bts .t {{ font-family:Fraunces, Georgia, serif; font-size:68px; font-weight:400; line-height:1.06; color:#0B1E6E; margin:0; }}
+.bts .t i {{ color:#2348B8; }}
+.bts p {{ margin:0; }}
+.bts .axg {{ display:grid; width:1664px; }}
+.bts .axbt {{ grid-template-columns:240px 16px 100px 100px 100px 112px 16px 100px 100px 100px 112px 16px 100px 100px 100px 112px 16px 124px; }}
+.bts .axy {{ background:#0B1E6E; border-radius:12px 12px 0 0; padding:8px; }}
+.bts .axy p {{ font-size:26px; font-weight:700; color:#fff; text-align:center; }}
+.bts .ax26 {{ background:#8A6A3C; }}
+.bts .axh {{ background:#E9EEF8; padding:10px 4px; }}
+.bts .axh p {{ color:#0B1E6E; font-size:16px; font-weight:700; text-align:center; }}
+.bts .axh.axsm {{ background:#D3DDF5; }}
+.bts .axh.axk {{ background:none; }}
+.bts .axh.axk p {{ color:#4A5568; text-align:left; padding-left:10px; }}
+.bts .axc {{ padding:11px 4px; border-bottom:1px solid #E1E5EE; }}
+.bts .axc p {{ font-size:19px; color:#0B1E6E; text-align:center; font-variant-numeric:tabular-nums; }}
+.bts .axc.axk p {{ text-align:left; font-weight:600; padding-left:10px; white-space:nowrap; font-size:20px; }}
+.bts .axc.axr {{ background:#F3F5FA; }}
+.bts .axc.axr p {{ font-weight:700; color:#0B1E6E; }}
+.bts .axc.up p {{ color:#1f6b45; }}
+.bts .axc.dn p {{ color:#a12d2d; }}
+.bts .axc.axr.up p, .bts .axc.axr.dn p {{ font-weight:700; }}
+.bts .axt {{ background:#D3DDF5; display:flex; align-items:center; justify-content:center; }}
+.bts .axt p {{ font-family:Fraunces, Georgia, serif; font-size:30px; letter-spacing:-0.5px; color:#0B1E6E; }}
+.bts .ax26t {{ background:#F3ECE1; }}
+.bts .ax26t p {{ color:#8A6A3C; }}
+.bts .btwr {{ display:flex; align-items:center; gap:16px; width:1664px; margin-top:-16px; }}
+.bts .btwl {{ flex:none; box-sizing:border-box; padding-right:8px; text-align:right; font-size:20px; font-weight:700; color:#0B1E6E; white-space:nowrap; }}
+.bts .btw {{ width:412px; flex:none; font-size:20px; font-weight:600; color:#0B1E6E; font-variant-numeric:tabular-nums; border-collapse:collapse; }}
+.bts .btw tr {{ background:#E9EEF8; }}
+.bts .btw td {{ padding:8px 4px; }}
+.bts .row {{ display:flex; }}
+.bts .tk3w {{ flex:1; display:flex; flex-direction:column; gap:6px; }}
+.bts .tk3 {{ background:#F3F5FA; border-radius:14px; padding:12px 18px; border-top:5px solid #C9A97E; display:flex; flex-direction:column; gap:6px; }}
+.bts .tk3.up {{ border-top-color:#1f6b45; }}
+.bts .tk3.dn {{ border-top-color:#a12d2d; }}
+.bts .tk3 .tk3-h {{ font-size:24px; font-weight:700; color:#0B1E6E; }}
+.bts .tk3 p {{ font-size:24px; line-height:1.35; color:#4A5568; }}
+.bts .pn {{ position:absolute; right:128px; bottom:36px; font-size:24px; color:#6B7280; }}
+.bts .logo-n {{ right:128px; }}
 """
 
 os.makedirs(os.path.join(OUT, "project/slides"), exist_ok=True)
@@ -636,7 +670,7 @@ deck = {"v": 5, "createdOnFiles": {"v": 1, "at": "2026-12-09T11:29:03Z"}, "lists
                      "t": {"description": "Drean total", "start": "general"}, "lav": {"description": "Lavado", "start": "lav-sep"},
                      "ref": {"description": "Refrigeración", "start": "ref-sep"}, "coc": {"description": "Cocción", "start": "coc-sep"}, "ten": {"description": "Tendencia", "start": "ventaja"},
                      "fin": {"description": "Conclusiones", "start": "fin"}},
-        "faces": {"montserrat": {"family": "Montserrat", "href": "https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap"},
+        "faces": {"fraunces": {"family": "Fraunces", "href": "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&display=swap"}, "montserrat": {"family": "Montserrat", "href": "https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap"},
                   "inter": {"family": "Inter", "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"}},
         "designSystems": []}
 json.dump(deck, open(os.path.join(OUT, "project/deck.json"), "w"), ensure_ascii=False)
