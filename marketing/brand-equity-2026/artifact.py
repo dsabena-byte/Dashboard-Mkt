@@ -138,7 +138,7 @@ def svg_bars(cats, series, w=1060, h=600, fmt=f1, legend=True, zero_line=False):
                 d = s["delta"][ci]
                 up = d > 0.005
                 fill, ink = ("#DFF3E8", VERDE) if up else ("#FBE3E5", ROJO) if d < -0.005 else ("#F3ECE1", AMBAR)
-                py = top + 6 if bot - top >= 34 else ly - fs - 26  # dentro de la barra si entra
+                py = (top + bot) / 2 - 11 if bot - top >= 34 else ly - fs - 26  # en el medio de la barra si entra
                 out.append(f'<rect x="{x-3:.1f}" y="{py:.1f}" width="{bw+6:.1f}" height="22" rx="11" fill="{fill}"/>')
                 out.append(f'<text x="{x+bw/2:.1f}" y="{py+16:.1f}" text-anchor="middle" font-size="14" font-weight="800" fill="{ink}">{"▲" if up else "▼" if d < -0.005 else "="}{E(f1(abs(d)))}</text>')
             if multi:
