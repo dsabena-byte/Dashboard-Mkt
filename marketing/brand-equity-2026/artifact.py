@@ -524,12 +524,12 @@ def apt_html():
     mx = min(CATS, key=lambda t: apo[t[0]][2] - apo[t[0]][1])
     mn = max(CATS, key=lambda t: apo[t[0]][2] - apo[t[0]][1])
     ej = "".join(f'<p class="gc gl">{E(l)}</p><p class="gc">{f1(sm_raw(D[c]["Drean"][W[3]]))}</p><p class="gc">× {round(D["pesos"][W[3]][c]*100)}%</p><p class="gc g26">{f1(apo[c][2])}</p>' for c, l in CATS)
-    return (f'<p class="aph aph1">Cómo se calculan los puntos · 2026</p>'
+    return (f'<div class="apb"><p class="aph aph1">Cómo se calculan los puntos · 2026</p>'
             f'<p class="apt1">Puntos = Salud de Marca de la categoría × su peso · la suma da la Salud de Marca Drean</p>'
             f'<div class="gt apcg"><p class="gh gl">Categoría</p><p class="gh">Salud de Marca</p><p class="gh">Peso</p><p class="gh">Puntos</p>'
-            f'{ej}<p class="gc gl gtt">Salud de Marca Drean</p><p class="gc gtt"></p><p class="gc gtt">100%</p><p class="gc gtt">{f1(GLOBAL[3])}</p></div>'
-            f'<p class="aph">Evolución del aporte por categoría</p>'
-            f'<div class="gt apg"><p class="gh gl">Categoría</p>' + "".join(f'<p class="gh">{h}</p>' for h in ["2024", "2025", "2026", "vs 2025"]) + rows + '</div>'
+            f'{ej}<p class="gc gl gtt">Salud de Marca Drean</p><p class="gc gtt"></p><p class="gc gtt">100%</p><p class="gc gtt">{f1(GLOBAL[3])}</p></div></div>'
+            f'<div class="apb"><p class="aph">Evolución del aporte por categoría</p>'
+            f'<div class="gt apg"><p class="gh gl">Categoría</p>' + "".join(f'<p class="gh">{h}</p>' for h in ["2024", "2025", "2026", "vs 2025"]) + rows + '</div></div>'
             )
 
 
@@ -815,8 +815,12 @@ section.ct-slide, section#metodo {{ display:flex; flex-direction:column; }}
 #metodo .m2sm {{ font-size:18px; }}
 #metodo .m2w {{ padding:13px 0; }}
 #metodo .m2w p.m2wl, #metodo .m2w p.m2wp {{ font-size:21px; }}
-.wide .cards {{ justify-content:center; gap:14px; }}
-.wide .apg p.gc, .wide .apcg p.gc {{ padding-top:13px !important; padding-bottom:13px !important; }}
+.wide .cards {{ justify-content:space-between; gap:0; }}
+.wide .cards .aph {{ margin-top:0; }}
+.wide .cards .apcg {{ margin-bottom:0; }}
+.wide .apg p.gc, .wide .apcg p.gc {{ padding-top:17px !important; padding-bottom:17px !important; }}
+.wide .apb .aph {{ margin-bottom:8px; }}
+.wide .apb .aph.aph1 {{ margin-top:-8px; }}
 .wide .aph {{ margin-top:22px; }}
 .ct-slide .chart > .hxg {{ flex:1; width:100%; grid-template-rows:auto auto; grid-auto-rows:1fr; }}
 .ct-slide .chart > .hxg p.gc {{ display:flex; align-items:center; justify-content:center; }}
