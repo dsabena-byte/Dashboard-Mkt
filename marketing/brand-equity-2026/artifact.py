@@ -159,6 +159,64 @@ def svg_bars(cats, series, w=1060, h=600, fmt=f1, legend=True, zero_line=False):
     return "".join(out)
 
 
+PAL_M = ["#B08D5E", "#3E86C4", "#6E9B57", "#A8577D", "#C4704B", "#7A6FB5", "#5BA8A0"]
+
+
+def color_marca(m, marcas_cat):
+    """Drean siempre navy; las demás con un color fijo por marca dentro de la categoría."""
+    if m == "Drean":
+        return NAVY
+    otras = sorted(x for x in marcas_cat if x != "Drean")
+    return PAL_M[otras.index(m) % len(PAL_M)]
+
+
+def svg_mini(titulo, series, fmt, w=520, h=290):
+    """Evolución de un indicador por marca: 2024 → 2025 → 2026 y tramo punteado al último año."""
+    pad_l, pad_r, pad_t, pad_b = 52, 70, 46, 34
+    vals = [v for s in series for v in s["values"] if v is not None]
+    lo, hi = min(vals), max(vals)
+    span = max(hi - lo, 1)
+    lo, hi = max(0, lo - span * 0.12), hi + span * 0.12
+    ih, iw = h - pad_t - pad_b, w - pad_l - pad_r
+    y = lambda v: pad_t + ih * (hi - v) / (hi - lo)
+    x = lambda i: pad_l + 14 + i * (iw - 28) / 3
+    out = [f'<svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" aria-label="{E(titulo)}">',
+           f'<text x="0" y="24" font-size="22" font-weight="700" fill="{NAVY}">{E(titulo)}</text>',
+           f'<text x="{w-pad_r+8}" y="{pad_t-14}" font-size="14" fill="#8A91AE">2026</text>']
+    for i in range(4):
+        v = lo + (hi - lo) * i / 3
+        out.append(f'<line x1="{pad_l}" x2="{w-pad_r}" y1="{y(v):.1f}" y2="{y(v):.1f}" stroke="#E3E6EF"/>'
+                   f'<text x="{pad_l-8}" y="{y(v)+6:.1f}" text-anchor="end" font-size="15" fill="#8A91AE">{round(v)}</text>')
+    for i, l in enumerate(["2024", "2025", "2026", "Ú. año"]):
+        out.append(f'<text x="{x(i):.1f}" y="{h-8}" text-anchor="middle" font-size="16" fill="#5B6385">{l}</text>')
+    ends = []
+    for s in sorted(series, key=lambda s: s["name"] == "Drean"):  # Drean arriba de todo
+        dr = s["name"] == "Drean"
+        vs, col, sw = s["values"], s["color"], 5 if dr else 2.5
+        pts = [(x(i), y(v)) for i, v in enumerate(vs[:3]) if v is not None]
+        if len(pts) > 1:
+            out.append(f'<polyline points="{" ".join(f"{a:.1f},{b:.1f}" for a, b in pts)}" fill="none" stroke="{col}" stroke-width="{sw}" stroke-linejoin="round" opacity="{1 if dr else 0.9}"/>')
+        for a, b in pts:
+            out.append(f'<circle cx="{a:.1f}" cy="{b:.1f}" r="{6 if dr else 4}" fill="{col}"/>')
+        if vs[3] is not None and vs[2] is not None:
+            out.append(f'<line x1="{x(2):.1f}" y1="{y(vs[2]):.1f}" x2="{x(3):.1f}" y2="{y(vs[3]):.1f}" stroke="{col}" stroke-width="{sw-0.5}" stroke-dasharray="7 6"/>'
+                       f'<circle cx="{x(3):.1f}" cy="{y(vs[3]):.1f}" r="{6 if dr else 4.5}" fill="#FFFFFF" stroke="{col}" stroke-width="3"/>')
+        if vs[2] is not None:
+            ends.append([y(vs[2]), dr, col, vs[2]])
+    ends.sort(key=lambda e: e[0])
+    for i in range(1, len(ends)):
+        ends[i][0] = max(ends[i][0], ends[i - 1][0] + 17)
+    for yy, dr, col, v in ends:  # valor 2026 al costado de cada línea
+        out.append(f'<text x="{w-pad_r+8}" y="{yy+6:.1f}" font-size="{17 if dr else 15}" font-weight="{800 if dr else 600}" fill="{col}">{E(fmt(v))}</text>')
+    out.append("</svg>")
+    return "".join(out)
+
+
+def leyenda_marcas(con, marcas_cat):
+    return ('<div class="lgm">' + "".join(f'<p style="color:{color_marca(m, marcas_cat)}">● <b>{E(m)}</b></p>' for m in con)
+            + '<p class="lgu">— — punteado: último año</p></div>')
+
+
 def svg_lines(labels, series, w=1060, h=600):
     pad_l, pad_b, pad_t, pad_r = 64, 56, 24, 330
     vals = [v for s in series for v in s["values"] if v is not None]
@@ -565,8 +623,8 @@ for c, label in CATS:
         rs = rs.replace("mayor suba", "2ª mayor suba").replace("la que menos cae", "2ª que menos cae")
     pos = con.index("Drean") + 1
     slides.append((f"{c}-comp", content(f"{c}-comp", label, "Salud de Marca mercado",
-        f"Salud de Marca por marca, ordenadas por 2026 · Drean {pos}º de {len(con)} · puntos",
-        svg_bars(con, series_merc(con, "salud")),
+        f"Evolución de los 4 indicadores de la Salud de Marca por marca · Drean {pos}º de {len(con)} en Salud de Marca · %",
+        '<div class="mini4">' + "".join(svg_mini(l, [{"name": m, "values": serie(c, m, k), "color": color_marca(m, marcas)} for m in con], fx, h=258) for k, l in DIMS) + '</div>' + leyenda_marcas(con, marcas),
         marcas_html(c, con, "salud"), concl=concl_merc(con, "salud", "Salud de Marca"))))
 
     # 3 · Poder de marca por marca
@@ -580,7 +638,7 @@ for c, label in CATS:
         rsp = rsp.replace("mayor suba", "2ª mayor suba").replace("la que menos cae", "2ª que menos cae")
     slides.append((f"{c}-poder", content(f"{c}-poder", label, "Poder de marca mercado",
         f"Poder de marca por marca, ordenadas por 2026 · Drean {rp}º de {len(conp)} · %",
-        svg_bars(conp, series_merc(conp, "poder"), fmt=fx),
+        '<div class="mini1">' + svg_mini("Poder de marca", [{"name": m, "values": serie(c, m, "poder"), "color": color_marca(m, marcas)} for m in conp], fx, w=1060, h=560) + '</div>' + leyenda_marcas(conp, marcas),
         marcas_html(c, conp, "poder"), concl=concl_merc(conp, "poder", "Poder de marca"))))
 
     # 4 · Componentes del Poder de marca
@@ -606,7 +664,7 @@ for c, label in CATS:
              '<p class="hxs" style="background:#FBE3E5">95 o menos</p><p>debajo del promedio</p></div>')
     slides.append((f"{c}-helice", content(f"{c}-helice", label, "Componentes del Poder de marca",
         "Significativa, Diferente y Saliente · índice (100 = promedio de las marcas)",
-        tabla, "".join(evo(f"Drean · {l}", serie(c, "Drean", k), k="sig", col=NAVY) for k, l in HELICE))))
+        '<div class="mini3">' + "".join(svg_mini(l, [{"name": m, "values": serie(c, m, k), "color": color_marca(m, marcas)} for m in conh], fx, w=345, h=560) for k, l in HELICE) + '</div>' + leyenda_marcas(conh, marcas), "".join(evo(f"Drean · {l}", serie(c, "Drean", k), k="sig", col=NAVY) for k, l in HELICE))))
 
 # Cierre
 vu = {c: smu(c) for c, _ in CATS}
@@ -622,6 +680,11 @@ slides.append(("fin", '<section id="fin" class="dark">\n<img class="logo-w" src=
 CSS = f"""
 p, h1, h2, h3, ul {{ margin:0; }}
 
+.mini4 {{ display:grid; grid-template-columns:1fr 1fr; gap:14px 20px; }}
+.mini3 {{ display:flex; gap:12px; }}
+.lgm {{ display:flex; flex-wrap:wrap; gap:6px 22px; margin-top:14px; }}
+.lgm p {{ font-size:18px; }}
+.lgm p.lgu {{ color:#8A91AE; }}
 .aph {{ font-size:18px; letter-spacing:2px; text-transform:uppercase; color:{ORO}; font-weight:700; margin:16px 0 6px; }}
 .aph.aph1 {{ margin-top:0; }}
 .wide .chart {{ width:880px; }}
