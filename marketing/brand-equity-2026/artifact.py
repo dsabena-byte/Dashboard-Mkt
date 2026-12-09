@@ -202,10 +202,13 @@ def svg_mini(titulo, series, fmt, w=520, h=290):
                        f'<circle cx="{x(3):.1f}" cy="{y(vs[3]):.1f}" r="{6 if dr else 4.5}" fill="#FFFFFF" stroke="{col}" stroke-width="3"/>')
         if vs[2] is not None:
             ends.append([y(vs[2]), dr, col, vs[2]])
-    ends.sort(key=lambda e: e[0])
-    for i in range(1, len(ends)):
-        ends[i][0] = max(ends[i][0], ends[i - 1][0] + 15)
-    for yy, dr, col, v in ends:  # valor 2026 junto a su punto (a la izquierda, con halo para que se lea sobre las líneas)
+    # cada valor junto a SU punto: Drean siempre; el resto solo si no se pisa con uno ya puesto (nunca se desplaza)
+    ends.sort(key=lambda e: (not e[1], e[0]))
+    puestos = []
+    for e in ends:
+        if e[1] or all(abs(e[0] - p[0]) >= 16 for p in puestos):
+            puestos.append(e)
+    for yy, dr, col, v in puestos:  # valor 2026 junto a su punto (a la izquierda, con halo para que se lea sobre las líneas)
         out.append(f'<text x="{x(2)-10:.1f}" y="{yy+5:.1f}" text-anchor="end" font-size="{15 if dr else 13}" font-weight="{800 if dr else 600}" fill="{col}"'
                    f' stroke="#F3F5FA" stroke-width="4" paint-order="stroke">{E(fmt(v))}</text>')
     out.append("</svg>")
@@ -920,12 +923,14 @@ section.light, section.ct-slide {{ background:#FFFFFF; }}
 .def p {{ font-size:24px; color:#3D4466; margin:8px 0 0; line-height:1.35; }}
 .note {{ font-size:24px; color:#5B6385; margin:32px 0 0; }}
 .h2l {{ font-size:80px; color:#f4f1ec; }}
-.fin {{ display:flex; flex-direction:column; gap:12px; margin-top:28px; }}
+.fin {{ display:flex; flex-direction:column; gap:10px; margin-top:22px; }}
 .fin-row {{ background:#14263f; border-radius:20px; border-left:10px solid {TEAL}; padding:18px 32px; display:flex; gap:32px; align-items:center; }}
 .fin-row h3 {{ font-size:26px; color:#f4f1ec; width:250px; flex:0 0 250px; }}
 .fin-row p {{ font-size:19px; color:#B9C3E0; margin:0; line-height:1.35; }}
 .fin-row p.fin-h {{ font-size:24px; color:#FFFFFF; font-weight:600; margin-bottom:4px; }}
-#fin .eyebrow-l {{ margin-top:95px; }}
+#fin .eyebrow-l {{ margin-top:110px; margin-bottom:12px; }}
+#fin .h2l {{ font-size:64px; }}
+#fin .fin-row {{ padding:12px 28px; }}
 #cover .eyebrow-l {{ margin-top:190px; }}
 #cover h1 {{ font-size:104px; }}
 .kpi {{ width:360px; padding:24px 32px; }}
