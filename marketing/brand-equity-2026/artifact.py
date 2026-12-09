@@ -486,7 +486,7 @@ def evo(tit, vals, k="salud", obj=None, col=None, big=False, compact=False, du=F
         cols.append(("Últ. año<br>vs 2025", fl_html(vu - v25, fk(k, abs(vu - v25)), "evx " + cls(vu - v25))))
     celdas = "".join(f'<div class="evc"><p class="evl{' w2' if '<br>' in lb else ''}">{lb}</p>{v}</div>' for lb, v in cols)
     return (f'<div class="ev{" big" if big else ""}{" cp" if compact else ""}" style="border-left-color:{col}"><p class="evt">{E(tit)}</p>'
-            f'<div class="evr3">{celdas}</div></div>')
+            f'<div class="evr3 evr{len(cols)}">{celdas}</div></div>')
 
 
 def marcas_html(c, con, k, concl=""):
@@ -793,7 +793,8 @@ p, h1, h2, h3, ul {{ margin:0; }}
 .concl {{ display:flex; align-items:baseline; gap:18px; margin-top:20px; padding:14px 22px; background:#F3F5FA; border-left:8px solid {ORO}; border-radius:12px; }}
 .concl p.cl {{ font-size:16px; letter-spacing:2px; text-transform:uppercase; color:{ORO}; font-weight:700; white-space:nowrap; }}
 .concl p.ct2 {{ font-size:21px; color:{NAVY}; line-height:1.35; }}
-.ev .evr3 {{ display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:8px; margin-top:8px; }}
+.ev .evr3 {{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin-top:8px; }}
+.ev .evr4 {{ grid-template-columns:repeat(4, minmax(0,1fr)); }}
 .ev .evc {{ background:#FFFFFF; border-radius:10px; padding:6px 8px; text-align:center; display:flex; flex-direction:column; justify-content:space-between; }}
 .ev p.evl.w2 {{ white-space:normal; line-height:1.05; }}
 .ev p.evl {{ font-size:13px; color:#8A91AE; font-weight:600; white-space:nowrap; }}
