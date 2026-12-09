@@ -444,9 +444,10 @@ function ColFiltro({ label, valores, orden, filtro, onChange }: { label: string;
   // "Seleccionar todo" como en Excel: tilda o destilda los valores visibles (todos, o los que coinciden con la búsqueda).
   const todosVis = visibles.length > 0 && visibles.every(marcado);
   const algunoVis = visibles.some(marcado);
-  const toggleTodos = () => {
+  // «Seleccionar todo» SIEMPRE tilda (los visibles); «Quitar filtro» destilda todo para elegir de cero (pedido del user, 9-dic).
+  const marcarVisibles = (tildar: boolean) => {
     const base = f.sel ?? unicos;
-    const sel = todosVis ? base.filter((v) => !visibles.includes(v)) : [...new Set([...base, ...visibles])];
+    const sel = tildar ? [...new Set([...base, ...visibles])] : base.filter((v) => !visibles.includes(v));
     onChange({ ...f, sel: sel.length === unicos.length ? null : sel });
   };
   return (
@@ -460,10 +461,10 @@ function ColFiltro({ label, valores, orden, filtro, onChange }: { label: string;
             onChange={(e) => { setBusca(e.target.value); onChange({ ...f, txt: e.target.value }); }} />
           <div className="flex justify-between text-[11px]">
             <label className="flex cursor-pointer items-center gap-1.5 font-medium">
-              <input type="checkbox" checked={todosVis} ref={(el) => { if (el) el.indeterminate = algunoVis && !todosVis; }} onChange={toggleTodos} />
+              <input type="checkbox" checked={todosVis} ref={(el) => { if (el) el.indeterminate = algunoVis && !todosVis; }} onChange={() => marcarVisibles(true)} />
               Seleccionar todo
             </label>
-            <button type="button" className="text-primary hover:underline" onClick={() => { setBusca(""); onChange({ txt: "", sel: null }); }}>Quitar filtro</button>
+            <button type="button" className="text-primary hover:underline" onClick={() => marcarVisibles(false)}>Quitar filtro</button>
           </div>
           <div className="max-h-56 space-y-0.5 overflow-y-auto">
             {visibles.map((v) => (
