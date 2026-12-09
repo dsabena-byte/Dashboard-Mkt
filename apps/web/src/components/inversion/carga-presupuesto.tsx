@@ -145,9 +145,37 @@ function Gastos({ datos, version, cargando, onVersion, onCambio }: {
   const [editando, setEditando] = useState<Linea | "nueva" | null>("nueva");
   const [nuevaN, setNuevaN] = useState(0);
 
-  const filtradas = useMemo(() => datos.lineas.filter((l) => COLS.every((c) => pasaFiltro(filtros[c.key], c.get(l)))), [datos.lineas, filtros]);
+  // Edición en la tabla (como Excel): cada celda se guarda sola al salir de ella; el renglón guardado reemplaza al de `datos`.
+  const [locales, setLocales] = useState<Record<string, Linea>>({});
+  useEffect(() => setLocales({}), [datos.lineas]);
+  // Más nuevas primero: el servidor las da por mes y alta ascendentes → orden inverso (diciembre arriba, lo último cargado primero).
+  const lineas = useMemo(() => datos.lineas.map((l) => locales[l.id] ?? l).reverse(), [datos.lineas, locales]);
+  const [resaltada, setResaltada] = useState<string | null>(null);
+  const filtradas = useMemo(() => lineas.filter((l) => COLS.every((c) => pasaFiltro(filtros[c.key], c.get(l)))), [lineas, filtros]);
   const hayFiltros = Object.values(filtros).some((f) => f.txt || f.sel);
   const usdDe = (l: Pick<Linea, "mes" | "ars">) => { const t = tcMes.get(l.mes); return t ? l.ars / t : null; };
+
+  /** Guarda un cambio de celda. Devuelve el error (o null) para que la celda lo muestre y vuelva al valor anterior. */
+  async function guardarCelda(l: Linea, patch: Partial<LineaIn>): Promise<string | null> {
+    const r = await api<{ linea: Linea }>("/api/presupuesto/lineas", { method: "PATCH", body: JSON.stringify({ id: l.id, patch }) });
+    if (!r.ok) return r.data.error ?? "No se pudo guardar.";
+    setLocales((p) => ({ ...p, [l.id]: r.data.linea }));
+    return null;
+  }
+
+  /** Copia un renglón (mismo presupuesto, cuenta, concepto, proveedor, detalle, Solped, OC, monto). La factura, la recepción y la
+   *  contabilización quedan vacías: son de cada documento (y con la misma factura sería un duplicado). */
+  async function copiar(l: Linea) {
+    const { id: _id, origen: _o, created_at: _c, created_by: _cb, updated_at: _u, updated_by: _ub, ...campos } = l;
+    const nueva = { ...campos, factura: null, nro_recepcion: null, fecha_contabilizacion: null, nro_doc_contable: null };
+    const r = await api<{ creadas: Linea[] }>("/api/presupuesto/lineas", { method: "POST", body: JSON.stringify({ lineas: [nueva], force: true }) });
+    if (!r.ok) { alert(r.data.error ?? "No se pudo copiar."); return; }
+    setResaltada(r.data.creadas?.[0]?.id ?? null);
+    await onCambio();
+  }
+  useEffect(() => {
+    if (resaltada) document.getElementById(`linea-${resaltada}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [resaltada, lineas]);
 
   async function borrar(l: Linea) {
     if (!confirm(`¿Borrar el renglón de ${ars(l.ars)} (${l.proveedor ?? l.concepto})? Queda registrado en el historial.`)) return;
@@ -183,7 +211,7 @@ function Gastos({ datos, version, cargando, onVersion, onCambio }: {
         <div className="flex flex-wrap items-end justify-between gap-2 border-t pt-4">
           <div>
             <h3 className="text-sm font-semibold">Seguimiento de Gastos</h3>
-            <p className="text-xs text-muted-foreground">Todo lo cargado. Para completar (OC, factura, contabilización) o corregir un renglón, tocá ✎ al final. Cada cambio queda en el historial.</p>
+            <p className="text-xs text-muted-foreground">Todo lo cargado. Tocá cualquier celda para cambiarla: se guarda sola al salir (Enter o clic afuera; Esc deshace). ⧉ copia el renglón, 🗑 lo borra. Cada cambio queda en el historial.</p>
           </div>
           <button type="button" className="text-xs text-primary hover:underline disabled:opacity-50" onClick={exportar} disabled={!filtradas.length}>Descargar esta lista en Excel</button>
         </div>
@@ -208,7 +236,7 @@ function Gastos({ datos, version, cargando, onVersion, onCambio }: {
             <tr>
               {cols.map((c) => (
                 <th key={c.key} className={`px-1.5 py-2 font-semibold ${c.num ? "whitespace-nowrap" : ""}`}>
-                  <ColFiltro label={c.label} valores={datos.lineas.map(c.get)} orden={c.orden} filtro={filtros[c.key]}
+                  <ColFiltro label={c.label} valores={lineas.map(c.get)} orden={c.orden} filtro={filtros[c.key]}
                     onChange={(f) => setFiltros((p) => ({ ...p, [c.key]: f }))} />
                 </th>
               ))}
@@ -218,16 +246,23 @@ function Gastos({ datos, version, cargando, onVersion, onCambio }: {
           </thead>
           <tbody>
             {filtradas.map((l, i) => (
-              <tr key={l.id}
-                className={`border-t align-top hover:bg-amber-50/50 ${editando !== "nueva" && editando?.id === l.id ? "bg-amber-50" : zebra(i)}`}>
+              <tr key={l.id} id={`linea-${l.id}`}
+                className={`border-t align-top hover:bg-amber-50/50 ${resaltada === l.id || (editando !== "nueva" && editando?.id === l.id) ? "bg-amber-50" : zebra(i)}`}>
                 {cols.map((c) => (
                   <td key={c.key} className={`px-1.5 py-1.5 ${c.num ? "whitespace-nowrap tabular-nums" : "break-words"}`}>
-                    {c.get(l) || "—"}
+                    <Celda col={c.key} linea={l} catalogo={datos.catalogo} editable={puede} texto={c.get(l)} onGuardar={(p) => guardarCelda(l, p)} />
                   </td>
                 ))}
-                <td className="whitespace-nowrap px-1.5 py-1.5 text-right tabular-nums">{ars(l.ars)}<div className="text-[10px] text-muted-foreground">{usdTxt(usdDe(l))}</div></td>
-                <td className="px-1 py-1.5 text-right">
-                  {puede && <button type="button" title="Editar" aria-label="Editar renglón" className="text-base text-primary hover:opacity-70" onClick={() => editar(l)}>✎</button>}
+                <td className="whitespace-nowrap px-1.5 py-1.5 text-right tabular-nums">
+                  <Celda col="ars" linea={l} catalogo={datos.catalogo} editable={puede} texto={ars(l.ars)} onGuardar={(p) => guardarCelda(l, p)} />
+                  <div className="text-[10px] text-muted-foreground">{usdTxt(usdDe(l))}</div>
+                </td>
+                <td className="whitespace-nowrap px-1 py-1.5 text-right">
+                  {puede && <>
+                    <button type="button" title="Copiar renglón" aria-label="Copiar renglón" className="px-0.5 text-sm text-primary hover:opacity-70" onClick={() => copiar(l)}>⧉</button>
+                    <button type="button" title="Abrir el formulario completo (presupuesto, CECO…)" aria-label="Editar renglón en el formulario" className="px-0.5 text-sm text-primary hover:opacity-70" onClick={() => editar(l)}>✎</button>
+                    <button type="button" title="Borrar renglón" aria-label="Borrar renglón" className="px-0.5 text-sm hover:opacity-70" onClick={() => borrar(l)}>🗑</button>
+                  </>}
                 </td>
               </tr>
             ))}
@@ -257,6 +292,95 @@ const COLS: { key: string; label: string; w: string; get: (l: Linea) => string; 
 ];
 
 interface Filtro { txt: string; sel: string[] | null }
+
+/** Celda editable como en Excel: clic → editor; Enter o salir de la celda → guarda; Esc → deshace. Los selects guardan al elegir. */
+function Celda({ col, linea, catalogo, editable, texto, onGuardar }: {
+  col: string; linea: Linea; catalogo: ItemCatalogo[]; editable: boolean; texto: string; onGuardar: (p: Partial<LineaIn>) => Promise<string | null>;
+}) {
+  const [editando, setEditando0] = useState(false);
+  const listo = useRef(false); // Enter guarda y desmonta el input; el blur que llega después no tiene que guardar otra vez
+  const setEditando = (v: boolean) => { if (v) listo.current = false; setEditando0(v); };
+  const [estado, setEstado] = useState<"" | "guardando" | "ok" | "error">("");
+  const [error, setError] = useState<string | null>(null);
+  async function guardar(p: Partial<LineaIn> | null) {
+    if (listo.current) return;
+    listo.current = true;
+    setEditando(false);
+    if (!p) return;
+    setEstado("guardando"); setError(null);
+    const e = await onGuardar(p);
+    if (e) { setEstado("error"); setError(e); alert(e); return; }
+    setEstado("ok"); setTimeout(() => setEstado(""), 1200);
+  }
+  const ver = <span className={estado === "guardando" ? "opacity-50" : estado === "ok" ? "rounded bg-emerald-100 px-0.5" : estado === "error" ? "text-red-600" : ""} title={error ?? undefined}>{texto || "—"}</span>;
+  if (!editable) return ver;
+  if (!editando) return <div className="-m-1 min-h-[1.4em] cursor-text rounded p-1 hover:bg-white hover:ring-1 hover:ring-primary/40" onClick={() => setEditando(true)}>{ver}</div>;
+
+  const cls = "w-full min-w-[4rem] rounded border border-primary bg-white px-1 py-0.5 text-[11px] text-foreground outline-none";
+  const teclas = (e: React.KeyboardEvent<HTMLInputElement>, alSalir: () => void) => {
+    if (e.key === "Enter") { e.preventDefault(); alSalir(); }
+    if (e.key === "Escape") { listo.current = true; setEditando(false); }
+  };
+  const sel = (valor: string, opciones: [string, string][], aPatch: (v: string) => Partial<LineaIn> | null) => (
+    <select autoFocus className={cls} defaultValue={valor} onBlur={() => setEditando(false)} onKeyDown={(e) => { if (e.key === "Escape") setEditando(false); }}
+      onChange={(e) => guardar(e.target.value === valor ? null : aPatch(e.target.value))}>
+      {opciones.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+    </select>
+  );
+  const txt = (campo: keyof LineaIn, valor: string, extra?: (v: string) => Partial<LineaIn>) => {
+    let ref: HTMLInputElement | null = null;
+    const salir = () => { const v = (ref?.value ?? "").trim(); guardar(v === valor ? null : extra ? extra(v) : { [campo]: v || null }); };
+    return <input autoFocus ref={(el) => { ref = el; }} className={cls} defaultValue={valor} onBlur={salir} onKeyDown={(e) => teclas(e, salir)} />;
+  };
+
+  switch (col) {
+    case "mes": return sel(String(linea.mes), MES_CAP.map((m, i) => [String(i + 1), m]), (v) => ({ mes: Number(v) }));
+    case "cuenta": {
+      const cuentas = catalogo.filter((c) => c.tipo === "cuenta" && conceptosDeCuenta(c.clave));
+      return sel(linea.cuenta, cuentas.map((c) => [c.clave, `${c.clave} · ${c.nombre}`]), (v) => {
+        const c = cuentas.find((x) => x.clave === v);
+        const validos = conceptosDeCuenta(v) ?? [];
+        return { cuenta: v, nombre_cta: c?.nombre ?? "", concepto: validos.includes(linea.concepto) ? linea.concepto : validos[0] ?? "" };
+      });
+    }
+    case "concepto": {
+      const validos = conceptosDeCuenta(linea.cuenta) ?? [linea.concepto];
+      return sel(linea.concepto, validos.map((c) => [c, c]), (v) => ({ concepto: v }));
+    }
+    case "provision": return sel(linea.provision ?? "", [["", "—"], ["SI", "SI"], ["NO", "NO"]], (v) => ({ provision: (v || null) as LineaIn["provision"] }));
+    case "contab": {
+      const valor = linea.fecha_contabilizacion ?? "";
+      let ref: HTMLInputElement | null = null;
+      const salir = () => { const v = ref?.value ?? ""; guardar(v === valor ? null : { fecha_contabilizacion: v || null }); };
+      return <input type="date" autoFocus ref={(el) => { ref = el; }} className={cls} defaultValue={valor} onBlur={salir} onKeyDown={(e) => teclas(e, salir)} />;
+    }
+    case "proveedor": {
+      const provs = catalogo.filter((c) => c.tipo === "proveedor");
+      return txt("proveedor", linea.proveedor ?? "", (v) => {
+        const hit = provs.find((p) => normTxt(p.nombre) === normTxt(v) || p.clave === v);
+        return hit ? { proveedor: hit.nombre, nro_proveedor: hit.clave } : { proveedor: v || null };
+      });
+    }
+    case "detalle": return txt("detalle", linea.detalle ?? "");
+    case "solped": return txt("solped", linea.solped ?? "");
+    case "oc": return txt("oc", linea.oc ?? "");
+    case "recepcion": return txt("nro_recepcion", linea.nro_recepcion ?? "");
+    case "factura": return txt("factura", linea.factura ?? "");
+    case "ars": {
+      const valor = String(linea.ars).replace(".", ",");
+      let ref: HTMLInputElement | null = null;
+      const salir = () => {
+        const v = (ref?.value ?? "").trim();
+        if (v === valor) return guardar(null);
+        const m = parseMonto(v);
+        if (m == null || m === 0) { listo.current = true; setEditando(false); alert("Cargá el monto en pesos (distinto de 0)."); return; }
+        guardar({ ars: m });
+      };
+      return <input autoFocus inputMode="decimal" ref={(el) => { ref = el; }} className={`${cls} text-right tabular-nums`} defaultValue={valor} onBlur={salir} onKeyDown={(e) => teclas(e, salir)} />;
+    }
+    default: return ver;
+  }
+}
 const OCULTAS_KEY = "inversion-gastos-columnas-ocultas";
 
 /** Mostrar / ocultar columnas, como en Excel. Se recuerda en este navegador. */
