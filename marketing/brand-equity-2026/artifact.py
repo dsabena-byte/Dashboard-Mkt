@@ -489,12 +489,17 @@ def marcas_html(c, con, k):
         v25, v26, vu = val(c, m, S25, k), val(c, m, S26, k), val(c, m, "uno", k)
         d = v26 - v25 if v25 is not None and v26 is not None else None
         cl = " gs" if m == "Drean" else ""
-        dv = "—" if d is None else (sg(d) if abs(d) > 0.005 else "= 0,0")
+        sgk = lambda x: ("+" if x > 0 else "−") + fk(k, abs(x))
+        dv = "—" if d is None else (sgk(d) if abs(d) > 0.005 else "= 0,0")
+        du = vu - v25 if vu is not None and v25 is not None else None
+        dvu = "—" if du is None else (sgk(du) if abs(du) > 0.005 else "= 0,0")
+        col = lambda x: AMBAR if x is None or abs(x) <= 0.005 else tono(x, 0.005)
         filas += (f'<p class="gc gl{cl}">{i+1}º {E(m)}</p><p class="gc g26{cl}">{fk(k, v26)}</p>'
-                  f'<p class="gc gd{cl}" style="color:{AMBAR if d is None or abs(d) <= 0.005 else tono(d, 0.005)}">{dv}</p>'
-                  f'<p class="gc gu{cl}">{fk(k, vu)}</p>')
+                  f'<p class="gc gd{cl}" style="color:{col(d)}">{dv}</p>'
+                  f'<p class="gc gu{cl}">{fk(k, vu)}</p>'
+                  f'<p class="gc gd{cl}" style="color:{col(du)}">{dvu}</p>')
     return (f'<div class="mkc"><p class="aph aph1">Cómo le fue a cada marca</p>'
-            f'<div class="gt mkg"><p class="gh gl">Marca</p><p class="gh">2026</p><p class="gh">vs 2025</p><p class="gh">Últ. año</p>{filas}</div></div>')
+            f'<div class="gt mkg"><p class="gh gl">Marca</p><p class="gh">2026</p><p class="gh">vs 2025</p><p class="gh">Últ. año</p><p class="gh">Últ. año vs 2025</p>{filas}</div></div>')
 
 
 # Salud de Marca por categorías (2026 y último año) + total
@@ -624,8 +629,8 @@ for c, label in CATS:
     pos = con.index("Drean") + 1
     slides.append((f"{c}-comp", content(f"{c}-comp", label, "Salud de Marca mercado",
         f"Evolución de los 4 indicadores de la Salud de Marca por marca · Drean {pos}º de {len(con)} en Salud de Marca · %",
-        '<div class="mini4">' + "".join(svg_mini(l, [{"name": m, "values": serie(c, m, k), "color": color_marca(m, marcas)} for m in con], fx, h=258) for k, l in DIMS) + '</div>' + leyenda_marcas(con, marcas),
-        marcas_html(c, con, "salud"), concl=concl_merc(con, "salud", "Salud de Marca"))))
+        '<div class="mini4">' + "".join('<div class="mcb">' + svg_mini(l, [{"name": m, "values": serie(c, m, k), "color": color_marca(m, marcas)} for m in con], fx, w=484, h=276) + '</div>' for k, l in DIMS) + '</div>' + leyenda_marcas(con, marcas),
+        marcas_html(c, con, "salud"))))
 
     # 3 · Poder de marca por marca
     conp = sorted([m for m in marcas if val(c, m, S26, "poder") is not None], key=lambda m: -val(c, m, S26, "poder"))
@@ -664,7 +669,7 @@ for c, label in CATS:
              '<p class="hxs" style="background:#FBE3E5">95 o menos</p><p>debajo del promedio</p></div>')
     slides.append((f"{c}-helice", content(f"{c}-helice", label, "Componentes del Poder de marca",
         "Significativa, Diferente y Saliente · índice (100 = promedio de las marcas)",
-        '<div class="mini3">' + "".join(svg_mini(l, [{"name": m, "values": serie(c, m, k), "color": color_marca(m, marcas)} for m in conh], fx, w=345, h=560) for k, l in HELICE) + '</div>' + leyenda_marcas(conh, marcas), "".join(evo(f"Drean · {l}", serie(c, "Drean", k), k="sig", col=NAVY) for k, l in HELICE))))
+        '<div class="mini3">' + "".join('<div class="mcb">' + svg_mini(l, [{"name": m, "values": serie(c, m, k), "color": color_marca(m, marcas)} for m in conh], fx, w=316, h=540) + '</div>' for k, l in HELICE) + '</div>' + leyenda_marcas(conh, marcas), "".join(evo(f"Drean · {l}", serie(c, "Drean", k), k="sig", col=NAVY) for k, l in HELICE))))
 
 # Cierre
 vu = {c: smu(c) for c, _ in CATS}
@@ -680,8 +685,9 @@ slides.append(("fin", '<section id="fin" class="dark">\n<img class="logo-w" src=
 CSS = f"""
 p, h1, h2, h3, ul {{ margin:0; }}
 
-.mini4 {{ display:grid; grid-template-columns:1fr 1fr; gap:14px 20px; }}
-.mini3 {{ display:flex; gap:12px; }}
+.mini4 {{ display:grid; grid-template-columns:1fr 1fr; gap:22px 24px; }}
+.mcb {{ background:#FFFFFF; border-radius:16px; padding:14px 14px 8px; box-shadow:0 1px 3px rgba(11,30,110,0.08); }}
+.mini3 {{ display:flex; gap:16px; }}
 .lgm {{ display:flex; flex-wrap:wrap; gap:6px 22px; margin-top:14px; }}
 .lgm p {{ font-size:18px; }}
 .lgm p.lgu {{ color:#8A91AE; }}
@@ -702,11 +708,12 @@ p, h1, h2, h3, ul {{ margin:0; }}
 .apx p.apxr {{ font-size:22px; font-weight:800; color:{NAVY}; }}
 .apx.aps {{ border-top:2px solid {NAVY}; }}
 .mkc {{ flex:1; display:flex; flex-direction:column; background:#F3F5FA; border-radius:16px; padding:20px 20px 16px; }}
-.mkg {{ flex:1; grid-template-columns:1.7fr 1fr 1.1fr 1fr; grid-template-rows:auto; grid-auto-rows:1fr; border-radius:12px; overflow:hidden; background:#FFFFFF; }}
+.mkg {{ flex:1; grid-template-columns:1.5fr 1fr 1.05fr 1fr 1.05fr; grid-template-rows:auto; grid-auto-rows:1fr; border-radius:12px; overflow:hidden; background:#FFFFFF; }}
 .mkg p.gh {{ display:flex; align-items:center; justify-content:center; }}
 .mkg p.gh.gl {{ justify-content:flex-start; }}
-.mkg p.gc {{ font-size:21px; display:flex; align-items:center; justify-content:center; padding:4px; }}
-.mkg p.gc.gl {{ justify-content:flex-start; padding-left:12px; font-size:19px; }}
+.mkg p.gh {{ font-size:15px !important; line-height:1.15; }}
+.mkg p.gc {{ font-size:19px; display:flex; align-items:center; justify-content:center; padding:4px; }}
+.mkg p.gc.gl {{ justify-content:flex-start; padding-left:10px; font-size:17px; white-space:nowrap; }}
 .mkg p.g26, .mkg p.gd {{ font-weight:800; }}
 .mkg p.gu {{ color:#8A91AE; }}
 .apg {{ grid-template-columns:1.6fr 1fr 1fr 1fr 1fr; border-radius:12px; overflow:hidden; }}
