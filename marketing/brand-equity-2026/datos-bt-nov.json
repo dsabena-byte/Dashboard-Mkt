@@ -717,5 +717,204 @@
     "sal": null
    }
   }
+ },
+ "uno": {
+  "lav": {
+   "Drean": {
+    "tom": 43,
+    "som": 77,
+    "int": 50,
+    "poder": 20.4,
+    "sig": 177,
+    "sal": 238,
+    "dif": 113
+   },
+   "Samsung": {
+    "tom": 12,
+    "som": 57,
+    "int": 31,
+    "poder": 16.3,
+    "sig": 157,
+    "sal": 135,
+    "dif": 190
+   },
+   "Whirlpool": {
+    "tom": 10,
+    "som": 43,
+    "int": 33,
+    "poder": 12.4,
+    "sig": 129,
+    "sal": 127,
+    "dif": 148
+   },
+   "LG": {
+    "tom": 2,
+    "som": 34,
+    "int": 21,
+    "poder": 8.6,
+    "sig": 92,
+    "sal": 91,
+    "dif": 155
+   },
+   "Philco": {
+    "tom": 3,
+    "som": 26,
+    "int": 17,
+    "poder": 8.5,
+    "sig": 108,
+    "sal": 88,
+    "dif": 112
+   }
+  },
+  "ref": {
+   "Drean": {
+    "tom": 7,
+    "som": 27,
+    "int": 26,
+    "poder": 7.9,
+    "sig": 103,
+    "sal": 106,
+    "dif": 93
+   },
+   "Samsung": {
+    "tom": 13,
+    "som": 43,
+    "int": 28,
+    "poder": 13.9,
+    "sig": 137,
+    "sal": 126,
+    "dif": 179
+   },
+   "Gafa": {
+    "tom": 18,
+    "som": 38,
+    "int": 31,
+    "poder": 10.9,
+    "sig": 139,
+    "sal": 143,
+    "dif": 92
+   },
+   "Whirlpool": {
+    "tom": 8,
+    "som": 36,
+    "int": 20,
+    "poder": 11.1,
+    "sig": 129,
+    "sal": 119,
+    "dif": 146
+   },
+   "LG": {
+    "tom": 1,
+    "som": 21,
+    "int": 16,
+    "poder": 7.4,
+    "sig": 92,
+    "sal": 73,
+    "dif": 131
+   },
+   "Philco": {
+    "tom": 6,
+    "som": 24,
+    "int": 20,
+    "poder": 8.2,
+    "sig": 115,
+    "sal": 97,
+    "dif": 84
+   }
+  },
+  "coc": {
+   "Drean": {
+    "tom": 13,
+    "som": 24,
+    "int": 27,
+    "poder": 11.5,
+    "sig": 103,
+    "sal": 129,
+    "dif": 125
+   },
+   "Whirlpool": {
+    "tom": 3,
+    "som": 22,
+    "int": 26,
+    "poder": 11.7,
+    "sig": 98,
+    "sal": 97,
+    "dif": 165
+   },
+   "Escorial": {
+    "tom": 6,
+    "som": 26,
+    "int": 31,
+    "poder": 10.4,
+    "sig": 132,
+    "sal": 108,
+    "dif": 98
+   },
+   "Gafa": {
+    "tom": 9,
+    "som": 13,
+    "int": 27,
+    "poder": 10.4,
+    "sig": 116,
+    "sal": 95,
+    "dif": 110
+   },
+   "Electrolux": {
+    "tom": null,
+    "som": null,
+    "int": null,
+    "poder": 8.7,
+    "sig": 94,
+    "sal": 91,
+    "dif": 112
+   },
+   "Longvie": {
+    "tom": 8,
+    "som": 24,
+    "int": 13,
+    "poder": 7.6,
+    "sig": 94,
+    "sal": 114,
+    "dif": 86
+   },
+   "Florencia": {
+    "tom": 9,
+    "som": 27,
+    "int": 14,
+    "poder": null,
+    "sig": null,
+    "sal": null,
+    "dif": null
+   }
+  }
+ },
+ "muestra": {
+  "total": 250,
+  "uno": {
+   "lav": 112,
+   "ref": 134,
+   "coc": 109
+  },
+  "helice_pesos": {
+   "lav": {
+    "sig": 48,
+    "sal": 28,
+    "dif": 24
+   },
+   "ref": {
+    "sig": 41,
+    "sal": 30,
+    "dif": 29
+   },
+   "coc": {
+    "sig": 49,
+    "sal": 22,
+    "dif": 29
+   }
+  },
+  "significativas_uno": [
+   "coc.Drean.tom"
+  ],
+  "fuente": "071226_SC_BT2026_ARG.pdf (Kantar para Mabe), págs. 6-11"
  }
 }
