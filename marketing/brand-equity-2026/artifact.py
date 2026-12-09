@@ -37,7 +37,7 @@ def f0(v):
 
 
 def fx(v):
-    return f0(v) if v is not None and float(v).is_integer() else f1(v)
+    return f1(v)  # siempre con decimal (pedido del user: 2 → 2,0, igual que 0,7)
 
 
 def sg(v, f=f1):
@@ -349,7 +349,7 @@ for r, (k, l) in enumerate(filas):
 for i, (yl, w) in enumerate(OLAS3):
     cells.append(f'<div class="axt" style="grid-column:{3+i*5+3};grid-row:3 / 8"><p>{f1(GLOBAL[W.index(w)])}%</p></div>')
 cells.append('<p class="axy ax26" style="grid-column:18;grid-row:1">2026</p><p class="axh axsm" style="grid-column:18;grid-row:2">Objetivo</p>'
-             f'<div class="axt ax26t" style="grid-column:18;grid-row:3 / 8"><p>{f0(GOB)}%</p></div>')
+             f'<div class="axt ax26t" style="grid-column:18;grid-row:3 / 8"><p>{f1(GOB)}%</p></div>')
 cells.append('<p class="axc axk axw" style="grid-column:1;grid-row:8">Peso por categoría</p>')
 for i, (_, w) in enumerate(OLAS3):
     for j, (c, _) in enumerate(CATS):
@@ -363,7 +363,7 @@ def bnum(x, f=lambda z: f1(z)):
 tk = (f'<div class="tk3w tkt"><div class="tk3 tot"><p class="tk3-h">Salud de Marca Drean 2026</p>'
       f'<p class="tkbig">{f1(GLOBAL[3])}</p>'
       f'<div class="tkd"><p>vs 2025</p>{fl_html(GLOBAL[3]-GLOBAL[2], f1(abs(GLOBAL[3]-GLOBAL[2])), "tkv " + ("neg" if GLOBAL[3] < GLOBAL[2] else "pos"))}</div>'
-      f'<div class="tkd"><p>vs objetivo {f0(GOB)}</p>{fl_html(GLOBAL[3]-GOB, f1(abs(GLOBAL[3]-GOB)), "tkv " + ("neg" if GLOBAL[3] < GOB else "pos"))}</div></div></div>')
+      f'<div class="tkd"><p>vs objetivo {f1(GOB)}</p>{fl_html(GLOBAL[3]-GOB, f1(abs(GLOBAL[3]-GOB)), "tkv " + ("neg" if GLOBAL[3] < GOB else "pos"))}</div></div></div>')
 for c, l in CATS:
     a, b = D[c]["Drean"][S25], D[c]["Drean"][S26]
     ds = sm_raw(b) - sm_raw(a)
@@ -573,7 +573,7 @@ for c, label in CATS:
     hp = MU["helice_pesos"][c]
     def celda(x, cl, col, row):
         bg = "" if x is None else "#DFF3E8" if x >= 105 else "#FBE3E5" if x <= 95 else ""
-        return f'<p class="gc {cl}" style="grid-column:{col};grid-row:{row}{";background:" + bg if bg else ""}">{"—" if x is None else f0(x)}</p>'
+        return f'<p class="gc {cl}" style="grid-column:{col};grid-row:{row}{";background:" + bg if bg else ""}">{"—" if x is None else f1(x)}</p>'
     hx = ['<p class="gh gl" style="grid-column:1;grid-row:1 / 3">Marca</p>']
     for gi, (k, l) in enumerate(HELICE):
         c0 = 2 + gi * 4
@@ -595,7 +595,7 @@ for c, label in CATS:
 
 # Cierre
 vu = {c: smu(c) for c, _ in CATS}
-fin = [("Drean total", f"{f1(GLOBAL[2])} → {f1(GLOBAL[3])} ({sg(GLOBAL[3]-GLOBAL[2])}), {sg(GLOBAL[3]-GOB)} frente al objetivo de {f0(GOB)}.", AMBAR),
+fin = [("Drean total", f"{f1(GLOBAL[2])} → {f1(GLOBAL[3])} ({sg(GLOBAL[3]-GLOBAL[2])}), {sg(GLOBAL[3]-GOB)} frente al objetivo de {f1(GOB)}.", AMBAR),
        ("Lavado", f"Sube en los 4 componentes y lidera la categoría.", VERDE),
        ("Refrigeración", f"Cae en los 4 componentes y explica la baja del total.", ROJO),
        ("Cocción", f"Mejora por la intención de compra; sigue 4º entre las marcas.", VERDE),
