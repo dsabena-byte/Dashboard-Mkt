@@ -91,7 +91,7 @@ def svg_bars(cats, series, w=1060, h=600, fmt=f1, legend=True, zero_line=False):
     multi = len(series) > 1
     pad_l, pad_b, pad_t = 64, (84 if multi else 56), 24  # con varias series, la referencia va debajo de cada barra
     vals = [v for s in series for v in s["values"] if v is not None]
-    vmax = max(vals + [0]) * 1.15 or 1
+    vmax = max(vals + [0]) * (1.25 if any(s.get("delta") for s in series) else 1.15) or 1
     vmin = min(vals + [0]) * 1.7  # espacio para la etiqueta de las barras negativas
     ih, iw = h - pad_t - pad_b, w - pad_l - 16
     y = lambda v: pad_t + ih * (vmax - v) / (vmax - vmin)
@@ -116,6 +116,9 @@ def svg_bars(cats, series, w=1060, h=600, fmt=f1, legend=True, zero_line=False):
             ly = top - 12 if v >= 0 else bot + 30
             fs = 24 if bw >= 56 else 20 if bw >= 40 else 15
             out.append(f'<text x="{x+bw/2:.1f}" y="{ly:.1f}" text-anchor="middle" font-size="{fs}" font-weight="700" fill="{TINTA}">{E(fmt(v))}</text>')
+            if s.get("delta") and s["delta"][ci] is not None:  # desvío vs 2025 sobre la barra
+                d = s["delta"][ci]
+                out.append(f'<text x="{x+bw/2:.1f}" y="{ly-fs-2:.1f}" text-anchor="middle" font-size="{max(fs-3, 13)}" font-weight="700" fill="{tono(d, 0.005)}">{E(sg(d))}</text>')
             if multi:
                 out.append(f'<text x="{x+bw/2:.1f}" y="{h-pad_b+22:.1f}" text-anchor="middle" font-size="12" fill="#8A91AE">{E(s.get("short", s["name"]))}</text>')
         cfs = 24 if gw >= 230 else 19
@@ -466,7 +469,8 @@ for c, label in CATS:
     # 1 · Salud de Marca y sus componentes
     slides.append((f"{c}-kpis", content(f"{c}-kpis", label, f"{label} · Salud de Marca y sus componentes",
         "Drean · Salud de Marca y los 4 indicadores que la componen · %",
-        svg_bars(["Salud de Marca"] + [l for _, l in DIMS], [{"name": n, "short": L4S.get(n, n), "values": [serie(c, "Drean", k)[i] for k in ["salud"] + [k for k, _ in DIMS]], "color": col} for i, (n, col) in enumerate(zip(L4, C4))], fmt=f1),
+        svg_bars(["Salud de Marca"] + [l for _, l in DIMS], [{"name": n, "short": L4S.get(n, n), "values": [serie(c, "Drean", k)[i] for k in ["salud"] + [k for k, _ in DIMS]], "color": col,
+                   **({"delta": [serie(c, "Drean", k)[i] - serie(c, "Drean", k)[1] for k in ["salud"] + [k for k, _ in DIMS]]} if i in (2, 3) else {})} for i, (n, col) in enumerate(zip(L4, C4))], fmt=f1),
         evo("Salud de Marca", serie(c, "Drean", "salud"), col=NAVY, big=True) + "".join(evo(l, serie(c, "Drean", k), k=k, compact=True) for k, l in DIMS))))
 
     # 2 · Salud de Marca por marca
