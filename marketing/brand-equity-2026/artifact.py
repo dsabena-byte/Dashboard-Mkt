@@ -419,14 +419,15 @@ def apt_html():
     rows = "".join(fila(l, apo[c][:3]) for c, l in CATS) + fila("Drean total", tot, "gtt")
     mx = min(CATS, key=lambda t: apo[t[0]][2] - apo[t[0]][1])
     mn = max(CATS, key=lambda t: apo[t[0]][2] - apo[t[0]][1])
-    ej = "".join(f'<div class="apx"><p class="apxl">{E(l)}</p><p class="apxf">{f1(sm_raw(D[c]["Drean"][W[3]]))} × {round(D["pesos"][W[3]][c]*100)}%</p><p class="apxr">= {f1(apo[c][2])}</p></div>' for c, l in CATS)
-    return (f'<div class="apc"><p class="aph">Cómo se calculan los puntos</p>'
-            f'<p class="apt1">Puntos de cada categoría = su Salud de Marca × su peso. La suma de las tres es la Salud de Marca Drean.</p>'
-            f'{ej}<div class="apx aps"><p class="apxl">Salud de Marca Drean 2026</p><p class="apxf"></p><p class="apxr">= {f1(GLOBAL[3])}</p></div></div>'
+    ej = "".join(f'<p class="gc gl">{E(l)}</p><p class="gc">{f1(sm_raw(D[c]["Drean"][W[3]]))}</p><p class="gc">× {round(D["pesos"][W[3]][c]*100)}%</p><p class="gc g26">{f1(apo[c][2])}</p>' for c, l in CATS)
+    return (f'<p class="aph">Cómo se calculan los puntos · 2026</p>'
+            f'<p class="apt1">Puntos = Salud de Marca de la categoría × su peso · la suma da la Salud de Marca Drean</p>'
+            f'<div class="gt apcg"><p class="gh gl">Categoría</p><p class="gh">Salud de Marca</p><p class="gh">Peso</p><p class="gh">Puntos</p>'
+            f'{ej}<p class="gc gl gtt">Salud de Marca Drean</p><p class="gc gtt"></p><p class="gc gtt">100%</p><p class="gc gtt">{f1(GLOBAL[3])}</p></div>'
             f'<p class="aph">Puntos que aporta cada categoría</p>'
             f'<div class="gt apg"><p class="gh gl">Categoría</p>' + "".join(f'<p class="gh">{h}</p>' for h in ["2024", "2025", "2026", "vs 2025"]) + rows + '</div>'
-            f'<div class="apo"><p>Objetivo 2026</p><p class="apv">{f0(GOB)}</p><p>Desvío</p><p class="apv" style="color:{tono(GLOBAL[3]-GOB, 0.005)}">{sg(GLOBAL[3]-GOB)}</p></div>'
-            f'<p class="apn">{E(mx[1])} explica la baja: {sg(apo[mx[0]][2]-apo[mx[0]][1])} puntos. {E(mn[1])} suma {sg(apo[mn[0]][2]-apo[mn[0]][1])}.</p>')
+            f'<div class="apo"><p>Objetivo 2026</p><p class="apv">{f0(GOB)}</p><p>Desvío</p><p class="apv" style="color:{tono(GLOBAL[3]-GOB, 0.005)}">{sg(GLOBAL[3]-GOB)}</p>'
+            f'<p class="apn">{E(mx[1])} explica la baja ({sg(apo[mx[0]][2]-apo[mx[0]][1])})</p></div>')
 
 
 slides.append(("general", content("general", "Drean total", "Aporte de cada categoría a la Salud de Marca",
@@ -538,6 +539,11 @@ p, h1, h2, h3, ul {{ margin:0; }}
 .aph {{ font-size:18px; letter-spacing:2px; text-transform:uppercase; color:{ORO}; font-weight:700; margin:0 0 10px; }}
 .wide .chart {{ width:880px; }}
 .wide .cards {{ width:776px; }}
+.apcg {{ grid-template-columns:1.6fr 1fr 1fr 1fr; border-radius:12px; overflow:hidden; margin-bottom:14px; }}
+.gt.apcg p.gc, .gt.gt.apcg p.gc.gl, .gt.apg p.gc.gl {{ font-size:21px; padding-left:12px; }}
+.apcg p.g26 {{ font-weight:800; }}
+.apcg p.gc.gtt {{ background:{NOCHE}; color:#fff; border-bottom:none; font-weight:700; }}
+.apt1 {{ font-size:16px; color:#5B6385; white-space:nowrap; margin:0 0 8px; }}
 .apc {{ background:#F3F5FA; border-radius:14px; padding:14px 20px; margin-bottom:6px; }}
 .apc p.apt1 {{ font-size:19px; color:#3D4466; line-height:1.35; margin:2px 0 8px; }}
 .apx {{ display:flex; align-items:baseline; padding:5px 0; border-top:1px solid #DDE1EC; }}
@@ -546,15 +552,14 @@ p, h1, h2, h3, ul {{ margin:0; }}
 .apx p.apxr {{ font-size:22px; font-weight:800; color:{NAVY}; }}
 .apx.aps {{ border-top:2px solid {NAVY}; }}
 .apg {{ grid-template-columns:1.6fr 1fr 1fr 1fr 1fr; border-radius:12px; overflow:hidden; }}
-.apg p.gc {{ font-size:22px; padding:14px 4px; }}
-.apg p.gl {{ font-size:20px; }}
+.apg p.gc {{ font-size:21px; padding:7px 4px; }}
 .apg p.g26 {{ font-weight:800; }}
 .apg p.gd {{ font-weight:800; }}
 .apg p.gc.gtt {{ background:{NOCHE}; color:#fff; border-bottom:none; font-weight:700; }}
 .apo {{ display:flex; align-items:baseline; gap:14px; background:#F3F5FA; border-radius:12px; padding:12px 16px; margin-top:14px; }}
-.apo p {{ font-size:20px; color:#5B6385; }}
+.apo p {{ font-size:20px; color:#5B6385; white-space:nowrap; }}
 .apo p.apv {{ font-size:28px; font-weight:800; color:{NAVY}; margin-right:22px; }}
-.apn {{ font-size:20px; color:#3D4466; margin:14px 0 0; line-height:1.4; }}
+.apo p.apn {{ font-size:19px; color:#3D4466; margin-left:auto; }}
 .ev {{ background:#F3F5FA; border-radius:16px; border-left:8px solid {TEAL}; padding:14px 22px; }}
 .ev p.evt {{ font-size:18px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:#5B6385; margin:0; }}
 .ev .evm {{ display:flex; align-items:center; gap:22px; margin:4px 0 6px; }}
