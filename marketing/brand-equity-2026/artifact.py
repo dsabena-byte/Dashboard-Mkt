@@ -22,7 +22,13 @@ COMP = ["#A9B0C8", "#7CC4DD", "#5B6385", "#D5D9E6", "#007297", "#8B93B3"]
 
 
 def f1(v):
-    return "—" if v is None else f"{v:,.1f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    """Hasta 2 decimales (pedido del user): 33,56 · 18,1 · 34,0."""
+    if v is None:
+        return "—"
+    from decimal import Decimal, ROUND_HALF_UP  # 17,075 → 17,08 (el float redondea para abajo)
+    t = f"{Decimal(repr(round(v, 6))).quantize(Decimal('0.01'), ROUND_HALF_UP):,.2f}"
+    t = t[:-1] if t.endswith("0") else t
+    return t.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
 def f0(v):
@@ -40,7 +46,7 @@ def sg(v, f=f1):
 def sm(o):
     if not o or any(o.get(k) is None for k in ("tom", "som", "int", "poder")):
         return None
-    return round((o["tom"] + o["som"] + o["int"] + o["poder"]) / 4, 1)  # las variaciones salen del número que se muestra
+    return (o["tom"] + o["som"] + o["int"] + o["poder"]) / 4
 
 
 def sm_serie(c, m="Drean"):
@@ -55,7 +61,7 @@ def sm_raw(o):
     return (o["tom"] + o["som"] + o["int"] + o["poder"]) / 4
 
 
-GLOBAL = [round(x, 1) for x in glob(lambda c, w: sm_raw(D[c]["Drean"][w]))]  # total sin redondeo intermedio (= Kantar); se redondea al final
+GLOBAL = glob(lambda c, w: sm_raw(D[c]["Drean"][w]))  # con 2 decimales en pantalla: la variación coincide con lo que se ve
 U, MU = D["uno"], D["muestra"]  # compradores del último año (columna "1 año" de Kantar)
 LU, LUC = "Compradores 1 año", "Compr. 1 año"
 
@@ -64,7 +70,7 @@ def smu(c, m="Drean"):
     return sm(U[c].get(m))
 
 
-GU = round(sum(D["pesos"][W[3]][c] * sm_raw(U[c]["Drean"]) for c, _ in CATS), 1)
+GU = sum(D["pesos"][W[3]][c] * sm_raw(U[c]["Drean"]) for c, _ in CATS)
 
 
 def tono(d, u=0.5):
@@ -555,7 +561,7 @@ section.light, section.ct-slide {{ background:#F5F7FB; }}
 .ci.ch b, .ci.ch i {{ font-size:18px; text-transform:uppercase; letter-spacing:1px; }}
 .cop {{ font-size:20px; color:#8A91AE; text-align:center; margin:8px 0 2px; letter-spacing:1px; text-transform:uppercase; }}
 .ci.cs {{ border:0; background:#F0F3FA; border-radius:12px; padding:8px 10px; font-weight:700; }}
-.ci.cs b, .ci.cs i {{ font-size:30px; font-family:'Montserrat', Arial, sans-serif; }}
+.ci.cs b, .ci.cs i {{ font-size:24px; width:92px; font-family:'Montserrat', Arial, sans-serif; }}
 .cw {{ margin-top:10px; text-align:center; background:{NAVY}; color:#FFFFFF; border-radius:999px; font-size:24px; font-weight:700; padding:6px 0; }}
 .ceq {{ font-family:'Montserrat', Arial, sans-serif; font-size:80px; font-weight:800; color:{NAVY}; }}
 .ctot {{ background:{NAVY}; border-radius:24px; padding:28px 28px; width:330px; color:#FFFFFF; }}
