@@ -213,7 +213,7 @@ def svg_mini(titulo, series, fmt, w=520, h=290):
     for e in ends:
         if e[1]:
             e = [e[0] - 18, *e[1:]]  # Drean: arriba del punto
-        if e[1] or all(abs(e[0] - p[0]) >= 16 for p in puestos):
+        if e[1]:  # solo Drean lleva valores; el resto de las marcas, sin números
             puestos.append(e)
     for yy, dr, col, v in puestos:  # Drean centrado arriba de su punto; el resto a la izquierda del suyo (halo para leerse sobre las líneas)
         out.append(f'<text x="{x(2) - (0 if dr else 10):.1f}" y="{yy+5:.1f}" text-anchor="{"middle" if dr else "end"}" font-size="{15 if dr else 13}" font-weight="{800 if dr else 600}" fill="{col}"'
