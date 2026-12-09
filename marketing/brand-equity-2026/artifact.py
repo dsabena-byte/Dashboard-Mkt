@@ -421,14 +421,15 @@ def apt_html():
     mx = min(CATS, key=lambda t: apo[t[0]][2] - apo[t[0]][1])
     mn = max(CATS, key=lambda t: apo[t[0]][2] - apo[t[0]][1])
     ej = "".join(f'<p class="gc gl">{E(l)}</p><p class="gc">{f1(sm_raw(D[c]["Drean"][W[3]]))}</p><p class="gc">× {round(D["pesos"][W[3]][c]*100)}%</p><p class="gc g26">{f1(apo[c][2])}</p>' for c, l in CATS)
-    return (f'<p class="aph">Cómo se calculan los puntos · 2026</p>'
+    return (f'<p class="aph aph1">Cómo se calculan los puntos · 2026</p>'
             f'<p class="apt1">Puntos = Salud de Marca de la categoría × su peso · la suma da la Salud de Marca Drean</p>'
             f'<div class="gt apcg"><p class="gh gl">Categoría</p><p class="gh">Salud de Marca</p><p class="gh">Peso</p><p class="gh">Puntos</p>'
             f'{ej}<p class="gc gl gtt">Salud de Marca Drean</p><p class="gc gtt"></p><p class="gc gtt">100%</p><p class="gc gtt">{f1(GLOBAL[3])}</p></div>'
-            f'<p class="aph">Puntos que aporta cada categoría</p>'
+            f'<p class="aph">Evolución del aporte por categoría</p>'
             f'<div class="gt apg"><p class="gh gl">Categoría</p>' + "".join(f'<p class="gh">{h}</p>' for h in ["2024", "2025", "2026", "vs 2025"]) + rows + '</div>'
-            f'<div class="apo"><p>Objetivo 2026</p><p class="apv">{f0(GOB)}</p><p>Desvío</p><p class="apv" style="color:{tono(GLOBAL[3]-GOB, 0.005)}">{sg(GLOBAL[3]-GOB)}</p>'
-            f'<p class="apn">{E(mx[1])} explica la baja ({sg(apo[mx[0]][2]-apo[mx[0]][1])})</p></div>')
+            f'<div class="apo"><div class="apb"><p class="apl">Objetivo 2026</p><p class="apv">{f0(GOB)}</p></div>'
+            f'<div class="apb"><p class="apl">Desvío vs objetivo</p><p class="apv apd">{sg(GLOBAL[3]-GOB)}</p></div>'
+            '</div>')
 
 
 slides.append(("general", content("general", "Drean total", "Aporte de cada categoría a la Salud de Marca",
@@ -537,7 +538,8 @@ slides.append(("fin", '<section id="fin" class="dark">\n<img class="logo-w" src=
 CSS = f"""
 p, h1, h2, h3, ul {{ margin:0; }}
 
-.aph {{ font-size:18px; letter-spacing:2px; text-transform:uppercase; color:{ORO}; font-weight:700; margin:0 0 10px; }}
+.aph {{ font-size:18px; letter-spacing:2px; text-transform:uppercase; color:{ORO}; font-weight:700; margin:16px 0 6px; }}
+.aph.aph1 {{ margin-top:0; }}
 .wide .chart {{ width:880px; }}
 .wide .cards {{ width:776px; }}
 .apcg {{ grid-template-columns:1.6fr 1fr 1fr 1fr; border-radius:12px; overflow:hidden; margin-bottom:14px; }}
@@ -557,10 +559,11 @@ p, h1, h2, h3, ul {{ margin:0; }}
 .apg p.g26 {{ font-weight:800; }}
 .apg p.gd {{ font-weight:800; }}
 .apg p.gc.gtt {{ background:{NOCHE}; color:#fff; border-bottom:none; font-weight:700; }}
-.apo {{ display:flex; align-items:baseline; gap:14px; background:#F3F5FA; border-radius:12px; padding:12px 16px; margin-top:14px; }}
-.apo p {{ font-size:20px; color:#5B6385; white-space:nowrap; }}
-.apo p.apv {{ font-size:28px; font-weight:800; color:{NAVY}; margin-right:22px; }}
-.apo p.apn {{ font-size:19px; color:#3D4466; margin-left:auto; }}
+.apo {{ display:flex; flex-wrap:wrap; align-items:flex-end; gap:0 32px; background:#F3ECE1; border-left:8px solid {ORO}; border-radius:12px; padding:8px 20px; margin-top:10px; }}
+.apo p.apl {{ font-size:15px; letter-spacing:1px; text-transform:uppercase; font-weight:700; color:#8A6A3C; white-space:nowrap; }}
+.apo p.apv {{ font-family:Fraunces, Georgia, serif; font-size:40px; color:{NAVY}; line-height:1.1; }}
+.apo p.apv.apd {{ color:{ROJO}; }}
+.apo p.apn {{ margin-left:auto; font-size:18px; color:#5B6385; white-space:nowrap; padding-bottom:8px; }}
 .ev {{ background:#F3F5FA; border-radius:16px; border-left:8px solid {TEAL}; padding:14px 22px; }}
 .ev p.evt {{ font-size:18px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:#5B6385; margin:0; }}
 .ev .evr3 {{ display:flex; align-items:flex-start; margin-top:4px; }}
