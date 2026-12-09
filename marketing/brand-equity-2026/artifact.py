@@ -415,7 +415,11 @@ def apt_html():
     rows = "".join(fila(l, apo[c][:3]) for c, l in CATS) + fila("Drean total", tot, "gtt")
     mx = min(CATS, key=lambda t: apo[t[0]][2] - apo[t[0]][1])
     mn = max(CATS, key=lambda t: apo[t[0]][2] - apo[t[0]][1])
-    return (f'<p class="aph">Puntos que aporta cada categoría</p>'
+    ej = "".join(f'<div class="apx"><p class="apxl">{E(l)}</p><p class="apxf">{f1(sm_raw(D[c]["Drean"][W[3]]))} × {round(D["pesos"][W[3]][c]*100)}%</p><p class="apxr">= {f1(apo[c][2])}</p></div>' for c, l in CATS)
+    return (f'<div class="apc"><p class="aph">Cómo se calculan los puntos</p>'
+            f'<p class="apt1">Puntos de cada categoría = su Salud de Marca × su peso. La suma de las tres es la Salud de Marca Drean.</p>'
+            f'{ej}<div class="apx aps"><p class="apxl">Salud de Marca Drean 2026</p><p class="apxf"></p><p class="apxr">= {f1(GLOBAL[3])}</p></div></div>'
+            f'<p class="aph">Puntos que aporta cada categoría</p>'
             f'<div class="gt apg"><p class="gh gl">Categoría</p>' + "".join(f'<p class="gh">{h}</p>' for h in ["2024", "2025", "2026", "vs 2025"]) + rows + '</div>'
             f'<div class="apo"><p>Objetivo 2026</p><p class="apv">{f0(GOB)}</p><p>Desvío</p><p class="apv" style="color:{tono(GLOBAL[3]-GOB, 0.005)}">{sg(GLOBAL[3]-GOB)}</p></div>'
             f'<p class="apn">{E(mx[1])} explica la baja: {sg(apo[mx[0]][2]-apo[mx[0]][1])} puntos. {E(mn[1])} suma {sg(apo[mn[0]][2]-apo[mn[0]][1])}.</p>')
@@ -423,8 +427,8 @@ def apt_html():
 
 slides.append(("general", content("general", "Drean total", "Aporte de cada categoría a la Salud de Marca",
     "Salud de Marca Drean · cada tramo = Salud de Marca de la categoría × su peso · puntos",
-    svg_stack(list(lect), segs, tot),
-    apt_html())))
+    svg_stack(list(lect), segs, tot, w=820),
+    apt_html()).replace('class="ct-slide"', 'class="ct-slide wide"', 1)))
 
 # Ventaja entre compradores del último año, Drean vs competencia
 def gap(c):
@@ -528,6 +532,15 @@ CSS = f"""
 p, h1, h2, h3, ul {{ margin:0; }}
 
 .aph {{ font-size:18px; letter-spacing:2px; text-transform:uppercase; color:{ORO}; font-weight:700; margin:0 0 10px; }}
+.wide .chart {{ width:880px; }}
+.wide .cards {{ width:776px; }}
+.apc {{ background:#F3F5FA; border-radius:14px; padding:14px 20px; margin-bottom:6px; }}
+.apc p.apt1 {{ font-size:19px; color:#3D4466; line-height:1.35; margin:2px 0 8px; }}
+.apx {{ display:flex; align-items:baseline; padding:5px 0; border-top:1px solid #DDE1EC; }}
+.apx p.apxl {{ width:290px; font-size:20px; font-weight:600; color:{NAVY}; }}
+.apx p.apxf {{ flex:1; font-size:20px; color:#5B6385; }}
+.apx p.apxr {{ font-size:22px; font-weight:800; color:{NAVY}; }}
+.apx.aps {{ border-top:2px solid {NAVY}; }}
 .apg {{ grid-template-columns:1.6fr 1fr 1fr 1fr 1fr; border-radius:12px; overflow:hidden; }}
 .apg p.gc {{ font-size:22px; padding:14px 4px; }}
 .apg p.gl {{ font-size:20px; }}
