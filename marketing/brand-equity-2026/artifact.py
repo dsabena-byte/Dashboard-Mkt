@@ -599,15 +599,18 @@ for c, label in CATS:
             ms = max(otros, key=lambda m: val(c, m, S26, k) - val(c, m, S25, k))
             dm = val(c, ms, S26, k) - val(c, ms, S25, k)
             t += (f"La mayor suba del mercado es {ms} ({sg2(dm)} pts). " if dm > 0 else f"Todas las marcas caen vs 2025; la que menos, {ms} ({sg2(dm)} pts). ")
-        if dr[3] is not None and k == "salud":  # compradores del último año (incluye el ex slide de tendencia)
-            ci = [x for x, _ in CATS].index(c)
-            t += (f"Compradores del último año: Drean llega a {fk(k, dr[3])} ({sg2(dr[3]-dr[1])} vs 2025) y {sg2(gd_dr[ci])} pts"
-                  f" vs la muestra total; la competencia, {sg2(gd_cp[ci])} pts.")
-            otro, gotro = [(m, x) for m, x in gaps[c] if m != "Drean"][0]
-            sube_u = max([m for m in con if m != "Drean" and val(c, m, "uno", k) is not None and val(c, m, S25, k) is not None], key=lambda m: val(c, m, "uno", k) - val(c, m, S25, k))
-            t += {"lav": f" Compradores del último año, sin Drean: vs la muestra total 2026 lidera {otro} ({sg2(gotro)}); vs 2025, {sube_u} ({sg2(val(c, sube_u, 'uno', k) - val(c, sube_u, S25, k))}).",
-                  "ref": "",
-                  "coc": " Mayor diferencia del estudio: Top of Mind de Drean 13,0% vs 6,0%, significativa."}[c]
+        if dr[3] is not None and k == "salud":  # solo vs 2025 (regla: general vs 2025 o último año vs 2025)
+            t += f"Compradores del último año: Drean llega a {fk(k, dr[3])} ({sg2(dr[3]-dr[1])} vs 2025)."
+            cand = [m for m in con if m != "Drean" and val(c, m, "uno", k) is not None and val(c, m, S25, k) is not None]
+            if cand:
+                sube_u = max(cand, key=lambda m: val(c, m, "uno", k) - val(c, m, S25, k))
+                du = val(c, sube_u, "uno", k) - val(c, sube_u, S25, k)
+                if du > 0.005:
+                    t += f" En el último año, sin Drean, la mayor suba vs 2025 es {sube_u} ({sg2(du)})."
+                elif du > -0.005:
+                    t += f" En el último año ninguna otra marca sube vs 2025; {sube_u} se mantiene igual."
+                else:
+                    t += f" En el último año todas las demás marcas caen vs 2025; la que menos, {sube_u} ({sg2(du)})."
         elif dr[3] is not None:
             t += f"Entre los compradores del último año Drean llega a {fk(k, dr[3])}: {sg2(dr[3]-dr[1])} pts vs 2025."
         return t
