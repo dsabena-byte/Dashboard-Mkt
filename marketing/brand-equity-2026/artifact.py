@@ -428,15 +428,13 @@ def bnum(x, f=lambda z: f1(z)):
 tk = (f'<div class="tk3w tkt"><div class="tk3 tot"><p class="tk3-h">Salud de Marca Drean 2026</p>'
       f'<p class="tkbig">{f1(GLOBAL[3])}</p>'
       f'<div class="tkd"><p>vs 2025</p>{fl_html(GLOBAL[3]-GLOBAL[2], f1(abs(GLOBAL[3]-GLOBAL[2])), "tkv " + ("neg" if GLOBAL[3] < GLOBAL[2] else "pos"))}</div>'
-      f'<div class="tkd"><p>vs objetivo {f1(GOB)}</p>{fl_html(GLOBAL[3]-GOB, f1(abs(GLOBAL[3]-GOB)), "tkv " + ("neg" if GLOBAL[3] < GOB else "pos"))}</div>'
-      f'<div class="tkd"><p>Últ. año vs 2025</p>{fl_html(GU-GLOBAL[2], f1(abs(GU-GLOBAL[2])), "tkv " + ("neg" if GU < GLOBAL[2] else "pos"))}</div></div></div>')
+      f'<div class="tkd"><p>vs objetivo {f1(GOB)}</p>{fl_html(GLOBAL[3]-GOB, f1(abs(GLOBAL[3]-GOB)), "tkv " + ("neg" if GLOBAL[3] < GOB else "pos"))}</div></div></div>')
 for c, l in CATS:
     a, b = D[c]["Drean"][S25], D[c]["Drean"][S26]
     ds = sm_raw(b) - sm_raw(a)
     partes = " · ".join(f'{n} {bnum(b[k]-a[k], fx)}' for k, n in [("tom", "TOM"), ("som", "SOM"), ("int", "Intención"), ("poder", "Poder")])
-    du = smu(c) - sm_raw(a)
     tk += (f'<div class="tk3w">{ICON[c]}<div class="tk3 {"up" if ds > 0 else "dn"}"><p class="tk3-h">{l}</p>'
-           f'<div class="tkm">{fl_html(ds, f1(abs(ds)), "tkn", VD if ds > 0 else RJ)}<p class="tkl">Salud de Marca vs 2025</p></div><p class="tks">Por indicador: {partes}</p><p class="tks">Últ. año vs 2025: {bnum(du)}</p></div></div>')
+           f'<div class="tkm">{fl_html(ds, f1(abs(ds)), "tkn", VD if ds > 0 else RJ)}<p class="tkl">Salud de Marca vs 2025</p></div><p class="tks">Por indicador: {partes}</p></div></div>')
 slides.append(("resultado", f'''<section id="resultado" class="s bts">
 <p class="eyebrow">Resultado general</p><h2 class="t">Evolución Salud de Marca</h2>
 <div class="axg axbt bt2">{"".join(cells)}</div>
@@ -530,13 +528,10 @@ apo = {c: [D["pesos"][w][c] * sm_raw(D[c]["Drean"][w]) for w in YRS] + [D["pesos
 def apt_html():
     """Grilla: puntos que aporta cada categoría (Salud de Marca × peso) y cambio vs 2025."""
     def fila(nombre, vals, cls=""):
-        d, du = vals[2] - vals[1], vals[3] - vals[1]
-        dc = lambda x: tono(x, 0.005) if not cls else ("#FF9C9C" if x < 0 else "#8FE0B4")
-        return (f'<p class="gc gl {cls}">{E(nombre)}</p>' + "".join(f'<p class="gc {cls}{" g26" if i == 2 else ""}">{f1(x)}</p>' for i, x in enumerate(vals[:3]))
-                + f'<p class="gc {cls} gd" style="color:{dc(d)}">{flecha(d) if cls else sg(d)}</p>'
-                + f'<p class="gc {cls} gu">{f1(vals[3])}</p>'
-                + f'<p class="gc {cls} gd" style="color:{dc(du)}">{flecha(du) if cls else sg(du)}</p>')
-    rows = "".join(fila(l, apo[c]) for c, l in CATS) + fila("Drean total", tot + [GU], "gtt")
+        d = vals[2] - vals[1]
+        return (f'<p class="gc gl {cls}">{E(nombre)}</p>' + "".join(f'<p class="gc {cls}{" g26" if i == 2 else ""}">{f1(x)}</p>' for i, x in enumerate(vals))
+                + f'<p class="gc {cls} gd" style="color:{tono(d, 0.005) if not cls else ("#FF9C9C" if d < 0 else "#8FE0B4")}">{flecha(d) if cls else sg(d)}</p>')
+    rows = "".join(fila(l, apo[c][:3]) for c, l in CATS) + fila("Drean total", tot, "gtt")
     mx = min(CATS, key=lambda t: apo[t[0]][2] - apo[t[0]][1])
     mn = max(CATS, key=lambda t: apo[t[0]][2] - apo[t[0]][1])
     ej = "".join(f'<p class="gc gl">{E(l)}</p><p class="gc">{f1(sm_raw(D[c]["Drean"][W[3]]))}</p><p class="gc">× {round(D["pesos"][W[3]][c]*100)}%</p><p class="gc g26">{f1(apo[c][2])}</p>' for c, l in CATS)
@@ -545,7 +540,7 @@ def apt_html():
             f'<div class="gt apcg"><p class="gh gl">Categoría</p><p class="gh">Salud de Marca</p><p class="gh">Peso</p><p class="gh">Puntos</p>'
             f'{ej}<p class="gc gl gtt">Salud de Marca Drean</p><p class="gc gtt"></p><p class="gc gtt">100%</p><p class="gc gtt">{f1(GLOBAL[3])}</p></div></div>'
             f'<div class="apb"><p class="aph">Evolución del aporte por categoría</p>'
-            f'<div class="gt apg"><p class="gh gl">Categoría</p>' + "".join(f'<p class="gh">{h}</p>' for h in ["2024", "2025", "2026", "vs 2025", "Últ. año", "Últ. año vs 2025"]) + rows + '</div></div>'
+            f'<div class="gt apg"><p class="gh gl">Categoría</p>' + "".join(f'<p class="gh">{h}</p>' for h in ["2024", "2025", "2026", "vs 2025"]) + rows + '</div></div>'
             )
 
 
@@ -772,7 +767,7 @@ p, h1, h2, h3, ul {{ margin:0; }}
 .mkg p.gc.gl {{ justify-content:flex-start; padding-left:8px; font-size:14px !important; white-space:nowrap; }}
 .mkg p.g26, .mkg p.gd {{ font-weight:800; }}
 .mkg p.gu {{ color:#8A91AE; }}
-.apg {{ grid-template-columns:1.5fr 1fr 1fr 1fr 1fr 1fr 1.1fr; border-radius:12px; overflow:hidden; }}
+.apg {{ grid-template-columns:1.6fr 1fr 1fr 1fr 1fr; border-radius:12px; overflow:hidden; }}
 .apg p.gc {{ font-size:21px; padding:7px 4px; }}
 .apg p.g26 {{ font-weight:800; }}
 .apg p.gd {{ font-weight:800; }}
