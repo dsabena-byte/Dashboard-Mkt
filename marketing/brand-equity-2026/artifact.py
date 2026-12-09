@@ -324,19 +324,20 @@ pesos_html = "".join('<table class="btw"><tr>' + "".join(f'<td style="width:100p
 VD, RJ = "#1f6b45", "#a12d2d"
 def bnum(x, f=lambda z: f1(z)):
     return f'<b style="color:{VD if x > 0 else RJ if x < 0 else TINTA}">{sg(x, f)}</b>'
-tk = ""
+tk = (f'<div class="tk3w tkt"><div class="tk3 tot"><p class="tk3-h">Salud de Marca Drean 2026</p>'
+      f'<p class="tkbig">{f1(GLOBAL[3])}</p>'
+      f'<p class="tkd"><span>vs 2025</span>{bnum(GLOBAL[3]-GLOBAL[2])}</p><p class="tkd"><span>vs objetivo {f0(GOB)}</span>{bnum(GLOBAL[3]-GOB)}</p></div></div>')
 for c, l in CATS:
     a, b = D[c]["Drean"][S25], D[c]["Drean"][S26]
     ds = sm_raw(b) - sm_raw(a)
-    dd = {k: b[k] - a[k] for k, _ in DIMS}
-    partes = f'{bnum(dd["tom"])} TOM, {bnum(dd["som"])} SOM, {bnum(dd["int"])} intención de compra y {bnum(dd["poder"])} poder de marca'
+    partes = " · ".join(f'{n} {bnum(b[k]-a[k])}' for k, n in [("tom", "TOM"), ("som", "SOM"), ("int", "Intención"), ("poder", "Poder")])
     tk += (f'<div class="tk3w">{ICON[c]}<div class="tk3 {"up" if ds > 0 else "dn"}"><p class="tk3-h">{l}</p>'
-           f'<p>{bnum(ds)} pts de salud de marca vs 2025: {partes}.</p></div></div>')
+           f'<p class="tkm">{bnum(ds)} <span>pts vs 2025</span></p><p class="tks">{partes}</p></div></div>')
 slides.append(("resultado", f'''<section id="resultado" class="s bts">
 <p class="kick">RESULTADO · BRAND TRACKING NOVIEMBRE 2026</p><h2 class="t">Evolución <i>Salud de Marca</i></h2>
 <div class="axg axbt bt2">{"".join(cells)}</div>
 <div class="btwr"><p class="btwl" style="width:240px">Peso x categoría</p>{pesos_html}</div>
-<div class="row" style="gap:28px;margin-top:16px">{tk}</div>
+<div class="row tkrow" style="gap:22px;margin-top:16px;align-items:flex-end">{tk}</div>
 <img class="logo-n" src="{LOGO_N}" alt="Drean">
 <p class="pn">2</p>
 </section>
@@ -399,12 +400,6 @@ def calc_tabla():
             f'<td>{fk(k, val(c, "Drean", W[3], k))}</td><td class="u">{fk(k, val(c, "Drean", "uno", k))}</td>' for c, _ in CATS) + "</tr>"
     return f'<table class="cal"><thead><tr><th></th>{head}</tr><tr class="sb">{sub}</tr></thead><tbody>{rows}</tbody></table>'
 
-
-slides.append(("calc", '<section id="calc" class="light">\n<p class="eyebrow">Resultado por categoría</p>\n<h2>Salud de Marca por categorías</h2>\n'
-               + '<div class="calc2">' + calc_tabla()
-               + f'<div class="ctot"><p class="tl">Drean total · 2026</p><p class="tb">{f1(GLOBAL[3])}</p>'
-               + f'<p class="tu2"><span>{f1(GU)}</span>último año</p><p class="cn">Objetivo 2026: {f0(GOB)}</p></div></div>\n'
-               + f'<img class="logo-n" src="{LOGO_N}" alt="Drean">\n<p class="foot">Fuente: Kantar Brand Tracking nov-26</p>\n</section>\n'))
 
 # Drean total: aporte de cada categoría (2024 · 2025 · 2026)
 lect = {"2024": W[1], "2025": W[2], "2026": W[3]}
@@ -745,6 +740,16 @@ section.bts {{ background:#FFFFFF; color:#0B1E6E; padding:100px 128px 120px; dis
 .bts .btw tr {{ background:#E9EEF8; }}
 .bts .btw td {{ padding:8px 4px; }}
 .bts .row {{ display:flex; }}
+.bts .tkt {{ flex:1.15; }}
+.bts .tk3.tot {{ background:{NOCHE}; border-top-color:{ORO}; padding:14px 22px; }}
+.bts .tk3.tot .tk3-h {{ color:{ORO2}; font-size:19px; text-transform:uppercase; letter-spacing:2px; }}
+.bts .tk3.tot p.tkbig {{ font-family:Fraunces, Georgia, serif; font-size:56px; color:#fff; line-height:1; margin:2px 0 4px; }}
+.bts .tk3.tot p.tkd {{ display:flex; justify-content:space-between; font-size:22px; color:#C9D2EC; border-top:1px solid #2B3B58; padding-top:6px; margin:0; }}
+.bts .tk3.tot p.tkd b {{ color:#fff !important; }}
+.bts .tk3.tot p.tkd b[style*="a12d2d"] {{ color:#F2A7A7 !important; }}
+.bts .tk3 p.tkm {{ font-size:34px; font-weight:700; margin:0; }}
+.bts .tk3 p.tkm span {{ font-size:20px; font-weight:400; color:#5B6385; }}
+.bts .tk3 p.tks {{ font-size:18px; color:#4A5568; margin:0; }}
 .bts .tk3w {{ flex:1; display:flex; flex-direction:column; gap:6px; }}
 .bts .tk3 {{ background:#F3F5FA; border-radius:14px; padding:12px 18px; border-top:5px solid #C9A97E; display:flex; flex-direction:column; gap:6px; }}
 .bts .tk3.up {{ border-top-color:#1f6b45; }}
