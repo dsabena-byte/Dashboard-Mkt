@@ -937,7 +937,21 @@ def _icono(sid, html):
     i = html.index('<p class="eyebrow">')
     j = html.index("</p>", i) + 4
     return html[:i] + f'<div class="eyi">{ICON[c]}{html[i:j]}</div>' + html[j:]
-slides = [(sid, _icono(sid, h)) for sid, h in slides]
+def _flechas(html):
+    # +x / −x en texto visible → ▲/▼ con color (en SVG ya van con flecha)
+    def txt(m):
+        t = m.group(0)
+        t = re.sub(r'(?<![\w,])\+(\d[\d.,]*)', lambda n: f'<span style="color:{VERDE}">▲ {n.group(1)}</span>', t)
+        return re.sub(r'(?<![\w,])[−-](\d[\d.,]*)', lambda n: f'<span style="color:{ROJO}">▼ {n.group(1)}</span>', t)
+    body, sep, rest = html.partition("<svg")
+    out = re.sub(r'>[^<>]+<', txt, body)
+    if sep:
+        svg, sep2, tail = rest.partition("</svg>")
+        svg = re.sub(r'fill="[^"]*">\+(\d[\d.,]*)<', lambda n: f'fill="{VERDE}">▲ {n.group(1)}<', svg)
+        svg = re.sub(r'fill="[^"]*">[−-](\d[\d.,]*)<', lambda n: f'fill="{ROJO}">▼ {n.group(1)}<', svg)
+        out += sep + svg + sep2 + (_flechas(tail) if sep2 else "")
+    return out
+slides = [(sid, _flechas(_icono(sid, h))) for sid, h in slides]
 slides = [(sid, re.sub(r'<p class="foot">.*?</p>\n?', '', h)) for sid, h in slides]  # sin fuentes al pie (pedido del user)
 for sid, h in slides:
     open(os.path.join(OUT, f"project/slides/{sid}.html"), "w").write(h)
