@@ -499,7 +499,7 @@ def marcas_html(c, con, k, concl=""):
                   f'<p class="gc gd{cl}" style="color:{col(du)}">{dvu}</p>')
     return (f'<div class="mkc"><p class="aph aph1">Cómo le fue a cada marca</p>'
             f'<div class="gt mkg"><p class="gh gl">Marca</p><p class="gh">2026</p><p class="gh">vs 2025</p><p class="gh">Últ. año</p><p class="gh">Últ. año vs 2025</p>{filas}</div>'
-            + (f'<div class="mkcl"><p class="mkclt">Conclusión</p><p class="mkclx">{E(concl)}</p></div>' if concl else '') + '</div>')
+            + (f'<div class="mkcl"><p class="mkclt">Conclusión</p><ul class="mkul">' + "".join(f'<li>{E(x.strip().rstrip("."))}.</li>' for x in re.split(r'(?<=\.)\s+', concl.strip()) if x.strip()) + '</ul></div>' if concl else '') + '</div>')
 
 
 # Salud de Marca por categorías (2026 y último año) + total
@@ -710,6 +710,9 @@ p, h1, h2, h3, ul {{ margin:0; }}
 .mkc {{ flex:1; display:grid; grid-template-rows:1fr 1fr; gap:22px; margin-bottom:46px; }}
 .mkcl {{ display:flex; flex-direction:column; justify-content:center; padding:18px 22px; background:#F3F5FA; border-left:6px solid {ORO}; border-radius:10px; }}
 .mkcl p.mkclt {{ font-size:14px; letter-spacing:2px; text-transform:uppercase; color:{ORO}; font-weight:700; margin-bottom:6px; }}
+.mkul {{ margin:0; padding-left:22px; }}
+.mkul li {{ font-size:18px; color:{NAVY}; line-height:1.35; margin-bottom:20px; }}
+.mkul li:last-child {{ margin-bottom:0; }}
 .mkcl p.mkclx {{ font-size:18px; color:{NAVY}; line-height:1.4; }}
 .mkg {{ flex:1; grid-template-columns:1.6fr 1fr 1fr 1fr 1fr; grid-template-rows:auto; grid-auto-rows:1fr; flex:1; border-radius:10px; overflow:hidden; background:#F3F5FA; }}
 .body.mk .chart {{ width:1130px; background:none; padding:0; }}
