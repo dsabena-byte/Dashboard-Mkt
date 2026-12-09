@@ -354,14 +354,14 @@ slides.append(("metodo", f"""<section id="metodo" class="light">
 <div class="m2c"><p class="m2n">1</p><h3>La muestra</h3>
 <p class="m2lead"><b>{MU["total"]} compradores</b> por categoría en cada ola, en dos grupos:</p>
 <div class="gt m2g"><p class="gh gl">Compraron</p>{"".join(f'<p class="gh">{l}</p>' for _, l in [("lav", "Lavado"), ("ref", "Refri"), ("coc", "Cocción")])}
-<p class="gc gl">Últimos 12 meses</p>{"".join(f'<p class="gc">{muu[c]}</p>' for c, _ in CATL)}
-<p class="gc gl">Hace 13 a 24 meses</p>{"".join(f'<p class="gc">{mod[c]}</p>' for c, _ in CATL)}
+<p class="gc gl">U12 meses</p>{"".join(f'<p class="gc">{muu[c]}</p>' for c, _ in CATL)}
+<p class="gc gl">U13 a U24 meses</p>{"".join(f'<p class="gc">{mod[c]}</p>' for c, _ in CATL)}
 <p class="gc gl gs">Total</p>{"".join(f'<p class="gc gs">{MU["total"]}</p>' for c, _ in CATL)}</div>
 <p class="m2ft">Las diferencias se consideran significativas con 95% de confianza.</p></div>
-<div class="m2c"><p class="m2n">2</p><h3>Los 4 indicadores</h3>
+<div class="m2c"><p class="m2n">2</p><h3>Salud de Marca</h3>
 <p class="m2lead">La Salud de Marca está compuesta por 4 indicadores:</p>
 <ul class="m2ul">{"".join(f"<li><b>{a}:</b> {b[0].lower() + b[1:]}</li>" for a, b in IND4)}</ul></div>
-<div class="m2c"><p class="m2n">3</p><h3>El cálculo</h3>
+<div class="m2c"><p class="m2n">3</p><h3>Cómo se calcula la SM</h3>
 <p class="m2k">En cada categoría</p>
 <div class="m2box"><p class="m2eq"><b>Salud de Marca = promedio de los 4 indicadores</b></p>
 <p class="m2sm">(Top of Mind + Share of Mind + Intención + Poder) ÷ 4</p></div>
@@ -806,6 +806,7 @@ section.ct-slide, section#metodo {{ display:flex; flex-direction:column; }}
 #metodo .m2lead, #metodo .m2ul {{ font-size:23px; }}
 #metodo .m2ul li {{ margin-bottom:22px; }}
 #metodo .m2g p.gc {{ font-size:24px; padding:16px 4px; }}
+#metodo .m2g p.gc.gl {{ white-space:nowrap; font-size:20px; padding-left:12px; }}
 #metodo .m2g p.gh {{ font-size:19px; padding:12px 4px; }}
 #metodo .m2ft {{ font-size:19px; margin-top:24px; }}
 #metodo .m2k {{ font-size:17px; margin:8px 0 12px; }}
