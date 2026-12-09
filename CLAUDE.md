@@ -69,7 +69,7 @@ reporte_existencia/cb_homologos).
     ver gotcha de web abajo).
 - **IA:** OpenAI **gpt-4o-mini** vía fetch (`OPENAI_API_KEY`). DataForSEO (`DATAFORSEO_AUTH`) para
   trends/search volume. Meta/GA4/DV360 tokens en los crons.
-- **Deploy:** push a `main` → Vercel deploya solo. (Rama designada por sesión: pushear con
+- **Deploy:** push a `main` → Vercel deploya solo. **LÍMITE Vercel Hobby = 100 deploys/día (9-dic-2026: se agotó y main quedó ~24 h sin publicar; cada commit deployaba 2 veces: main + preview de la rama `claude/*`).** Desde entonces `vercel.json` apaga los deploys de `claude/*`. Agrupar cambios en pocos pushes a main; los commits que solo tocan `marketing/` también gastan un deploy. (Rama designada por sesión: pushear con
   `git push origin HEAD:main`, rebasar si `main` avanzó.)
 - **Migraciones nuevas = GRANT explícito (desde 30-oct-2026, aviso de Supabase):** toda tabla nueva en `public` lleva en la MISMA migración `grant select … to authenticated` (si la lee el front; **NUNCA a `anon`** desde 0133, 26-oct-2026) y `grant select, insert, update, delete … to service_role`; sin eso la API REST da "permission denied". Las tablas existentes no cambian. Aplica también a bip-platform.
 - **Conectores de las sesiones (26-oct-2026, hecho por el user — NO volver a pedirlo):** Vercel = cuenta `dsabena@gmail.com` con los
