@@ -209,10 +209,11 @@ def tile(lbl, big, uno, delta, col):
             f'<p class="tu"><span>{E(uno)}</span>{LUC}</p></div><p class="td">{E(delta)}</p></div>')
 
 
-def content(sid, eyebrow, title, sub, chart, cards, notes=""):
+def content(sid, eyebrow, title, sub, chart, cards, notes="", concl=""):
     return (f'<section id="{sid}" class="ct-slide">\n<p class="eyebrow">{E(eyebrow)}</p>\n<h2>{E(title)}</h2>\n'
             f'<p class="sub">{E(sub)}</p>\n<div class="body"><div class="chart">{chart}</div>\n<div class="cards">{"".join(cards) if isinstance(cards, list) else cards}</div></div>\n'
-            f'<img class="logo-n" src="{LOGO_N}" alt="Drean">\n<p class="foot">Fuente: Kantar Brand Tracking nov-24, nov-25 y nov-26 · último año: compradores de los últimos 12 meses, nov-26</p>\n'
+            + (f'<div class="concl"><p class="cl">Conclusión</p><p class="ct2">{E(concl)}</p></div>\n' if concl else "")
+            + f'<img class="logo-n" src="{LOGO_N}" alt="Drean">\n<p class="foot">Fuente: Kantar Brand Tracking nov-24, nov-25 y nov-26 · último año: compradores de los últimos 12 meses, nov-26</p>\n'
             + (f"<aside>{E(notes)}</aside>\n" if notes else "") + "</section>\n")
 
 
@@ -487,11 +488,26 @@ for c, label in CATS:
 </section>
 '''))
     # 1 · Salud de Marca y sus componentes
-    slides.append((f"{c}-kpis", content(f"{c}-kpis", label, f"{label} · Salud de Marca y sus componentes",
+    sd = serie(c, "Drean", "salud")
+    dd = {l: serie(c, "Drean", k)[2] - serie(c, "Drean", k)[1] for k, l in DIMS}
+    suben = [l for l, d in dd.items() if d > 0.005]
+    bajan = [l for l, d in dd.items() if d < -0.005]
+    yl = lambda xs: ", ".join(xs[:-1]) + " y " + xs[-1] if len(xs) > 1 else xs[0]
+    if not bajan:
+        mov = "suben los 4 indicadores"
+    elif not suben:
+        mov = "caen los 4 indicadores"
+    else:
+        mov = f"sube{'n' if len(suben) > 1 else ''} {yl(suben)} y cae{'n' if len(bajan) > 1 else ''} {yl(bajan)}"
+    mx = max(dd, key=lambda l: abs(dd[l]))
+    concl_k = (f"La Salud de Marca Drean {'sube' if sd[2] > sd[1] else 'baja'} {f1(abs(sd[2]-sd[1]))} puntos vs 2025: {mov}; "
+               f"el mayor cambio es {mx} ({'+' if dd[mx] > 0 else '−'}{fx(abs(dd[mx]))} pts). "
+               f"Entre los compradores del último año llega a {f1(sd[3])}, {'por encima' if sd[3] > sd[2] else 'por debajo'} del total.")
+    slides.append((f"{c}-kpis", content(f"{c}-kpis", label, f"{label} · Salud de Marca Drean",
         "Drean · Salud de Marca y los 4 indicadores que la componen · %",
         svg_bars(["Salud de Marca"] + [l for _, l in DIMS], [{"name": n, "short": L4S.get(n, n), "values": [serie(c, "Drean", k)[i] for k in ["salud"] + [k for k, _ in DIMS]], "color": col,
                    **({"delta": [serie(c, "Drean", k)[i] - serie(c, "Drean", k)[1] for k in ["salud"] + [k for k, _ in DIMS]]} if i in (2, 3) else {})} for i, (n, col) in enumerate(zip(L4, C4))], fmt=f1),
-        evo("Salud de Marca", serie(c, "Drean", "salud"), col=NAVY, big=True) + "".join(evo(l, serie(c, "Drean", k), k=k, compact=True) for k, l in DIMS))))
+        evo("Salud de Marca", serie(c, "Drean", "salud"), col=NAVY, big=True) + "".join(evo(l, serie(c, "Drean", k), k=k, compact=True) for k, l in DIMS), concl=concl_k)))
 
     # 2 · Salud de Marca por marca
     con = sorted([m for m in marcas if val(c, m, S26, "salud") is not None], key=lambda m: -val(c, m, S26, "salud"))
@@ -596,6 +612,9 @@ p, h1, h2, h3, ul {{ margin:0; }}
 .cards .ev {{ flex:1; display:flex; flex-direction:column; justify-content:center; }}
 .cards .ev.big {{ flex:1.3; }}
 .cards .ev.cp {{ flex-direction:row; align-items:center; }}
+.concl {{ display:flex; align-items:baseline; gap:18px; margin-top:20px; padding:14px 22px; background:#F3F5FA; border-left:8px solid {ORO}; border-radius:12px; }}
+.concl p.cl {{ font-size:16px; letter-spacing:2px; text-transform:uppercase; color:{ORO}; font-weight:700; white-space:nowrap; }}
+.concl p.ct2 {{ font-size:21px; color:{NAVY}; line-height:1.35; }}
 .ev .evr3 {{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:8px; }}
 .ev .evc {{ background:#FFFFFF; border-radius:10px; padding:6px 10px; text-align:center; }}
 .ev p.evl {{ font-size:14px; color:#8A91AE; font-weight:600; white-space:nowrap; }}
