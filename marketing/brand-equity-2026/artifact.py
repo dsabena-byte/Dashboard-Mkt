@@ -654,17 +654,61 @@ for c, label in CATS:
         + '<div class="mini3">' + "".join(caja(l, k, conh, 335) for k, l in HELICE) + '</div></div>' + leyenda_marcas(ley, marcas),
         marcas_html(c, conp, "poder", concl_merc(conp, "poder", "Poder de marca")), body_cls="mk")))
 
-# Cierre
-vu = {c: smu(c) for c, _ in CATS}
-fin = [("Drean total", f"{f1(GLOBAL[2])} → {f1(GLOBAL[3])} ({sg(GLOBAL[3]-GLOBAL[2])}), {sg(GLOBAL[3]-GOB)} frente al objetivo de {f1(GOB)}.", AMBAR),
-       ("Lavado", f"Sube en los 4 componentes y lidera la categoría.", VERDE),
-       ("Refrigeración", f"Cae en los 4 componentes y explica la baja del total.", ROJO),
-       ("Cocción", f"Mejora por la intención de compra; sigue 4º entre las marcas.", VERDE),
-       ("Poder de marca", f"Drean lidera en Lavado; en Refrigeración y Cocción queda 5º.", TEAL),
-       ("Tendencia", "Compradores del último año: Drean llega a " + f1(GU) + " (" + sg(GU - GLOBAL[2]) + " vs 2025); "
-        + "; ".join(f"{l} {sg(smu(c) - sm(D[c]['Drean'][S25]))}" for c, l in CATS) + ".", GRIS)]
+# Cierre: de lo general a lo particular (total → qué lo explica → cada categoría → tendencia). Solo 2026 vs 2025 y vs objetivo.
+P25, P26 = D["pesos"][S25], D["pesos"][S26]
+IND = [("tom", "Top of Mind"), ("som", "Share of Mind"), ("int", "Intención"), ("poder", "Poder")]
+
+
+def rk(c, w, k="salud"):  # puesto de Drean y cantidad de marcas medidas
+    ms = sorted([m for m in D[c] if val(c, m, w, k) is not None], key=lambda m: -val(c, m, w, k))
+    return ms.index("Drean") + 1, len(ms), ms
+
+
+def aporte(c):
+    return P26[c] * sm_raw(D[c]["Drean"][S26]) - P25[c] * sm_raw(D[c]["Drean"][S25])
+
+
+def cat_row(c, l):
+    a, b = sm_raw(D[c]["Drean"][S25]), sm_raw(D[c]["Drean"][S26])
+    o, n_ = D[c]["Drean"][S25], D[c]["Drean"][S26]
+    p, n, ms = rk(c, S26)
+    lider = ms[0] if ms[0] != "Drean" else ms[1]
+    sube = [k for k, _ in IND if n_[k] > o[k]]
+    k, lk = max(IND, key=lambda x: (n_[x[0]] - o[x[0]]) * (1 if b > a else -1))  # el que más empuja en la dirección del resultado
+    mov = f"{lk} {fx(o[k])} → {fx(n_[k])}"
+    if len(sube) in (0, 4):
+        drv = f"{'Suben' if sube else 'Caen'} los 4 indicadores; el que más {'sube' if sube else 'cae'}: {mov}."
+    else:
+        drv = f"Lo mueve {'la Intención de compra' if k == 'int' else lk}: {fx(o[k])} → {fx(n_[k])}."
+    pos = (f"1º de {n}, {f1(b - sm_raw(D[c][lider][S26]))} pts arriba de {lider} (2º)." if p == 1
+           else f"{p}º de {n}; lidera {lider} con {f1(sm_raw(D[c][lider][S26]))}.")
+    gap25 = sm_raw(o) - sm_raw(D[c][lider][S25]) if D[c][lider].get(S25) else None
+    if p == 1 and gap25 is not None:
+        extra = " y amplía su liderazgo" if b - sm_raw(D[c][lider][S26]) > gap25 else " y sigue liderando"
+    elif aporte(c) < -0.005 and aporte(c) == min(aporte(x) for x, _ in CATS):
+        extra = ": es la categoría que baja el total"
+    elif P26[c] < 0.1:
+        extra = f", pero pesa {P26[c]*100:.0f} % del total"
+    else:
+        extra = ""
+    tit = f"{'Sube' if b > a else 'Cae'} a {f1(b)} ({sg(b - a)} vs 2025){extra}."
+    return l, tit, f"{drv} {pos}", (VERDE if b > a else ROJO)
+
+
+orden = sorted(CATS, key=lambda cl: -abs(aporte(cl[0])))
+sube_c = [l for c, l in CATS if aporte(c) > 0.005]
+baja_c = [l for c, l in CATS if aporte(c) < -0.005]
+fin = [("Salud de Marca", f"Drean queda en {f1(GLOBAL[3])}: {sg(GLOBAL[3]-GLOBAL[2])} vs 2025 y {sg(GLOBAL[3]-GOB)} frente al objetivo de {f1(GOB)}.",
+        f"Pesos en el total: Lavado {P26['lav']*100:.0f} %, Refrigeración {P26['ref']*100:.0f} %, Cocción {P26['coc']*100:.0f} %.", AMBAR),
+       ("Qué lo explica", f"{' y '.join(baja_c)} {'resta' if len(baja_c) == 1 else 'restan'} más de lo que {' y '.join(sube_c)} {'suma' if len(sube_c) == 1 else 'suman'}.",
+        "Aporte de cada categoría al cambio del total vs 2025: " + "; ".join(f"{l} {sg(aporte(c))} pts" for c, l in orden) + ".", TEAL)] \
+    + [cat_row(c, l) for c, l in CATS] \
+    + [("Tendencia", f"Entre los compradores del último año Drean llega a {f1(GU)} ({sg(GU - GLOBAL[2])} vs 2025).",
+        "Último año vs 2025: " + "; ".join(f"{l} {sg(smu(c) - sm_raw(D[c]['Drean'][S25]))}" for c, l in CATS) + "."
+        + "".join(f" {l} también cae entre los compradores recientes: la baja no es puntual." for c, l in CATS
+                  if smu(c) < sm_raw(D[c]['Drean'][S25]) and aporte(c) < 0), GRIS)]
 slides.append(("fin", '<section id="fin" class="dark">\n<img class="logo-w" src="' + LOGO_W + '" alt="Drean">\n<p class="eyebrow-l">Conclusiones</p>\n<h2 class="h2l">Qué dicen los datos</h2>\n<div class="fin">'
-               + "".join(f'<div class="fin-row" style="border-left-color:{col}"><h3>{E(a)}</h3><p>{E(b)}</p></div>' for a, b, col in fin) + "</div>\n</section>\n"))
+               + "".join(f'<div class="fin-row" style="border-left-color:{col}"><h3>{E(a)}</h3><div class="fin-t"><p class="fin-h">{E(h)}</p><p>{E(b)}</p></div></div>' for a, h, b, col in fin) + "</div>\n</section>\n"))
 
 CSS = f"""
 p, h1, h2, h3, ul {{ margin:0; }}
@@ -868,11 +912,12 @@ section.light, section.ct-slide {{ background:#FFFFFF; }}
 .def p {{ font-size:24px; color:#3D4466; margin:8px 0 0; line-height:1.35; }}
 .note {{ font-size:24px; color:#5B6385; margin:32px 0 0; }}
 .h2l {{ font-size:80px; color:#f4f1ec; }}
-.fin {{ display:flex; flex-direction:column; gap:16px; margin-top:40px; }}
+.fin {{ display:flex; flex-direction:column; gap:12px; margin-top:28px; }}
 .fin-row {{ background:#14263f; border-radius:20px; border-left:10px solid {TEAL}; padding:18px 32px; display:flex; gap:32px; align-items:center; }}
-.fin-row h3 {{ font-size:30px; color:#f4f1ec; width:300px; flex:0 0 300px; }}
-.fin-row p {{ font-size:26px; color:#DDE3F5; margin:0; line-height:1.35; }}
-#fin .eyebrow-l {{ margin-top:150px; }}
+.fin-row h3 {{ font-size:26px; color:#f4f1ec; width:250px; flex:0 0 250px; }}
+.fin-row p {{ font-size:19px; color:#B9C3E0; margin:0; line-height:1.35; }}
+.fin-row p.fin-h {{ font-size:24px; color:#FFFFFF; font-weight:600; margin-bottom:4px; }}
+#fin .eyebrow-l {{ margin-top:95px; }}
 #cover .eyebrow-l {{ margin-top:190px; }}
 #cover h1 {{ font-size:104px; }}
 .kpi {{ width:360px; padding:24px 32px; }}
