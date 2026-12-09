@@ -23,12 +23,11 @@ COMP = ["#A9B0C8", "#A9BBEB", "#5B6385", "#D5D9E6", "#2348B8", "#8B93B3"]
 
 
 def f1(v):
-    """Hasta 2 decimales (pedido del user): 33,56 · 18,1 · 34,0."""
+    """2 decimales fijos (Salud de Marca y puntos): 33,56 · 1,00."""
     if v is None:
         return "—"
     from decimal import Decimal, ROUND_HALF_UP  # 17,075 → 17,08 (el float redondea para abajo)
     t = f"{Decimal(repr(round(v, 6))).quantize(Decimal('0.01'), ROUND_HALF_UP):,.2f}"
-    t = t[:-1] if t.endswith("0") else t
     return t.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
@@ -37,7 +36,11 @@ def f0(v):
 
 
 def fx(v):
-    return f1(v)  # siempre con decimal (pedido del user: 2 → 2,0, igual que 0,7)
+    if v is None:
+        return "—"
+    from decimal import Decimal, ROUND_HALF_UP
+    t = f"{Decimal(repr(round(v, 6))).quantize(Decimal('0.1'), ROUND_HALF_UP):,.1f}"
+    return t.replace(",", "X").replace(".", ",").replace("X", ".")  # 1 decimal fijo (indicadores en %): 2 → 2,0
 
 
 def sg(v, f=f1):
@@ -133,14 +136,15 @@ def svg_bars(cats, series, w=1060, h=600, fmt=f1, legend=True, zero_line=False):
             out.append(f'<rect x="{x:.1f}" y="{top:.1f}" width="{bw:.1f}" height="{max(bot-top,1):.1f}" rx="6" fill="{col}"/>')
             ly = top - 12 if v >= 0 else bot + 30
             fs = 24 if bw >= 56 else 20 if bw >= 40 else 15
-            out.append(f'<text x="{x+bw/2:.1f}" y="{ly:.1f}" text-anchor="middle" font-size="{fs}" font-weight="700" fill="{TINTA}">{E(fmt(v))}</text>')
+            fm = fmt[ci] if isinstance(fmt, list) else fmt
+            out.append(f'<text x="{x+bw/2:.1f}" y="{ly:.1f}" text-anchor="middle" font-size="{fs}" font-weight="700" fill="{TINTA}">{E(fm(v))}</text>')
             if s.get("delta") and s["delta"][ci] is not None:  # desvío vs 2025 sobre la barra
                 d = s["delta"][ci]
                 up = d > 0.005
                 fill, ink = ("#DFF3E8", VERDE) if up else ("#FBE3E5", ROJO) if d < -0.005 else ("#F3ECE1", AMBAR)
                 py = (top + bot) / 2 - 11 if bot - top >= 34 else ly - fs - 26  # en el medio de la barra si entra
                 out.append(f'<rect x="{x-3:.1f}" y="{py:.1f}" width="{bw+6:.1f}" height="22" rx="11" fill="{fill}"/>')
-                out.append(f'<text x="{x+bw/2:.1f}" y="{py+16:.1f}" text-anchor="middle" font-size="{14 if bw >= 40 else 11}" font-weight="800" fill="{ink}">{"▲" if up else "▼" if d < -0.005 else "="}{E(f1(abs(d)))}</text>')
+                out.append(f'<text x="{x+bw/2:.1f}" y="{py+16:.1f}" text-anchor="middle" font-size="{14 if bw >= 40 else 11}" font-weight="800" fill="{ink}">{"▲" if up else "▼" if d < -0.005 else "="}{E((f1 if fm is sg else fm)(abs(d)))}</text>')
             if multi:
                 out.append(f'<text x="{x+bw/2:.1f}" y="{h-pad_b+22:.1f}" text-anchor="middle" font-size="12" fill="#8A91AE">{E(s.get("short", s["name"]))}</text>')
         cfs = 24 if gw >= 230 else 19
@@ -297,7 +301,7 @@ slides.append(("metodo", f"""<section id="metodo" class="light">
 <p class="gc gl gs">Total</p>{"".join(f'<p class="gc gs">{MU["total"]}</p>' for c, _ in CATL)}</div>
 <p class="m2ft">Las diferencias se consideran significativas con 95% de confianza.</p></div>
 <div class="m2c"><p class="m2n">2</p><h3>Los 4 indicadores</h3>
-<p class="m2lead">La Salud de Marca resume cuatro indicadores:</p>
+<p class="m2lead">La Salud de Marca está compuesta por 4 indicadores:</p>
 <ul class="m2ul">{"".join(f"<li><b>{a}:</b> {b[0].lower() + b[1:]}</li>" for a, b in IND4)}</ul></div>
 <div class="m2c"><p class="m2n">3</p><h3>El cálculo</h3>
 <p class="m2k">En cada categoría</p>
@@ -367,7 +371,7 @@ tk = (f'<div class="tk3w tkt"><div class="tk3 tot"><p class="tk3-h">Salud de Mar
 for c, l in CATS:
     a, b = D[c]["Drean"][S25], D[c]["Drean"][S26]
     ds = sm_raw(b) - sm_raw(a)
-    partes = " · ".join(f'{n} {bnum(b[k]-a[k])}' for k, n in [("tom", "TOM"), ("som", "SOM"), ("int", "Intención"), ("poder", "Poder")])
+    partes = " · ".join(f'{n} {bnum(b[k]-a[k], fx)}' for k, n in [("tom", "TOM"), ("som", "SOM"), ("int", "Intención"), ("poder", "Poder")])
     tk += (f'<div class="tk3w">{ICON[c]}<div class="tk3 {"up" if ds > 0 else "dn"}"><p class="tk3-h">{l}</p>'
            f'<div class="tkm">{fl_html(ds, f1(abs(ds)), "tkn", VD if ds > 0 else RJ)}<p class="tkl">Salud de Marca vs 2025</p></div><p class="tks">Por indicador: {partes}</p></div></div>')
 slides.append(("resultado", f'''<section id="resultado" class="s bts">
@@ -400,7 +404,7 @@ def serie(c, m, k):
 
 
 def fk(k, x):
-    return "—" if x is None else (f1(x) if k in ("salud", "poder") else fx(x))
+    return "—" if x is None else (f1(x) if k == "salud" else fx(x))
 
 
 def evo(tit, vals, k="salud", obj=None, col=None, big=False, compact=False):
@@ -418,6 +422,21 @@ def evo(tit, vals, k="salud", obj=None, col=None, big=False, compact=False):
     celdas = "".join(f'<div class="evc"><p class="evl">{lb}</p>{v}</div>' for lb, v in cols)
     return (f'<div class="ev{" big" if big else ""}{" cp" if compact else ""}" style="border-left-color:{col}"><p class="evt">{E(tit)}</p>'
             f'<div class="evr3">{celdas}</div></div>')
+
+
+def marcas_html(c, con, k):
+    """Cómo le fue a cada marca del gráfico: 2026 · vs 2025 · último año."""
+    filas = ""
+    for i, m in enumerate(con):
+        v25, v26, vu = val(c, m, S25, k), val(c, m, S26, k), val(c, m, "uno", k)
+        d = v26 - v25 if v25 is not None and v26 is not None else None
+        cl = " gs" if m == "Drean" else ""
+        dv = "—" if d is None else (sg(d) if abs(d) > 0.005 else "= 0,0")
+        filas += (f'<p class="gc gl{cl}">{i+1}º {E(m)}</p><p class="gc g26{cl}">{fk(k, v26)}</p>'
+                  f'<p class="gc gd{cl}" style="color:{AMBAR if d is None or abs(d) <= 0.005 else tono(d, 0.005)}">{dv}</p>'
+                  f'<p class="gc gu{cl}">{fk(k, vu)}</p>')
+    return (f'<div class="mkc"><p class="aph aph1">Cómo le fue a cada marca</p>'
+            f'<div class="gt mkg"><p class="gh gl">Marca</p><p class="gh">2026</p><p class="gh">vs 2025</p><p class="gh">Últ. año</p>{filas}</div></div>')
 
 
 # Salud de Marca por categorías (2026 y último año) + total
@@ -506,19 +525,19 @@ for c, label in CATS:
     slides.append((f"{c}-kpis", content(f"{c}-kpis", label, "Salud de Marca Drean",
         "Drean · Salud de Marca y los 4 indicadores que la componen · %",
         svg_bars(["Salud de Marca"] + [l for _, l in DIMS], [{"name": n, "short": L4S.get(n, n), "values": [serie(c, "Drean", k)[i] for k in ["salud"] + [k for k, _ in DIMS]], "color": col,
-                   **({"delta": [serie(c, "Drean", k)[i] - serie(c, "Drean", k)[1] for k in ["salud"] + [k for k, _ in DIMS]]} if i in (2, 3) else {})} for i, (n, col) in enumerate(zip(L4, C4))], fmt=f1),
+                   **({"delta": [serie(c, "Drean", k)[i] - serie(c, "Drean", k)[1] for k in ["salud"] + [k for k, _ in DIMS]]} if i in (2, 3) else {})} for i, (n, col) in enumerate(zip(L4, C4))], fmt=[f1, fx, fx, fx, fx]),
         evo("Salud de Marca", serie(c, "Drean", "salud"), col=NAVY, big=True) + "".join(evo(l, serie(c, "Drean", k), k=k, compact=True) for k, l in DIMS), concl=concl_k)))
 
     def concl_merc(con, k, nombre):
         """Conclusión de las slides de mercado: puesto de Drean, líder, mayor suba y último año."""
-        sg2 = lambda d: ("+" if d > 0 else "−") + (f1(abs(d)) if k in ("salud", "poder") else fx(abs(d)))
+        sg2 = lambda d: ("+" if d > 0 else "−") + (f1(abs(d)) if k == "salud" else fx(abs(d)))
         dr = serie(c, "Drean", k)
         c25 = sorted([m for m in con if val(c, m, S25, k) is not None], key=lambda m: -val(c, m, S25, k))
         p26, p25 = con.index("Drean") + 1, (c25.index("Drean") + 1 if "Drean" in c25 else None)
         t = f"Drean queda {p26}º de {len(con)}" + (f" ({p25}º en 2025)" if p25 and p25 != p26 else " (mismo puesto que en 2025)" if p25 else "")
         t += f" y {'sube' if dr[2] > dr[1] else 'baja'} {sg2(dr[2]-dr[1])[1:]} pts vs 2025. "
         if con[0] == "Drean":
-            t += f"Lidera con {sg2(dr[2]-val(c, con[1], S26, k))} pts sobre {con[1]}. "
+            t += f"Lidera con {sg2(dr[2]-val(c, con[1], S26, k))[1:]} pts de ventaja sobre {con[1]}. "
         else:
             t += f"Lidera {con[0]} con {fk(k, val(c, con[0], S26, k))}, {sg2(val(c, con[0], S26, k)-dr[2])[1:]} pts por encima de Drean. "
         otros = [m for m in c25 if m != "Drean"]
@@ -548,9 +567,7 @@ for c, label in CATS:
     slides.append((f"{c}-comp", content(f"{c}-comp", label, "Salud de Marca mercado",
         f"Salud de Marca por marca, ordenadas por 2026 · Drean {pos}º de {len(con)} · puntos",
         svg_bars(con, series_merc(con, "salud")),
-        [evo(f"Drean · {pos}º", serie(c, "Drean", "salud"), col=NAVY),
-         evo(f"{lider} · {'1º' if con[0] == lider else '2º'}", serie(c, lider, "salud"), col=GRIS),
-         evo(f"{sube} · {rs}", serie(c, sube, "salud"), col=GRIS)], concl=concl_merc(con, "salud", "Salud de Marca"))))
+        marcas_html(c, con, "salud"), concl=concl_merc(con, "salud", "Salud de Marca"))))
 
     # 3 · Poder de marca por marca
     conp = sorted([m for m in marcas if val(c, m, S26, "poder") is not None], key=lambda m: -val(c, m, S26, "poder"))
@@ -563,17 +580,15 @@ for c, label in CATS:
         rsp = rsp.replace("mayor suba", "2ª mayor suba").replace("la que menos cae", "2ª que menos cae")
     slides.append((f"{c}-poder", content(f"{c}-poder", label, "Poder de marca mercado",
         f"Poder de marca por marca, ordenadas por 2026 · Drean {rp}º de {len(conp)} · %",
-        svg_bars(conp, series_merc(conp, "poder")),
-        [evo(f"Drean · {rp}º", serie(c, "Drean", "poder"), k="poder", col=NAVY),
-         evo(f"{lp} · {'1º' if conp[0] == lp else '2º'}", serie(c, lp, "poder"), k="poder", col=GRIS),
-         evo(f"{sp} · {rsp}", serie(c, sp, "poder"), k="poder", col=GRIS)], concl=concl_merc(conp, "poder", "Poder de marca"))))
+        svg_bars(conp, series_merc(conp, "poder"), fmt=fx),
+        marcas_html(c, conp, "poder"), concl=concl_merc(conp, "poder", "Poder de marca"))))
 
     # 4 · Componentes del Poder de marca
     conh = sorted([m for m in marcas if val(c, m, S26, "sig") is not None], key=lambda m: -val(c, m, S26, "poder") if val(c, m, S26, "poder") else 0)
     hp = MU["helice_pesos"][c]
     def celda(x, cl, col, row):
         bg = "" if x is None else "#DFF3E8" if x >= 105 else "#FBE3E5" if x <= 95 else ""
-        return f'<p class="gc {cl}" style="grid-column:{col};grid-row:{row}{";background:" + bg if bg else ""}">{"—" if x is None else f1(x)}</p>'
+        return f'<p class="gc {cl}" style="grid-column:{col};grid-row:{row}{";background:" + bg if bg else ""}">{"—" if x is None else fx(x)}</p>'
     hx = ['<p class="gh gl" style="grid-column:1;grid-row:1 / 3">Marca</p>']
     for gi, (k, l) in enumerate(HELICE):
         c0 = 2 + gi * 4
@@ -623,6 +638,14 @@ p, h1, h2, h3, ul {{ margin:0; }}
 .apx p.apxf {{ flex:1; font-size:20px; color:#5B6385; }}
 .apx p.apxr {{ font-size:22px; font-weight:800; color:{NAVY}; }}
 .apx.aps {{ border-top:2px solid {NAVY}; }}
+.mkc {{ flex:1; display:flex; flex-direction:column; background:#F3F5FA; border-radius:16px; padding:20px 20px 16px; }}
+.mkg {{ flex:1; grid-template-columns:1.7fr 1fr 1.1fr 1fr; grid-template-rows:auto; grid-auto-rows:1fr; border-radius:12px; overflow:hidden; background:#FFFFFF; }}
+.mkg p.gh {{ display:flex; align-items:center; justify-content:center; }}
+.mkg p.gh.gl {{ justify-content:flex-start; }}
+.mkg p.gc {{ font-size:21px; display:flex; align-items:center; justify-content:center; padding:4px; }}
+.mkg p.gc.gl {{ justify-content:flex-start; padding-left:12px; font-size:19px; }}
+.mkg p.g26, .mkg p.gd {{ font-weight:800; }}
+.mkg p.gu {{ color:#8A91AE; }}
 .apg {{ grid-template-columns:1.6fr 1fr 1fr 1fr 1fr; border-radius:12px; overflow:hidden; }}
 .apg p.gc {{ font-size:21px; padding:7px 4px; }}
 .apg p.g26 {{ font-weight:800; }}
@@ -709,6 +732,34 @@ p, h1, h2, h3, ul {{ margin:0; }}
 .hxn p.hxs {{ padding:2px 10px; border-radius:6px; color:{NAVY}; margin-right:0; }}
 
 section {{ padding:96px 112px; font-family:'Inter', Arial, sans-serif; color:{TINTA}; }}
+/* ocupar todo el alto: nada apretado arriba y vacío abajo */
+section.ct-slide, section#metodo {{ display:flex; flex-direction:column; }}
+.ct-slide .body {{ flex:1; min-height:0; align-items:stretch; }}
+.ct-slide .chart {{ display:flex; flex-direction:column; justify-content:center; }}
+.ct-slide .concl {{ margin-top:24px; }}
+#metodo .m2 {{ flex:1; margin-top:40px; }}
+#metodo .m2c {{ padding:34px 36px; }}
+#metodo .m2c h3 {{ font-size:32px; margin-bottom:24px; }}
+#metodo .m2lead, #metodo .m2ul {{ font-size:23px; }}
+#metodo .m2ul li {{ margin-bottom:22px; }}
+#metodo .m2g p.gc {{ font-size:24px; padding:16px 4px; }}
+#metodo .m2g p.gh {{ font-size:19px; padding:12px 4px; }}
+#metodo .m2ft {{ font-size:19px; margin-top:24px; }}
+#metodo .m2k {{ font-size:17px; margin:8px 0 12px; }}
+#metodo .m2box {{ padding:18px 22px; }}
+#metodo .m2eq {{ font-size:22px; }}
+#metodo .m2sm {{ font-size:18px; }}
+#metodo .m2w {{ padding:13px 0; }}
+#metodo .m2w p.m2wl, #metodo .m2w p.m2wp {{ font-size:21px; }}
+.wide .cards {{ justify-content:center; gap:14px; }}
+.wide .apg p.gc, .wide .apcg p.gc {{ padding-top:13px !important; padding-bottom:13px !important; }}
+.wide .aph {{ margin-top:22px; }}
+.ct-slide .chart > .hxg {{ flex:1; width:100%; grid-template-rows:auto auto; grid-auto-rows:1fr; }}
+.ct-slide .chart > .hxg p.gc {{ display:flex; align-items:center; justify-content:center; }}
+.ct-slide .chart > .hxg p.gc.gl {{ justify-content:flex-start; }}
+#metodo .m2band {{ margin-top:32px; }}
+.bts .tkrow {{ margin-top:auto !important; }}
+.bts .axc {{ padding:15px 4px !important; }}
 h1, h2 {{ font-family:Fraunces, Georgia, serif; font-weight:400 !important; margin:0; }}
 h3 {{ font-family:Inter, Arial, sans-serif; margin:0; }}
 section.dark {{ background:{NOCHE}; color:#f4f1ec; }}
