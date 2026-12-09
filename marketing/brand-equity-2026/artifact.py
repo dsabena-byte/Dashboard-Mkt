@@ -603,8 +603,9 @@ for c, label in CATS:
             ci = [x for x, _ in CATS].index(c)
             t += (f"Compradores del último año: Drean llega a {fk(k, dr[3])} ({sg2(dr[3]-dr[1])} vs 2025) y {sg2(gd_dr[ci])} pts"
                   f" vs la muestra total; la competencia, {sg2(gd_cp[ci])} pts.")
-            otro = [m for m, _ in gaps[c] if m != "Drean"][0]
-            t += {"lav": f" Después de Drean, la que más mejora con esos compradores es {otro}.",
+            otro, gotro = [(m, x) for m, x in gaps[c] if m != "Drean"][0]
+            sube_u = max([m for m in con if m != "Drean" and val(c, m, "uno", k) is not None and val(c, m, S25, k) is not None], key=lambda m: val(c, m, "uno", k) - val(c, m, S25, k))
+            t += {"lav": f" Compradores del último año, sin Drean: vs la muestra total 2026 lidera {otro} ({sg2(gotro)}); vs 2025, {sube_u} ({sg2(val(c, sube_u, 'uno', k) - val(c, sube_u, S25, k))}).",
                   "ref": "",
                   "coc": " Mayor diferencia del estudio: Top of Mind de Drean 13,0% vs 6,0%, significativa."}[c]
         elif dr[3] is not None:
