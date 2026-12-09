@@ -401,7 +401,7 @@ for r, (k, l) in enumerate(filas):
         for j, (c, _) in enumerate(CATS):
             val = sm_raw(D[c]["Drean"][w]) if k == "salud" else D[c]["Drean"][w][k]
             cl = ""
-            if i > 0:  # color vs el año anterior (2024 sin color: no se compara contra 2023)
+            if i == len(OLAS3) - 1:  # solo 2026 lleva color, vs 2025 (regla: nunca otra comparación)
                 pw = OLAS3[i - 1][1]
                 pv = sm_raw(D[c]["Drean"][pw]) if k == "salud" else D[c]["Drean"][pw][k]
                 cl = " up" if round(val, 2) > round(pv, 2) else " dn" if round(val, 2) < round(pv, 2) else ""
@@ -524,7 +524,7 @@ def apt_html():
     def fila(nombre, vals, cls=""):
         d = vals[2] - vals[1]
         return (f'<p class="gc gl {cls}">{E(nombre)}</p>' + "".join(f'<p class="gc {cls}{" g26" if i == 2 else ""}">{f1(x)}</p>' for i, x in enumerate(vals))
-                + f'<p class="gc {cls} gd" style="color:{tono(d, 0.005) if not cls else ("#F2A7A7" if d < 0 else "#8FD6AE")}">{sg(d)}</p>')
+                + f'<p class="gc {cls} gd" style="color:{tono(d, 0.005) if not cls else ("#FF9C9C" if d < 0 else "#8FE0B4")}">{flecha(d) if cls else sg(d)}</p>')
     rows = "".join(fila(l, apo[c][:3]) for c, l in CATS) + fila("Drean total", tot, "gtt")
     mx = min(CATS, key=lambda t: apo[t[0]][2] - apo[t[0]][1])
     mn = max(CATS, key=lambda t: apo[t[0]][2] - apo[t[0]][1])
@@ -1064,19 +1064,22 @@ def _icono(sid, html):
     i = html.index('<p class="eyebrow">')
     j = html.index("</p>", i) + 4
     return html[:i] + f'<div class="eyi">{ICON[c]}{html[i:j]}</div>' + html[j:]
-def _flechas(html):
+def _flechas(html, oscuro=None):
     # +x / −x en texto visible → ▲/▼ con color (en SVG ya van con flecha)
+    if oscuro is None:
+        oscuro = 'class="dark"' in html
+    vd, rj = ("#8FE0B4", "#FF9C9C") if oscuro else (VERDE, ROJO)
     def txt(m):
         t = m.group(0)
-        t = re.sub(r'(?<![\w,])\+(\d[\d.,]*)', lambda n: f'<span style="color:{VERDE}">▲ {n.group(1)}</span>', t)
-        return re.sub(r'(?<![\w,])[−-](\d[\d.,]*)', lambda n: f'<span style="color:{ROJO}">▼ {n.group(1)}</span>', t)
+        t = re.sub(r'(?<![\w,])\+(\d[\d.,]*)', lambda n: f'<span style="color:{vd}">▲ {n.group(1)}</span>', t)
+        return re.sub(r'(?<![\w,])[−-](\d[\d.,]*)', lambda n: f'<span style="color:{rj}">▼ {n.group(1)}</span>', t)
     body, sep, rest = html.partition("<svg")
     out = re.sub(r'>[^<>]+<', txt, body)
     if sep:
         svg, sep2, tail = rest.partition("</svg>")
         svg = re.sub(r'fill="[^"]*">\+(\d[\d.,]*)<', lambda n: f'fill="{VERDE}">▲ {n.group(1)}<', svg)
         svg = re.sub(r'fill="[^"]*">[−-](\d[\d.,]*)<', lambda n: f'fill="{ROJO}">▼ {n.group(1)}<', svg)
-        out += sep + svg + sep2 + (_flechas(tail) if sep2 else "")
+        out += sep + svg + sep2 + (_flechas(tail, oscuro) if sep2 else "")
     return out
 slides = [(sid, _flechas(_icono(sid, h))) for sid, h in slides]
 slides = [(sid, re.sub(r'<p class="foot">.*?</p>\n?', '', h)) for sid, h in slides]  # sin fuentes al pie (pedido del user)
