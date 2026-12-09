@@ -261,41 +261,40 @@ slides.append(("calc", '<section id="calc" class="light">\n<p class="eyebrow">C�
                    ("Top of Mind", "% que nombra a la marca primero, sin ayuda."), ("Share of Mind", "% que nombra a la marca sin ayuda."),
                    ("Intención de compra", "% para el que sería su primera opción."),
                    ("Poder de marca", "Predisposición a elegirla. Kantar lo arma con la hélice.")])
-               + f'</div>\n<img class="logo-n" src="{LOGO_N}" alt="Drean">\n<p class="foot">Fuente: Kantar Brand Tracking nov-26 · objetivo 2026 de marca · los indicadores se leen por categoría, nunca promediados entre categorías</p>\n</section>\n'))
+               + f'</div>\n<img class="logo-n" src="{LOGO_N}" alt="Drean">\n<p class="foot">Fuente: Kantar Brand Tracking nov-26 · objetivo 2026 de marca</p>\n</section>\n'))
 
 # Metodología (slide 2): muestra, indicadores, cálculo por categoría y general
-hp = MU["helice_pesos"]
-pz = lambda w: " · ".join(f"{l} {round(D['pesos'][w][c]*100)}%" for c, l in [("lav", "Lav"), ("ref", "Refri"), ("coc", "Cocc")])
+muu = MU["uno"]
+mod = {c: MU["total"] - muu[c] for c, _ in CATS}
+grupo_html = lambda tit, sub, vals: (f'<div class="mg"><p class="mgt">{tit}</p><p class="mgs">{sub}</p>'
+                                     f'<div class="mgn">{"".join(f"<div><b>{vals[c]}</b><span>{l}</span></div>" for c, l in [("lav", "Lavado"), ("ref", "Refri"), ("coc", "Cocción")])}</div></div>')
+pw = D["pesos"][S26]
 slides.append(("metodo", f"""<section id="metodo" class="light">
 <p class="eyebrow">Metodología · Kantar Brand Tracking</p>
 <h2>Cómo se mide la Salud de Marca</h2>
 <div class="mt3">
 <div class="mcol"><h3>1 · La muestra</h3>
-<p class="mbig">{MU["total"]}</p><p class="msub">entrevistas por categoría (Lavado, Refrigeración, Cocción) en cada ola de noviembre.</p>
-<ul><li>Una ola por año, en noviembre; no se usan las mediciones de mitad de año.</li>
-<li>Diferencias vs el año anterior: Kantar marca las significativas al 95% de confianza (margen ±6,2 pts).</li>
-<li>Compradores del último año ({MU["uno"]["lav"]} · {MU["uno"]["ref"]} · {MU["uno"]["coc"]} casos): corte de nov-26 para leer tendencia; no se evalúa con él.</li>
-<li>El informe no detalla cómo se recluta (perfil, edad, zona): hay que pedírselo a Kantar.</li></ul></div>
+<p class="mbig">{MU["total"]}</p><p class="msub">compradores de la categoría por ola, en cada una de las tres categorías</p>
+{grupo_html("Últimos 12 meses", "Compraron en el último año", muu)}
+{grupo_html("Entre 13 y 24 meses", "Compraron el año anterior", mod)}
+<p class="mft">Variaciones significativas al 95% de confianza</p></div>
 <div class="mcol"><h3>2 · Los 4 indicadores</h3>
 <dl>
-<dt>Top of Mind (TOM)</dt><dd>% que nombra a la marca en primer lugar, sin ayuda.</dd>
-<dt>Share of Mind (SOM)</dt><dd>% que nombra a la marca sin ayuda, en cualquier posición.</dd>
-<dt>Intención de compra</dt><dd>Top box: % para el que la marca sería su primera opción de compra.</dd>
-<dt>Poder de marca</dt><dd>Predisposición a elegir la marca. Kantar lo arma con la hélice: Significativa, Saliente y Diferente, con peso propio por categoría (Lav {hp["lav"]["sig"]}/{hp["lav"]["sal"]}/{hp["lav"]["dif"]} · Refri {hp["ref"]["sig"]}/{hp["ref"]["sal"]}/{hp["ref"]["dif"]} · Cocc {hp["coc"]["sig"]}/{hp["coc"]["sal"]}/{hp["coc"]["dif"]}).</dd>
-</dl>
-<p class="mnote2">El texto exacto de cada pregunta no está en el informe de resultados: lo tiene Kantar.</p></div>
+<dt>Top of Mind</dt><dd>Primera marca que se menciona sin ayuda.</dd>
+<dt>Share of Mind</dt><dd>Menciones espontáneas de la marca, en cualquier orden.</dd>
+<dt>Intención de compra</dt><dd>Marca elegida como primera opción para la próxima compra.</dd>
+<dt>Poder de marca</dt><dd>Predisposición a elegir la marca: índice de Kantar que combina cuán significativa, diferente y saliente es.</dd>
+</dl></div>
 <div class="mcol"><h3>3 · El cálculo</h3>
 <p class="mlbl">Por categoría</p>
-<p class="mf">Salud de Marca = (TOM + SOM + Intención + Poder) ÷ 4</p>
+<p class="mf">(Top of Mind + Share of Mind + Intención + Poder) ÷ 4</p>
 <p class="mlbl">Drean total</p>
-<p class="mf">Lavado × peso + Refri × peso + Cocción × peso</p>
-<table class="mpz"><tr><th>Pesos</th><th>Lavado</th><th>Refri</th><th>Cocción</th></tr>
-{"".join(f"<tr><td>{y}</td>" + "".join(f"<td>{round(D['pesos'][w][c]*100)}%</td>" for c, _ in CATS) + "</tr>" for y, w in [("2024", W[1]), ("2025", W[2]), ("2026", W[3])])}</table>
+<p class="mf">Lavado × {round(pw["lav"]*100)}% + Refrigeración × {round(pw["ref"]*100)}% + Cocción × {round(pw["coc"]*100)}%</p>
 <p class="mlbl">Objetivo 2026</p>
-<p class="mf">{f0(GOB)} · solo para el total de marca (no hay objetivo por categoría)</p></div>
+<p class="mobj">{f0(GOB)}</p></div>
 </div>
 <img class="logo-n" src="{LOGO_N}" alt="Drean">
-<p class="foot">Fuente: Kantar Brand Tracking 2026 · Argentina Scorecard (dic-26); pesos de categoría definidos por Marketing</p>
+<p class="foot">Fuente: Kantar Brand Tracking · Argentina Scorecard 2026</p>
 </section>
 """))
 
@@ -371,9 +370,9 @@ f2 = lambda x: f"{x:.2f}".replace(".", ",")
 slides.append(("general", content("general", "Drean total", f"Drean cierra 2026 en {f1(GLOBAL[3])}: {sg(GLOBAL[3]-GLOBAL[2])} vs 2025 y {sg(GLOBAL[3]-GOB)} vs el objetivo",
     "Salud de Marca Drean · cada tramo = aporte de la categoría (Salud × peso) · puntos",
     svg_stack(list(lect), segs, tot, plain={2: "#B8A07A"}),
-    [card(ROJO if GLOBAL[3] < GOB else VERDE, "Vs objetivo de marca", f"{sg(GLOBAL[3]-GOB)} pts del objetivo {f0(GOB)}", f"{f1(GLOBAL[3])} vs {f0(GOB)}. El objetivo es solo para el total: no se abre por categoría."),
+    [card(ROJO if GLOBAL[3] < GOB else VERDE, "Vs objetivo de marca", f"{sg(GLOBAL[3]-GOB)} pts del objetivo {f0(GOB)}", f"Salud de Marca {f1(GLOBAL[3])} frente a un objetivo de {f0(GOB)}."),
      card(AMBAR, "Vs nov-25", f"{sg(GLOBAL[3]-GLOBAL[2])} pts en el año", f"Lavado {sg(ap[0])}, Refrigeración {sg(ap[1])}, Cocción {sg(ap[2], f2)}."),
-     card(GRIS, "Tendencia", f"{LU}: {f1(GU)}", f"Lectura de tendencia ({sg(GU-GLOBAL[3])} sobre el total). No es el dato con el que se evalúa.")])))
+     card(GRIS, "Tendencia", f"{LU}: {f1(GU)}", f"{sg(GU-GLOBAL[3])} sobre el total entre quienes compraron en el último año.")])))
 
 # Salud por categoría
 slides.append(("cats", content("cats", "Drean total", "Lavado y Cocción suben vs 2025; Refrigeración cae 4 pts",
@@ -495,7 +494,7 @@ fin = [("Drean total", f"Salud de Marca {f1(GLOBAL[3])}: {sg(GLOBAL[3]-GLOBAL[2]
        ("Refrigeración", f"{f1(v['ref'][2])} → {f1(v['ref'][3])} ({sg(v['ref'][3]-v['ref'][2])}): cae en los 4 indicadores y explica la baja del total.", ROJO),
        ("Cocción", f"{f1(v['coc'][2])} → {f1(v['coc'][3])} ({sg(v['coc'][3]-v['coc'][2])}): sube la intención (+5); queda 4º de 5 marcas.", VERDE),
        ("Hélice", f"Drean es la más saliente en Lavado ({D['lav']['Drean'][S26]['sal']}); en Refrigeración queda en el promedio.", TEAL),
-       ("Tendencia", f"Compradores 1 año: {f1(GU)}. Quienes compraron en 2026 ven mejor a Drean en Lavado y Cocción; es lectura de tendencia, no de evaluación.", GRIS)]
+       ("Tendencia", f"Compradores 1 año: {f1(GU)}. Quienes compraron en el último año valoran mejor a Drean en Lavado y Cocción.", GRIS)]
 slides.append(("fin", '<section id="fin" class="dark">\n<img class="logo-w" src="' + LOGO_W + '" alt="Drean">\n<p class="eyebrow-l">Conclusiones</p>\n<h2 class="h2l">Qué dicen los datos</h2>\n<div class="fin">'
                + "".join(f'<div class="fin-row" style="border-left-color:{col}"><h3>{E(a)}</h3><p>{E(b)}</p></div>' for a, b, col in fin) + "</div>\n</section>\n"))
 
@@ -683,6 +682,18 @@ section.bts {{ background:#FFFFFF; color:#0B1E6E; padding:100px 128px 120px; dis
 .mpz th {{ font-size:16px; text-transform:uppercase; letter-spacing:1px; color:#5B6385; text-align:center; padding:6px; border-bottom:2px solid #D5D9E6; }}
 .mpz td {{ text-align:center; padding:6px; border-bottom:1px solid #EEF0F6; font-variant-numeric:tabular-nums; }}
 .mpz td:first-child, .mpz th:first-child {{ text-align:left; font-weight:700; }}
+
+.mg {{ background:#FFFFFF; border-radius:12px; padding:12px 16px; margin-top:12px; border-left:5px solid {NAVY}; }}
+.mg + .mg {{ border-left-color:{CIELO}; }}
+.mgt {{ font-size:22px; font-weight:800; color:{NAVY}; margin:0; }}
+.mgs {{ font-size:18px; color:#5B6385; margin:2px 0 8px; }}
+.mgn {{ display:flex; gap:28px; }}
+.mgn b {{ font-family:Fraunces, Georgia, serif; font-size:34px; font-weight:400; color:{NAVY}; display:block; line-height:1; }}
+.mgn span {{ font-size:16px; color:#5B6385; }}
+.mft {{ font-size:18px; color:#5B6385; margin:14px 0 0; }}
+.mobj {{ font-family:Fraunces, Georgia, serif; font-size:72px; color:{ORO}; margin:4px 0 0; line-height:1; }}
+.mcol dt {{ font-size:24px !important; margin-top:18px !important; }}
+.mcol dd {{ font-size:22px !important; }}
 """
 
 os.makedirs(os.path.join(OUT, "project/slides"), exist_ok=True)
