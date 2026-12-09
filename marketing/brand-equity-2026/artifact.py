@@ -776,6 +776,15 @@ section.bts {{ background:#FFFFFF; color:#0B1E6E; padding:96px 112px; display:fl
 .bts .tk3.dn {{ border-top-color:#a12d2d; }}
 .bts .tk3 .tk3-h {{ font-size:24px; font-weight:700; color:#0B1E6E; }}
 .bts .tk3 p {{ font-size:24px; line-height:1.35; color:#4A5568; }}
+.bts .tk3.tot p.tk3-h {{ color:{ORO2}; font-size:19px; }}
+.bts .tk3.tot p.tkbig {{ color:#FFFFFF; font-size:56px; line-height:1; }}
+.bts .tk3.tot .tkd p {{ font-size:22px; color:#DCE3F5; }}
+.bts .tk3.tot .tkd p.tkv {{ font-size:28px; font-weight:800; color:#FFFFFF; }}
+.bts .tk3.tot .tkd p.tkv.neg {{ color:#FFB3B3; }}
+.bts .tk3.tot .tkd p.tkv.pos {{ color:#9FE3BD; }}
+.bts .tk3 .tkm p.tkn {{ font-size:34px; font-weight:700; }}
+.bts .tk3 .tkm p.tkl {{ font-size:20px; color:#5B6385; }}
+.bts .tk3 p.tks {{ font-size:18px; color:#4A5568; }}
 .bts .pn {{ position:absolute; right:128px; bottom:36px; font-size:24px; color:#6B7280; }}
 .bts .logo-n {{ right:128px; }}
 
