@@ -14,8 +14,8 @@ import { SM_WAVES, type KVals } from "./salud-marca-model";
 export const KANTAR_CFG_SLUG = "cfg-kantar";
 export type CatKey = "lav" | "ref" | "coc";
 export const CAT_LABEL: Record<CatKey, string> = { lav: "Lavado", ref: "Refrigeración", coc: "Cocción" };
-/** Olas que la planilla puede pisar (las medidas). nov-26 = proyección del modelo, no se pisa. */
-export const KANTAR_SHEET_WAVES: string[] = SM_WAVES.filter((w) => w !== "nov-26");
+/** Olas que la planilla puede pisar (todas medidas desde el BT 2026, cargado 9-dic-2026). */
+export const KANTAR_SHEET_WAVES: string[] = [...SM_WAVES];
 
 export interface KantarSheetConfig {
   datasetId: string;

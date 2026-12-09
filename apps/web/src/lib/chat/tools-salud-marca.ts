@@ -6,7 +6,7 @@ import type { ChatTool } from "./types";
 
 // ============================================================================
 // Salud de Marca (/salud-marca, Kantar). Consolidado de Drean por categoría y ola
-// (nov-26 = proyección share→equity del modelo del dash) + comparativo por marca.
+// (nov-26 = Brand Tracking 2026, medido) + comparativo por marca.
 // ============================================================================
 
 const KANTAR: Record<string, Record<string, Record<string, KVals>>> = { Lavado: KANTAR_LAVADO, Refrigeración: KANTAR_REFRI, Cocción: KANTAR_COCCION };
@@ -16,7 +16,7 @@ export const saludMarcaTools: ChatTool[] = [
   {
     name: "get_salud_de_marca",
     description:
-      "Salud de Marca de Drean (Kantar) por categoría (Lavado/Refrigeración/Cocción) y ola (nov-23, nov-24, nov-25 reales; nov-26 = proyección del modelo share GfK → equity): Top of Mind, Share of Mind, Intención de compra, Poder de Marca y puntaje SM (0.25×Σ) + consolidado ponderado por categoría. Con competencia=true agrega esas métricas por marca competidora (olas reales).",
+      "Salud de Marca de Drean (Kantar) por categoría (Lavado/Refrigeración/Cocción) y ola (nov-23 a nov-26, todas medidas; nov-26 = Brand Tracking 2026): Top of Mind, Share of Mind, Intención de compra, Poder de Marca y puntaje SM (0.25×Σ) + consolidado ponderado por categoría. Con competencia=true agrega esas métricas por marca competidora (olas reales).",
     parameters: {
       type: "object",
       properties: {
@@ -38,7 +38,7 @@ export const saludMarcaTools: ChatTool[] = [
       };
       if (args.competencia === true) {
         const cats = typeof args.categoria === "string" && KANTAR[args.categoria] ? [args.categoria] : Object.keys(KANTAR);
-        const olas = SM_WAVES.filter((w) => w !== "nov-26");
+        const olas = [...SM_WAVES];
         out.competencia = cats.map((c) => ({
           categoria: c,
           marcas: Object.entries(KANTAR[c]!).map(([marca, byWave]) => ({

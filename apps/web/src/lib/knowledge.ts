@@ -250,7 +250,7 @@ export const DASH_KNOW: Record<string, DashKnow> = {
       "<b>Impacto en el negocio:</b> una marca fuerte vende más a igual inversión y sostiene precio: el equity es la razón por la que el share de mañana no depende solo de la pauta de hoy.",
     ],
     practicas: [
-      { nombre: "Proyección ≠ medición", detalle: "la ola proyectada (nov-26) es una estimación desde los drivers de mercado: leela como dirección, no como dato de Kantar." },
+      { nombre: "Proyección ≠ medición", detalle: "si una ola todavía no se midió, el tablero la proyecta desde los drivers de mercado: leela como dirección, no como dato. nov-26 ya está medida (Brand Tracking 2026)." },
       { nombre: "TOM contra SOM", detalle: "SOM alto con TOM bajo = te conocen pero no sos la primera opción: falta saliencia (alcance, frecuencia efectiva, activos distintivos)." },
       { nombre: "Intención contra share", detalle: "intención alta con share bajo indica una fuga en el punto de venta: revisá Cuadros Básicos, Floor Share y precio." },
     ],

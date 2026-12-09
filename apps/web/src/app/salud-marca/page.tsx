@@ -34,7 +34,7 @@ const WAVES_LAVADO = [
   { label: "nov-24", mes: "2024-11-01" },
   { label: "jun-25", mes: "2025-06-01" },
   { label: "nov-25", mes: "2025-11-01" },
-  { label: "nov-26", mes: "2026-11-01" }, // ola futura a estimar
+  { label: "nov-26", mes: "2026-11-01" }, // Brand Tracking 2026 (medido)
 ] as const;
 const WAVES_REFRI = [
   { label: "nov-23", mes: "2023-11-01" },
@@ -42,7 +42,7 @@ const WAVES_REFRI = [
   { label: "nov-24", mes: "2024-11-01" },
   { label: "jun-25", mes: "2025-06-01" },
   { label: "nov-25", mes: "2025-11-01" },
-  { label: "nov-26", mes: "2026-11-01" }, // ola futura a estimar
+  { label: "nov-26", mes: "2026-11-01" }, // Brand Tracking 2026 (medido)
 ] as const;
 const WAVES_COCCION = [
   { label: "nov-23", mes: "2023-11-01" },
@@ -256,10 +256,7 @@ function DreanSaludConsolidada({ series, kantar }: { series: Record<"lav" | "ref
         </table>
         <div className="mt-3 space-y-1 text-[11px] leading-relaxed text-muted-foreground">
           <p>
-            <span className="font-semibold text-blue-600">Azul</span> = valor <strong>proyectado</strong> para nov-26 (modelo de mercado).{" "}
-            <span className="font-semibold text-amber-600">Ámbar</span> = se <strong>arrastra el valor de nov-25</strong> porque esa
-            categoría/dimensión <strong>no tiene proyección de marca</strong> (Refrigeración no se estima; Intención no acopla en ninguna
-            categoría; Poder no se estima en Lavado).
+            nov-26 = <strong>Brand Tracking 2026</strong> (medido). Si una ola todavía no tiene medición, se proyecta desde el mercado (<span className="font-semibold text-blue-600">azul</span>) o se arrastra la anterior (<span className="font-semibold text-amber-600">ámbar</span>).
           </p>
         </div>
       </div>

@@ -130,7 +130,7 @@ const CTX: DashContexto[] = [
   },
   {
     key: "salud-marca", path: "/salud-marca", label: "Salud de Marca",
-    foco: "Kantar: TOM, SOM, Intención y Poder de marca por categoría y ola; proyección nov-26 del modelo share→equity; comparativo con la competencia.",
+    foco: "Kantar: TOM, SOM, Intención y Poder de marca por categoría y ola; ola nov-26 medida (Brand Tracking 2026); comparativo con la competencia.",
     sugerencias: [
       "¿Cómo viene la Salud de Marca por categoría y qué la mueve?",
       "¿Dónde estamos peor vs la competencia en intención de compra?",
