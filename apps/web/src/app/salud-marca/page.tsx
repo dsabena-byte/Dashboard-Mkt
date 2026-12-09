@@ -12,6 +12,8 @@ import {
 import { DashTabBar } from "@/components/diagnostico/dash-tabs";
 import { HowToRead } from "@/components/knowledge/how-to-read";
 import { getKantarData, KANTAR_CONST, type KantarData } from "@/lib/kantar-sheet";
+import { getProyeccionSaludMarca } from "@/lib/salud-marca-proyeccion-server";
+import { ProyeccionSaludMarca } from "@/components/salud-marca/proyeccion";
 
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
@@ -21,6 +23,7 @@ const TABS = [
   { key: "refrigeracion", label: "Refrigeración", idx: 1 },
   { key: "coccion", label: "Cocción", idx: 2 },
   { key: "marca", label: "Marca", idx: 3 },
+  { key: "proyeccion", label: "Proyección nov-27", idx: 4 },
 ] as const;
 
 // Salud de Marca Kantar (Drean, categoría Lavado) por ola de medición.
@@ -103,6 +106,19 @@ export default async function SaludMarcaPage({ searchParams }: { searchParams?: 
           catLabel={smCfg.label}
           tabKey={smCfg.tabKey}
         />
+      </div>
+    );
+  }
+
+  // ===== Tab "Proyección": modelo de 3 capas (inercia comercial + marketing + competencia) =====
+  if (tab.key === "proyeccion") {
+    const proy = await getProyeccionSaludMarca(kantar).catch((e: unknown) => (e instanceof Error ? e.message : String(e)));
+    return (
+      <div className="space-y-5">
+        <Header tab={tab} lastUpdated={lastUpdated} />
+        {typeof proy === "string"
+          ? <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm">No se pudo calcular la proyección: {proy}</p>
+          : <ProyeccionSaludMarca p={proy} />}
       </div>
     );
   }
@@ -838,8 +854,8 @@ function Header({ tab, lastUpdated }: { tab: (typeof TABS)[number]; lastUpdated?
         </div>
         <p className="max-w-3xl text-sm text-muted-foreground">
           Salud de marca medida por <b>Kantar</b> (Top of Mind, Share of Mind, Intención y Poder de marca) por categoría,
-          contrastada con la evolución de mercado. La proyección de <b>Nov-2026</b> se estima desde los drivers de mercado de
-          cada marca. El tab <b>Marca</b> consolida a Drean ponderando las categorías.
+          contrastada con la evolución de mercado. El tab <b>Marca</b> consolida a Drean ponderando las categorías y{" "}
+          <b>Proyección nov-27</b> estima la próxima ola con inercia comercial, marketing propio y competencia.
         </p>
       </header>
       <HowToRead slug="salud-marca" />
