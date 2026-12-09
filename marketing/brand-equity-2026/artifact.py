@@ -202,6 +202,11 @@ def svg_mini(titulo, series, fmt, w=520, h=290):
                        f'<circle cx="{x(3):.1f}" cy="{y(vs[3]):.1f}" r="{6 if dr else 4.5}" fill="#FFFFFF" stroke="{col}" stroke-width="3"/>')
         if vs[2] is not None:
             ends.append([y(vs[2]), dr, col, vs[2]])
+        if dr:  # Drean: todos sus valores arriba de cada punto (el de 2026 va con las etiquetas de abajo)
+            for i in (0, 1, 3):
+                if vs[i] is not None:
+                    out.append(f'<text x="{x(i):.1f}" y="{y(vs[i])-13:.1f}" text-anchor="middle" font-size="15" font-weight="800" fill="{col}"'
+                               f' stroke="#F3F5FA" stroke-width="4" paint-order="stroke">{E(fmt(vs[i]))}</text>')
     # cada valor junto a SU punto: Drean siempre; el resto solo si no se pisa con uno ya puesto (nunca se desplaza)
     ends.sort(key=lambda e: (not e[1], e[0]))
     puestos = []
