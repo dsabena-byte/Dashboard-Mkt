@@ -242,7 +242,13 @@ function Gastos({ datos, version, cargando, onVersion, onCambio }: {
       </div>
 
       <div className="rounded-lg border">
-        <table className="w-full text-[11px]">
+        {/* Ancho fijo: números con su ancho justo en una línea, los textos se reparten el resto y bajan de renglón → sin barra horizontal. */}
+        <table className="w-full table-fixed text-[11px]">
+          <colgroup>
+            {!anclaMonto && <col style={{ width: "100px" }} />}
+            {cols.map((c) => <Fragment key={c.key}><col style={c.w ? { width: c.w } : undefined} />{c.key === anclaMonto && <col style={{ width: "100px" }} />}</Fragment>)}
+            <col style={{ width: "64px" }} />
+          </colgroup>
           <thead className="bg-muted/50 text-left text-[10px] uppercase tracking-wide text-muted-foreground">
             <tr>
               {!anclaMonto && thMonto}
@@ -265,7 +271,7 @@ function Gastos({ datos, version, cargando, onVersion, onCambio }: {
                 {!anclaMonto && tdMonto(l)}
                 {cols.map((c) => (
                   <Fragment key={c.key}>
-                    <td className={`px-1.5 py-1.5 ${c.num ? "whitespace-nowrap tabular-nums" : "break-words"}`}>
+                    <td className={`px-1.5 py-1.5 ${c.num ? "overflow-hidden text-ellipsis whitespace-nowrap tabular-nums" : "break-words"}`} title={c.num ? c.get(l) : undefined}>
                       <Celda col={c.key} linea={l} catalogo={datos.catalogo} editable={puede} texto={c.get(l)} onGuardar={(p) => guardarCelda(l, p)} />
                     </td>
                     {c.key === anclaMonto && tdMonto(l)}
@@ -292,17 +298,17 @@ function Gastos({ datos, version, cargando, onVersion, onCambio }: {
 // Columnas de la lista (orden de la planilla). get = texto que se ve y que se filtra.
 // orden = cómo se ordenan los valores en el filtro (por defecto alfabético).
 const COLS: { key: string; label: string; w: string; get: (l: Linea) => string; orden?: (v: string) => number; num?: boolean }[] = [
-  { key: "mes", label: "Mes", w: "6%", get: (l) => MES_CAP[l.mes - 1] ?? "", orden: (v) => MES_CAP.indexOf(v) },
-  { key: "cuenta", label: "Cuenta", w: "10%", get: (l) => l.nombre_cta },
-  { key: "concepto", label: "Concepto", w: "9%", get: (l) => l.concepto },
-  { key: "proveedor", label: "Proveedor", w: "9%", get: (l) => l.proveedor ?? l.nro_proveedor ?? "" },
-  { key: "detalle", label: "Detalle", w: "18%", get: (l) => l.detalle ?? "" },
-  { key: "solped", label: "Solped", w: "7%", get: (l) => l.solped ?? "", num: true },
-  { key: "oc", label: "OC", w: "7%", get: (l) => l.oc ?? "", num: true },
-  { key: "recepcion", label: "Recepción", w: "7%", get: (l) => l.nro_recepcion ?? "", num: true },
-  { key: "contab", label: "Contabiliz.", w: "6%", get: (l) => (l.fecha_contabilizacion ? l.fecha_contabilizacion.split("-").reverse().join("/") : l.nro_doc_contable ? `doc ${l.nro_doc_contable}` : ""), num: true },
-  { key: "factura", label: "Factura", w: "8%", get: (l) => l.factura ?? "", num: true },
-  { key: "provision", label: "Prov.", w: "4%", get: (l) => l.provision ?? "", num: true },
+  { key: "mes", label: "Mes", w: "74px", get: (l) => MES_CAP[l.mes - 1] ?? "", orden: (v) => MES_CAP.indexOf(v) },
+  { key: "cuenta", label: "Cuenta", w: "", get: (l) => l.nombre_cta },
+  { key: "concepto", label: "Concepto", w: "", get: (l) => l.concepto },
+  { key: "proveedor", label: "Proveedor", w: "", get: (l) => l.proveedor ?? l.nro_proveedor ?? "" },
+  { key: "detalle", label: "Detalle", w: "", get: (l) => l.detalle ?? "" },
+  { key: "solped", label: "Solped", w: "84px", get: (l) => l.solped ?? "", num: true },
+  { key: "oc", label: "OC", w: "84px", get: (l) => l.oc ?? "", num: true },
+  { key: "recepcion", label: "Recepción", w: "84px", get: (l) => l.nro_recepcion ?? "", num: true },
+  { key: "contab", label: "Contabiliz.", w: "84px", get: (l) => (l.fecha_contabilizacion ? l.fecha_contabilizacion.split("-").reverse().join("/") : l.nro_doc_contable ? `doc ${l.nro_doc_contable}` : ""), num: true },
+  { key: "factura", label: "Factura", w: "114px", get: (l) => l.factura ?? "", num: true },
+  { key: "provision", label: "Prov.", w: "40px", get: (l) => l.provision ?? "", num: true },
 ];
 
 interface Filtro { txt: string; sel: string[] | null }
