@@ -916,5 +916,26 @@
    "coc.Drean.tom"
   ],
   "fuente": "071226_SC_BT2026_ARG.pdf (Kantar para Mabe), págs. 6-11"
+ },
+ "objetivo_2026": {
+  "fuente": "kpi_meta_valores, plan Objetivos Estratégicos, nov-2026 (Kantar: equity objetivo 34)",
+  "lav": {
+   "tom": 40,
+   "som": 71,
+   "int": 40,
+   "poder": 18
+  },
+  "ref": {
+   "tom": 13,
+   "som": 36,
+   "int": 25,
+   "poder": 11
+  },
+  "coc": {
+   "tom": 9,
+   "som": 19,
+   "int": 16,
+   "poder": 11
+  }
  }
 }
