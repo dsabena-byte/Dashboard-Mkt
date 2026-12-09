@@ -138,6 +138,10 @@ function Gastos({ datos, version, cargando, onVersion, onCambio }: {
   const editar = (l: Linea) => { setEditando(l); requestAnimationFrame(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })); };
   const tcMes = useMemo(() => new Map(datos.tcs.filter((t) => t.version === version).map((t) => [t.mes, t.tc])), [datos.tcs, version]);
   const [filtros, setFiltros] = useState<Record<string, Filtro>>({});
+  const [ocultas, setOcultas] = useState<string[]>([]);
+  useEffect(() => { try { setOcultas(JSON.parse(localStorage.getItem(OCULTAS_KEY) ?? "[]")); } catch { /* sin preferencia guardada */ } }, []);
+  const cambiarOcultas = (o: string[]) => { setOcultas(o); try { localStorage.setItem(OCULTAS_KEY, JSON.stringify(o)); } catch { /* navegador sin storage */ } };
+  const cols = COLS.filter((c) => !ocultas.includes(c.key));
   const [editando, setEditando] = useState<Linea | "nueva" | null>("nueva");
   const [nuevaN, setNuevaN] = useState(0);
 
@@ -193,22 +197,22 @@ function Gastos({ datos, version, cargando, onVersion, onCambio }: {
           </select>
         </label>
         <span className="pb-2 text-[11px] text-muted-foreground">Para filtrar, tocá ▾ en el título de cada columna (como en Excel).</span>
+        <ColumnasMenu ocultas={ocultas} onChange={cambiarOcultas} />
         {hayFiltros && <button type="button" className="pb-2 text-xs text-primary hover:underline" onClick={() => setFiltros({})}>Quitar todos los filtros</button>}
         {cargando && <span className="pb-2 text-xs text-muted-foreground">actualizando…</span>}
       </div>
 
       <div className="rounded-lg border">
-        <table className="w-full table-fixed text-[11px]">
-          <colgroup>{COLS.map((c) => <col key={c.key} style={{ width: c.w }} />)}<col style={{ width: "7%" }} /><col style={{ width: "3%" }} /></colgroup>
+        <table className="w-full text-[11px]">
           <thead className="bg-muted/50 text-left text-[10px] uppercase tracking-wide text-muted-foreground">
             <tr>
-              {COLS.map((c) => (
-                <th key={c.key} className="px-1.5 py-2 font-semibold">
+              {cols.map((c) => (
+                <th key={c.key} className={`px-1.5 py-2 font-semibold ${c.num ? "whitespace-nowrap" : ""}`}>
                   <ColFiltro label={c.label} valores={datos.lineas.map(c.get)} orden={c.orden} filtro={filtros[c.key]}
                     onChange={(f) => setFiltros((p) => ({ ...p, [c.key]: f }))} />
                 </th>
               ))}
-              <th className="px-1.5 py-2 text-right font-semibold">$ / USD</th>
+              <th className="whitespace-nowrap px-1.5 py-2 text-right font-semibold">$ / USD</th>
               <th />
             </tr>
           </thead>
@@ -216,18 +220,18 @@ function Gastos({ datos, version, cargando, onVersion, onCambio }: {
             {filtradas.map((l, i) => (
               <tr key={l.id}
                 className={`border-t align-top hover:bg-amber-50/50 ${editando !== "nueva" && editando?.id === l.id ? "bg-amber-50" : zebra(i)}`}>
-                {COLS.map((c) => (
-                  <td key={c.key} className="break-words px-1.5 py-1.5">
+                {cols.map((c) => (
+                  <td key={c.key} className={`px-1.5 py-1.5 ${c.num ? "whitespace-nowrap tabular-nums" : "break-words"}`}>
                     {c.get(l) || "—"}
                   </td>
                 ))}
-                <td className="px-1.5 py-1.5 text-right tabular-nums">{ars(l.ars)}<div className="text-[10px] text-muted-foreground">{usdTxt(usdDe(l))}</div></td>
+                <td className="whitespace-nowrap px-1.5 py-1.5 text-right tabular-nums">{ars(l.ars)}<div className="text-[10px] text-muted-foreground">{usdTxt(usdDe(l))}</div></td>
                 <td className="px-1 py-1.5 text-right">
                   {puede && <button type="button" title="Editar" aria-label="Editar renglón" className="text-base text-primary hover:opacity-70" onClick={() => editar(l)}>✎</button>}
                 </td>
               </tr>
             ))}
-            {!filtradas.length && <tr><td colSpan={COLS.length + 2} className="px-2 py-6 text-center text-muted-foreground">No hay renglones con estos filtros.</td></tr>}
+            {!filtradas.length && <tr><td colSpan={cols.length + 2} className="px-2 py-6 text-center text-muted-foreground">No hay renglones con estos filtros.</td></tr>}
           </tbody>
         </table>
       </div>
@@ -238,21 +242,53 @@ function Gastos({ datos, version, cargando, onVersion, onCambio }: {
 
 // Columnas de la lista (orden de la planilla). get = texto que se ve y que se filtra.
 // orden = cómo se ordenan los valores en el filtro (por defecto alfabético).
-const COLS: { key: string; label: string; w: string; get: (l: Linea) => string; orden?: (v: string) => number }[] = [
+const COLS: { key: string; label: string; w: string; get: (l: Linea) => string; orden?: (v: string) => number; num?: boolean }[] = [
   { key: "mes", label: "Mes", w: "6%", get: (l) => MES_CAP[l.mes - 1] ?? "", orden: (v) => MES_CAP.indexOf(v) },
   { key: "cuenta", label: "Cuenta", w: "10%", get: (l) => l.nombre_cta },
   { key: "concepto", label: "Concepto", w: "9%", get: (l) => l.concepto },
   { key: "proveedor", label: "Proveedor", w: "9%", get: (l) => l.proveedor ?? l.nro_proveedor ?? "" },
   { key: "detalle", label: "Detalle", w: "18%", get: (l) => l.detalle ?? "" },
-  { key: "solped", label: "Solped", w: "7%", get: (l) => l.solped ?? "" },
-  { key: "oc", label: "OC", w: "7%", get: (l) => l.oc ?? "" },
-  { key: "recepcion", label: "Recepción", w: "7%", get: (l) => l.nro_recepcion ?? "" },
-  { key: "contab", label: "Contabiliz.", w: "6%", get: (l) => (l.fecha_contabilizacion ? l.fecha_contabilizacion.split("-").reverse().join("/") : l.nro_doc_contable ? `doc ${l.nro_doc_contable}` : "") },
-  { key: "factura", label: "Factura", w: "8%", get: (l) => l.factura ?? "" },
-  { key: "provision", label: "Prov.", w: "4%", get: (l) => l.provision ?? "" },
+  { key: "solped", label: "Solped", w: "7%", get: (l) => l.solped ?? "", num: true },
+  { key: "oc", label: "OC", w: "7%", get: (l) => l.oc ?? "", num: true },
+  { key: "recepcion", label: "Recepción", w: "7%", get: (l) => l.nro_recepcion ?? "", num: true },
+  { key: "contab", label: "Contabiliz.", w: "6%", get: (l) => (l.fecha_contabilizacion ? l.fecha_contabilizacion.split("-").reverse().join("/") : l.nro_doc_contable ? `doc ${l.nro_doc_contable}` : ""), num: true },
+  { key: "factura", label: "Factura", w: "8%", get: (l) => l.factura ?? "", num: true },
+  { key: "provision", label: "Prov.", w: "4%", get: (l) => l.provision ?? "", num: true },
 ];
 
 interface Filtro { txt: string; sel: string[] | null }
+const OCULTAS_KEY = "inversion-gastos-columnas-ocultas";
+
+/** Mostrar / ocultar columnas, como en Excel. Se recuerda en este navegador. */
+function ColumnasMenu({ ocultas, onChange }: { ocultas: string[]; onChange: (o: string[]) => void }) {
+  const [abierto, setAbierto] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!abierto) return;
+    const cerrar = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setAbierto(false); };
+    document.addEventListener("mousedown", cerrar);
+    return () => document.removeEventListener("mousedown", cerrar);
+  }, [abierto]);
+  return (
+    <div ref={ref} className="relative pb-2">
+      <button type="button" className="text-xs text-primary hover:underline" onClick={() => setAbierto((a) => !a)}>
+        Columnas{ocultas.length ? ` (${ocultas.length} ocultas)` : ""} ▾
+      </button>
+      {abierto && (
+        <div className="absolute left-0 top-full z-30 mt-1 w-56 space-y-1 rounded-lg border bg-card p-2 text-xs shadow-lg">
+          {COLS.map((c) => (
+            <label key={c.key} className="flex cursor-pointer items-center gap-1.5 rounded px-1 py-0.5 hover:bg-muted">
+              <input type="checkbox" checked={!ocultas.includes(c.key)}
+                onChange={() => onChange(ocultas.includes(c.key) ? ocultas.filter((k) => k !== c.key) : [...ocultas, c.key])} />
+              {c.label}
+            </label>
+          ))}
+          {ocultas.length > 0 && <button type="button" className="px-1 pt-1 text-primary hover:underline" onClick={() => onChange([])}>Mostrar todas</button>}
+        </div>
+      )}
+    </div>
+  );
+}
 const VACIO = "(vacías)";
 function pasaFiltro(f: Filtro | undefined, valor: string): boolean {
   if (!f) return true;
@@ -825,7 +861,7 @@ function Historial({ versiones }: { versiones: Version[] }) {
       {error && <p className="text-xs text-red-600">{error}</p>}
       {!movs && !error && <p className="text-xs text-muted-foreground">Cargando…</p>}
       {movs && (
-        <div className="overflow-x-auto rounded-lg border">
+        <div className="rounded-lg border">
           <table className="w-full min-w-[800px] text-xs">
             <thead className="bg-muted/50 text-left text-[11px] uppercase tracking-wide text-muted-foreground">
               <tr><th className="px-2 py-2">Cuándo</th><th className="px-2 py-2">Quién</th><th className="px-2 py-2">Presupuesto</th><th className="px-2 py-2">Qué</th><th className="px-2 py-2">Detalle</th></tr>
