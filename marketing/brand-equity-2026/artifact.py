@@ -641,35 +641,14 @@ for c, label in CATS:
     _bp = max([m for m in conp if m != "Drean" and val(c, m, S25, "poder") is not None], key=lambda m: val(c, m, S26, "poder") - val(c, m, S25, "poder"))
     if _bp == lp:
         rsp = rsp.replace("mayor suba", "2ª mayor suba").replace("la que menos cae", "2ª que menos cae")
-    slides.append((f"{c}-poder", content(f"{c}-poder", label, "Poder de marca mercado",
-        f"Poder de marca por marca, ordenadas por 2026 · Drean {rp}º de {len(conp)} · %",
-        '<div class="mini1 mcb">' + svg_mini("Poder de marca", [{"name": m, "values": serie(c, m, "poder"), "color": color_marca(m, marcas)} for m in conp], fx, w=1100, h=630) + '</div>' + leyenda_marcas(conp, marcas),
-        marcas_html(c, conp, "poder", concl_merc(conp, "poder", "Poder de marca")), body_cls="mk")))
-
-    # 4 · Componentes del Poder de marca
     conh = sorted([m for m in marcas if val(c, m, S26, "sig") is not None], key=lambda m: -val(c, m, S26, "poder") if val(c, m, S26, "poder") else 0)
-    hp = MU["helice_pesos"][c]
-    def celda(x, cl, col, row):
-        bg = "" if x is None else "#DFF3E8" if x >= 105 else "#FBE3E5" if x <= 95 else ""
-        return f'<p class="gc {cl}" style="grid-column:{col};grid-row:{row}{";background:" + bg if bg else ""}">{"—" if x is None else fx(x)}</p>'
-    hx = ['<p class="gh gl" style="grid-column:1;grid-row:1 / 3">Marca</p>']
-    for gi, (k, l) in enumerate(HELICE):
-        c0 = 2 + gi * 4
-        hx.append(f'<p class="gh hg" style="grid-column:{c0} / {c0+4};grid-row:1">{E(l)} · peso {hp[k]}%</p>')
-        hx += [f'<p class="gh hy" style="grid-column:{c0+j};grid-row:2">{h}</p>' for j, h in enumerate(["2024", "2025", "2026", "Últ."])]
-    for ri, m in enumerate(conh):
-        row = 3 + ri
-        dr = " dr" if m == "Drean" else ""
-        hx.append(f'<p class="gc gl{dr}" style="grid-column:1;grid-row:{row}">{E(m)}</p>')
-        for gi, (k, _) in enumerate(HELICE):
-            for j, (x, cl) in enumerate(zip(serie(c, m, k), ["", "", "g26", "gu"])):
-                hx.append(celda(x, cl + dr, 2 + gi * 4 + j, row))
-    tabla = (f'<div class="gt hxg">{"".join(hx)}</div>'
-             '<div class="hxn"><p class="hxs" style="background:#DFF3E8">105 o más</p><p>sobre el promedio de las marcas</p>'
-             '<p class="hxs" style="background:#FBE3E5">95 o menos</p><p>debajo del promedio</p></div>')
-    slides.append((f"{c}-helice", content(f"{c}-helice", label, "Componentes del Poder de marca",
-        "Significativa, Diferente y Saliente · índice (100 = promedio de las marcas)",
-        '<div class="mini3">' + "".join('<div class="mcb">' + svg_mini(l, [{"name": m, "values": serie(c, m, k), "color": color_marca(m, marcas)} for m in conh], fx, w=335, h=630) + '</div>' for k, l in HELICE) + '</div>' + leyenda_marcas(conh, marcas), "".join(evo(f"Drean · {l}", serie(c, "Drean", k), k="sig", col=NAVY) for k, l in HELICE), body_cls="mk")))
+    ley = conp + [m for m in conh if m not in conp]
+    caja = lambda tit, k, cs, w: '<div class="mcb">' + svg_mini(tit, [{"name": m, "values": serie(c, m, k), "color": color_marca(m, marcas)} for m in cs], fx, w=w, h=300) + '</div>'
+    slides.append((f"{c}-poder", content(f"{c}-poder", label, "Poder de marca mercado",
+        f"Poder de marca (%) y sus 3 componentes (índice, 100 = promedio de las marcas) por marca · Drean {rp}º de {len(conp)}",
+        '<div class="mini2r">' + caja("Poder de marca", "poder", conp, 1100)
+        + '<div class="mini3">' + "".join(caja(l, k, conh, 335) for k, l in HELICE) + '</div></div>' + leyenda_marcas(ley, marcas),
+        marcas_html(c, conp, "poder", concl_merc(conp, "poder", "Poder de marca")), body_cls="mk")))
 
 # Cierre
 vu = {c: smu(c) for c, _ in CATS}
@@ -722,6 +701,8 @@ p, h1, h2, h3, ul {{ margin:0; }}
 .body.mk .chart {{ justify-content:flex-start; }}
 .body.mk .mini4 {{ flex:1; grid-auto-rows:1fr; }}
 .body.mk .mini1, .body.mk .mini3 {{ flex:1; }}
+.body.mk .mini2r {{ flex:1; display:grid; grid-template-rows:1fr 1fr; gap:22px; }}
+.body.mk .mini2r .mini3 {{ display:flex; gap:16px; }}
 .body.mk .mini3 .mcb {{ flex:1; }}
 .body.mk .mkc .aph1 {{ display:none; }}
 .body.mk .lgm p {{ font-size:16px; }}
