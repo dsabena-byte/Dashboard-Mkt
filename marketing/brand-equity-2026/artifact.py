@@ -113,7 +113,7 @@ def svg_bars(cats, series, w=1060, h=600, fmt=f1, legend=True, zero_line=False):
             col = s["colors"][ci] if "colors" in s else s["color"]
             out.append(f'<rect x="{x:.1f}" y="{top:.1f}" width="{bw:.1f}" height="{max(bot-top,1):.1f}" rx="6" fill="{col}"/>')
             ly = top - 12 if v >= 0 else bot + 30
-            fs = 24 if bw >= 56 else 20
+            fs = 24 if bw >= 56 else 20 if bw >= 40 else 15
             out.append(f'<text x="{x+bw/2:.1f}" y="{ly:.1f}" text-anchor="middle" font-size="{fs}" font-weight="700" fill="{TINTA}">{E(fmt(v))}</text>')
         out.append(f'<text x="{pad_l+ci*gw+gw/2:.1f}" y="{h-16}" text-anchor="middle" font-size="24" fill="#4A5277">{E(cat)}</text>')
     if legend and n > 1:
@@ -182,7 +182,7 @@ def tile(lbl, big, uno, delta, col):
 def content(sid, eyebrow, title, sub, chart, cards, notes=""):
     return (f'<section id="{sid}" class="ct-slide">\n<p class="eyebrow">{E(eyebrow)}</p>\n<h2>{E(title)}</h2>\n'
             f'<p class="sub">{E(sub)}</p>\n<div class="body"><div class="chart">{chart}</div>\n<div class="cards">{"".join(cards) if isinstance(cards, list) else cards}</div></div>\n'
-            f'<img class="logo-n" src="{LOGO_N}" alt="Drean">\n<p class="foot">Fuente: Kantar Brand Tracking nov-25 y nov-26 · {LU}: corte de nov-26</p>\n'
+            f'<img class="logo-n" src="{LOGO_N}" alt="Drean">\n<p class="foot">Fuente: Kantar Brand Tracking nov-24, nov-25 y nov-26 · último año: compradores de los últimos 12 meses, nov-26</p>\n'
             + (f"<aside>{E(notes)}</aside>\n" if notes else "") + "</section>\n")
 
 
@@ -242,26 +242,6 @@ slides.append(("cover", f'''<section id="cover" class="dark">
 '''))
 
 
-# Cómo se calcula (diagrama con los números reales de nov-26)
-def calc_col(c, label):
-    t, u = D[c]["Drean"][S26], U[c]["Drean"]
-    corto = {"tom": "Top of Mind", "som": "Share of Mind", "int": "Intención", "poder": "Poder"}
-    rows = "".join(f'<div class="ci"><span>{corto[k]}</span><b>{fx(t[k])}</b><i>{fx(u[k])}</i></div>' for k, _ in DIMS)
-    return (f'<div class="cc"><h3>{E(label)}</h3><div class="ci ch"><span></span><b>Nov 26</b><i>1 año</i></div>{rows}'
-            f'<div class="ci cs"><span>Salud de Marca</span><b>{f1(sm(t))}</b><i>{f1(smu(c))}</i></div>'
-            '</div>')
-
-
-slides.append(("calc", '<section id="calc" class="light">\n<p class="eyebrow">Cómo se calcula</p>\n<h2>Salud de Marca por categorías</h2>\n'
-               + '<div class="calc">' + "".join(calc_col(c, l) for c, l in CATS)
-               + f'<div class="ceq">=</div><div class="ctot"><p class="tl">Salud de Marca Drean · nov-26</p><p class="tb">{f1(GLOBAL[3])}</p>'
-               + f'<p class="tu2"><span>{f1(GU)}</span>{LU.lower()}</p><p class="cn">Objetivo de marca 2026: {f0(GOB)}.</p></div></div>\n'
-               + '<div class="defs4">'
-               + "".join(f'<div class="def"><h3>{E(a)}</h3><p>{E(b)}</p></div>' for a, b in [
-                   ("Top of Mind", "% que nombra a la marca primero, sin ayuda."), ("Share of Mind", "% que nombra a la marca sin ayuda."),
-                   ("Intención de compra", "% para el que sería su primera opción."),
-                   ("Poder de marca", "Predisposición a elegirla. Kantar lo arma con la hélice.")])
-               + f'</div>\n<img class="logo-n" src="{LOGO_N}" alt="Drean">\n<p class="foot">Fuente: Kantar Brand Tracking nov-26 · objetivo 2026 de marca</p>\n</section>\n'))
 
 # Metodología (slide 2): muestra, indicadores, cálculo por categoría y general
 muu = MU["uno"]
@@ -359,28 +339,79 @@ slides.append(("resultado", f'''<section id="resultado" class="s bts">
 
 
 
-lect = {"Nov 25": lambda c: v[c][2], "Nov 26": lambda c: v[c][3], "Objetivo 26": lambda c: 0}
-pesos_de = {"Nov 25": W[2]}
-segs = [{"name": f"{l} ({round(D['pesos'][S26][c]*100)}%)", "color": col, "ink": ink,
-         "values": [D["pesos"][pesos_de.get(k, S26)][c] * f(c) for k, f in lect.items()]}
-        for (c, l), col, ink in zip(CATS, [NAVY, CIELO, AMBAR], ["#FFFFFF", NAVY, NAVY])]
-tot = [GLOBAL[2], GLOBAL[3], GOB]
-ap = [D["pesos"][S26][c] * v[c][3] - D["pesos"][S25][c] * v[c][2] for c, _ in CATS]
-f2 = lambda x: f"{x:.2f}".replace(".", ",")
-slides.append(("general", content("general", "Drean total", f"Drean cierra 2026 en {f1(GLOBAL[3])}: {sg(GLOBAL[3]-GLOBAL[2])} vs 2025 y {sg(GLOBAL[3]-GOB)} vs el objetivo",
-    "Salud de Marca Drean · cada tramo = aporte de la categoría (Salud × peso) · puntos",
-    svg_stack(list(lect), segs, tot, plain={2: "#B8A07A"}),
-    [card(ROJO if GLOBAL[3] < GOB else VERDE, "Vs objetivo de marca", f"{sg(GLOBAL[3]-GOB)} pts del objetivo {f0(GOB)}", f"Salud de Marca {f1(GLOBAL[3])} frente a un objetivo de {f0(GOB)}."),
-     card(AMBAR, "Vs nov-25", f"{sg(GLOBAL[3]-GLOBAL[2])} pts en el año", f"Lavado {sg(ap[0])}, Refrigeración {sg(ap[1])}, Cocción {sg(ap[2], f2)}."),
-     card(GRIS, "Tendencia", f"{LU}: {f1(GU)}", f"{sg(GU-GLOBAL[3])} sobre el total entre quienes compraron en el último año.")])))
+# ---------- serie 2024 · 2025 · 2026 · último año ----------
+YRS = [W[1], W[2], W[3]]
+L4 = ["2024", "2025", "2026", "Últ. año"]
+C4 = [GRIS2, GRIS, NAVY, UC]
 
-# Salud por categoría
-slides.append(("cats", content("cats", "Drean total", "Lavado y Cocción suben vs 2025; Refrigeración cae 4 pts",
-    "Salud de Marca de Drean por categoría · puntos",
-    svg_bars([l for _, l in CATS], [{"name": n, "values": [f(c) for c, _ in CATS], "color": col} for n, f, col in
-                                                [("Nov 25", lect["Nov 25"], GRIS), ("Nov 26", lect["Nov 26"], NAVY), (LUC, lambda c: vu[c], UC)]]),
-    [card(tono(v[c][3]-v[c][2]), est(v[c][3]-v[c][2]), f"{l} {f1(v[c][2])} → {f1(v[c][3])}",
-          f"{sg(v[c][3]-v[c][2])} vs nov-25; compradores 1 año {f1(vu[c])}.") for c, l in CATS])))
+
+def val(c, m, w, k):
+    o = (U[c].get(m) if w == "uno" else (D[c].get(m) or {}).get(w)) or {}
+    if k == "salud":
+        return sm_raw(o) if o and all(o.get(x) is not None for x in ("tom", "som", "int", "poder")) else None
+    return o.get(k)
+
+
+def serie(c, m, k):
+    return [val(c, m, w, k) for w in YRS + ["uno"]]
+
+
+def fk(k, x):
+    return "—" if x is None else (f1(x) if k in ("salud", "poder") else fx(x))
+
+
+def evo(tit, vals, k="salud", obj=None, col=None, big=False):
+    """Card con la evolución 2024 · 2025 · 2026 · último año y comparativos vs 2025 (y vs objetivo)."""
+    v24, v25, v26, vu = vals
+    celdas = "".join(f'<div class="{cls}"><span>{lb}</span><b>{fk(k, x)}</b></div>'
+                     for lb, x, cls in zip(L4, vals, ["", "", "cur", "u"]))
+    d25 = v26 - v25 if v26 is not None and v25 is not None else None
+    comps = []
+    if d25 is not None:
+        comps.append(f'vs 2025 <b style="color:{tono(d25, 0.005)}">{sg(d25, lambda z: fk(k, z))}</b>')
+    if obj is not None and v26 is not None:
+        comps.append(f'vs objetivo {f0(obj)} <b style="color:{tono(v26 - obj, 0.005)}">{sg(v26 - obj)}</b>')
+    col = col or (tono(d25, 0.005) if d25 is not None else GRIS)
+    return (f'<div class="ev{" big" if big else ""}" style="border-left-color:{col}"><p class="evt">{E(tit)}</p>'
+            f'<div class="evr">{celdas}</div><p class="evd">{" · ".join(comps)}</p></div>')
+
+
+def comp_tabla(c):
+    """Componentes de la Salud de Marca de Drean: 2024 · 2025 · 2026 · último año y variación vs 2025."""
+    filas = "".join(f'<tr><th>{E(l)}</th>' + "".join(f'<td class="{cl}">{fk(k, x)}</td>' for x, cl in zip(serie(c, "Drean", k), ["", "", "cur", "u"]))
+                    + (lambda s: f'<td class="dv" style="color:{tono(s[2]-s[1], 0.005)}">{sg(s[2]-s[1], lambda z: fk(k, z))}</td>')(serie(c, "Drean", k)) + "</tr>"
+                    for k, l in DIMS)
+    return (f'<table class="ctb"><thead><tr><th></th>{"".join(f"<th>{h}</th>" for h in L4)}<th>vs 2025</th></tr></thead><tbody>{filas}</tbody></table>')
+
+
+# Salud de Marca por categorías (2026 y último año) + total
+def calc_tabla():
+    head = "".join(f'<th colspan="2" class="cg">{E(l)}</th>' for _, l in CATS)
+    sub = '<th></th>' + '<th>2026</th><th class="u">Últ. año</th>' * 3
+    rows = ""
+    for k, l in DIMS + [("salud", "Salud de Marca")]:
+        rows += f'<tr class="{"agg" if k == "salud" else ""}"><th>{E(l)}</th>' + "".join(
+            f'<td>{fk(k, val(c, "Drean", W[3], k))}</td><td class="u">{fk(k, val(c, "Drean", "uno", k))}</td>' for c, _ in CATS) + "</tr>"
+    return f'<table class="cal"><thead><tr><th></th>{head}</tr><tr class="sb">{sub}</tr></thead><tbody>{rows}</tbody></table>'
+
+
+slides.append(("calc", '<section id="calc" class="light">\n<p class="eyebrow">Resultado por categoría</p>\n<h2>Salud de Marca por categorías</h2>\n'
+               + '<div class="calc2">' + calc_tabla()
+               + f'<div class="ctot"><p class="tl">Drean total · 2026</p><p class="tb">{f1(GLOBAL[3])}</p>'
+               + f'<p class="tu2"><span>{f1(GU)}</span>último año</p><p class="cn">Objetivo 2026: {f0(GOB)}</p></div></div>\n'
+               + f'<img class="logo-n" src="{LOGO_N}" alt="Drean">\n<p class="foot">Fuente: Kantar Brand Tracking nov-26</p>\n</section>\n'))
+
+# Drean total: aporte de cada categoría (2024 · 2025 · 2026)
+lect = {"2024": W[1], "2025": W[2], "2026": W[3]}
+segs = [{"name": l, "color": col, "ink": ink, "values": [D["pesos"][w][c] * sm_raw(D[c]["Drean"][w]) for w in lect.values()]}
+        for (c, l), col, ink in zip(CATS, [NAVY, CIELO, ORO], ["#FFFFFF", NAVY, NAVY])]
+tot = [GLOBAL[1], GLOBAL[2], GLOBAL[3]]
+apo = {c: [D["pesos"][w][c] * sm_raw(D[c]["Drean"][w]) for w in YRS] + [D["pesos"][W[3]][c] * sm_raw(U[c]["Drean"])] for c, _ in CATS}
+slides.append(("general", content("general", "Drean total", "Aporte de cada categoría a la Salud de Marca",
+    "Salud de Marca Drean · cada tramo = Salud de Marca de la categoría × su peso · puntos",
+    svg_stack(list(lect), segs, tot),
+    evo("Drean total", [GLOBAL[1], GLOBAL[2], GLOBAL[3], GU], obj=GOB, col=NAVY, big=True)
+    + "".join(evo(f"Aporte {l}", apo[c]) for c, l in CATS))))
 
 # Ventaja entre compradores del último año, Drean vs competencia
 def gap(c):
@@ -389,21 +420,13 @@ def gap(c):
 gaps = {c: gap(c) for c, _ in CATS}
 gd_dr = [dict(gaps[c])["Drean"] for c, _ in CATS]
 gd_cp = [sum(x for m, x in gaps[c] if m != "Drean") / (len(gaps[c]) - 1) for c, _ in CATS]
-slides.append(("ventaja", content("ventaja", "Tendencia · compradores 1 año", "Entre quienes compraron en 2026, Drean gana más que la competencia en Lavado y Cocción",
-    f"Salud de Marca: {LU.lower()} menos muestra total, nov-26 · puntos",
-    svg_bars([l for _, l in CATS], [{"name": "Drean", "values": gd_dr, "color": TEAL}, {"name": "Promedio competencia", "values": gd_cp, "color": GRIS}], fmt=sg),
-    [card(VERDE, "Lavado", f"Drean {sg(gd_dr[0])} pts", f"Competencia {sg(gd_cp[0])} en promedio. La que más gana después de Drean: {[m for m, _ in gaps['lav'] if m != 'Drean'][0]}."),
-     card(AMBAR, "Refrigeración", f"Drean {sg(gd_dr[1])} pts", f"Sin ventaja entre los que compraron: competencia {sg(gd_cp[1])} en promedio."),
-     card(VERDE, "Cocción", f"Drean {sg(gd_dr[2])} pts", f"La mayor ventaja del estudio (competencia {sg(gd_cp[2])}). TOM 13% vs 6%: diferencia significativa.")])))
-
-TIT = {
-    "lav": ["Drean sube en los 4 indicadores de Lavado", "Drean lidera Lavado con amplia ventaja sobre Samsung",
-            "Drean tiene el mayor Poder de marca: 18,1%", "Drean es la marca más saliente; Samsung, la más diferente"],
-    "ref": ["Drean cae en los 4 indicadores vs 2025", "Drean queda 4º, detrás de Samsung, Gafa y Whirlpool",
-            "El Poder de Drean baja a 8,3% y queda 5º", "Drean está en el promedio y no se diferencia"],
-    "coc": ["Drean sube intención (+5) y Top of Mind; baja Share of Mind y Poder", "Drean queda 4º de 5 marcas; Escorial y Whirlpool lideran",
-            "Whirlpool lidera el Poder; Drean baja a 9,2% y queda 5º", "Drean está en el promedio; Whirlpool, la más diferente"],
-}
+slides.append(("ventaja", content("ventaja", "Tendencia", "Compradores del último año: Drean frente a la competencia",
+    "Salud de Marca: compradores del último año menos muestra total, 2026 · puntos",
+    svg_bars([l for _, l in CATS], [{"name": "Drean", "values": gd_dr, "color": NAVY}, {"name": "Promedio competencia", "values": gd_cp, "color": GRIS}], fmt=sg),
+    [card(tono(gd_dr[i] - gd_cp[i]), l, f"Drean {sg(gd_dr[i])} · competencia {sg(gd_cp[i])}",
+          {"lav": f"La que más mejora después de Drean: {[m for m, _ in gaps['lav'] if m != 'Drean'][0]}.",
+           "ref": "Sin diferencia frente al total de la muestra.",
+           "coc": "La mayor diferencia del estudio; Top of Mind 13% vs 6%, significativa."}[c]) for i, (c, l) in enumerate(CATS)])))
 
 for c, label in CATS:
     tab, dr = D[c], D[c]["Drean"]
@@ -413,92 +436,118 @@ for c, label in CATS:
 <img class="logo-w" src="{LOGO_W}" alt="Drean">
 <p class="eyebrow-l">Categoría</p>
 <h1>{E(label)}</h1>
-<div class="kpi-row">
-<div class="kpi"><p class="big">{f1(s[3])}</p><p class="lbl">Salud de Marca Drean · nov-26</p></div>
-<div class="kpi"><p class="big">{sg(s[3]-s[2])}</p><p class="lbl">vs nov-25</p></div>
-</div>
 </section>
 '''))
-    d = lambda k: dr[S26][k] - dr[S25][k]
-    du = U[c]["Drean"]
-    su = smu(c)
-    slides.append((f"{c}-kpis", content(f"{c}-kpis", label, TIT[c][0], f"Drean · Top of Mind, Share of Mind, Intención y Poder · %",
-        svg_bars([l for _, l in DIMS], [{"name": n, "values": vals, "color": col} for n, vals, col in zip(L3,
-            [[dr[S25][k] for k, _ in DIMS], [dr[S26][k] for k, _ in DIMS], [du[k] for k, _ in DIMS]], C3)], fmt=fx),
-        tile("Salud de Marca", f1(s[3]), f1(su), f"{sg(s[3]-s[2])} vs nov-25 ({f1(s[2])})", tono(s[3]-s[2]))
-        + "".join(tile(l, f"{fx(dr[S26][k])}%", fx(du[k]), f"{sg(d(k), fx)} vs nov-25 ({fx(dr[S25][k])}%)", tono(d(k), 1)) for k, l in DIMS),
-        notes=" | ".join(f"{w}: TOM {dr[w]['tom']} · SOM {dr[w]['som']} · Int {dr[w]['int']} · Poder {dr[w]['poder']}" for w in (S25, S26))
-              + f" | {LU} (n={MU['uno'][c]}): TOM {du['tom']} · SOM {du['som']} · Int {du['int']} · Poder {du['poder']}")))
+    # 1 · Salud de Marca y sus componentes
+    slides.append((f"{c}-kpis", content(f"{c}-kpis", label, f"{label} · Salud de Marca y sus componentes",
+        "Drean · Top of Mind, Share of Mind, Intención de compra y Poder de marca · %",
+        svg_bars([l for _, l in DIMS], [{"name": n, "values": [serie(c, "Drean", k)[i] for k, _ in DIMS], "color": col} for i, (n, col) in enumerate(zip(L4, C4))], fmt=fx),
+        evo("Salud de Marca", serie(c, "Drean", "salud"), col=NAVY, big=True) + comp_tabla(c))))
 
-    con = sorted([(m, sm(tab[m][S26]), sm(tab[m][S25]), smu(c, m)) for m in marcas if sm(tab[m][S26]) is not None], key=lambda r: -r[1])
-    sin = [m for m in marcas if sm(tab[m][S26]) is None]
-    pos = [r[0] for r in con].index("Drean")
-    conu = sorted([r for r in con if r[3] is not None], key=lambda r: -r[3])
-    posu = [r[0] for r in conu].index("Drean")
-    sube = max([r for r in con if r[2] is not None], key=lambda r: r[1] - r[2])
-    c1 = card(VERDE, "Líder", f"Drean 1º de {len(con)}", f"{f1(con[pos][1])} pts, {sg(con[pos][1]-con[1][1])} sobre {con[1][0]}.") if pos == 0 else \
-        card(ROJO, "Brecha", f"Drean {pos+1}º de {len(con)}", f"{f1(con[pos][1])} pts vs {f1(con[0][1])} de {con[0][0]} ({sg(con[pos][1]-con[0][1])}).")
-    cu = card(GRIS, f"Tendencia · {LU.lower()}", f"Drean {posu+1}º con {f1(conu[posu][3])}",
-              (f"{sg(conu[0][3]-conu[1][3])} sobre {conu[1][0]} entre los que compraron en 2026." if posu == 0 else
-               f"Líder entre compradores: {conu[0][0]} con {f1(conu[0][3])}."))
-    c2 = card(TEAL, "Competencia", f"{sube[0]} es la que más sube", f"{sg(sube[1]-sube[2])} pts vs nov-25 ({f1(sube[2])} → {f1(sube[1])}).") if sube[1] > sube[2] else \
-        card(AMBAR, "Competencia", "Ninguna marca sube", f"La que menos cae es {sube[0]}: {sg(sube[1]-sube[2])} pts vs nov-25.")
-    if sin:
-        c2 = card(AMBAR, "Cobertura", "Marcas medidas", f"{', '.join(sin)}: sin los 4 indicadores en nov-26.")
-    slides.append((f"{c}-comp", content(f"{c}-comp", label, TIT[c][1], f"Salud de Marca por marca · Nov 2025, Nov 2026 y {LU.lower()} · puntos",
-        svg_bars([r[0] for r in con], [{"name": "Nov 25", "values": [r[2] for r in con], "color": GRIS},
-                                       {"name": "Nov 26", "values": [r[1] for r in con], "color": "#8B93B3", "colors": [NAVY if r[0] == "Drean" else "#8B93B3" for r in con]},
-                                       {"name": LUC, "values": [r[3] for r in con], "color": UC}]),
-        [c1, cu, c2])))
+    # 2 · Salud de Marca por marca
+    con = sorted([m for m in marcas if val(c, m, S26, "salud") is not None], key=lambda m: -val(c, m, S26, "salud"))
+    lider = con[0] if con[0] != "Drean" else con[1]
+    sube = max([m for m in con if m not in ("Drean", lider) and val(c, m, S25, "salud") is not None], key=lambda m: val(c, m, S26, "salud") - val(c, m, S25, "salud"))
+    rs = "mayor suba vs 2025" if val(c, sube, S26, "salud") > val(c, sube, S25, "salud") else "la que menos cae vs 2025"
+    pos = con.index("Drean") + 1
+    slides.append((f"{c}-comp", content(f"{c}-comp", label, f"{label} · Salud de Marca por marca",
+        f"Salud de Marca por marca, ordenadas por 2026 · Drean {pos}º de {len(con)} · puntos",
+        svg_bars(con, [{"name": n, "values": [serie(c, m, "salud")[i] for m in con], "color": col,
+                        **({"colors": [NAVY if m == "Drean" else "#5B6385" for m in con]} if n == "2026" else {})}
+                       for i, (n, col) in enumerate(zip(L4, C4))]),
+        [evo(f"Drean · {pos}º", serie(c, "Drean", "salud"), col=NAVY),
+         evo(f"{lider} · {'1º' if con[0] == lider else '2º'}", serie(c, lider, "salud"), col=GRIS),
+         evo(f"{sube} · {rs}", serie(c, sube, "salud"), col=GRIS)])))
 
-    pu = lambda m: (U[c].get(m) or {}).get("poder")
-    conp = sorted([m for m in marcas if tab[m][S26].get("poder") is not None], key=lambda m: -tab[m][S26]["poder"])
-    rank = conp.index("Drean") + 1
-    ultu = sorted([m for m in conp if pu(m) is not None], key=lambda m: -pu(m))
-    ranku = ultu.index("Drean") + 1
-    dp = dr[S26]["poder"] - dr[S25]["poder"]
-    dsub = max(((m, tab[m][S26]["poder"] - tab[m][S25]["poder"]) for m in conp if (tab[m].get(S25) or {}).get("poder") is not None), key=lambda r: r[1])
-    txt1 = f"{sg(dp)} vs nov-25; 2º {conp[1]} con {f1(tab[conp[1]][S26]['poder'])}%." if rank == 1 else f"{sg(dp)} vs nov-25; líder: {conp[0]} {f1(tab[conp[0]][S26]['poder'])}%."
-    slides.append((f"{c}-poder", content(f"{c}-poder", label, TIT[c][2], f"Poder de marca por marca · Nov 2025, Nov 2026 y {LU.lower()} · %",
-        svg_bars(conp, [{"name": "Nov 25", "values": [(tab[m].get(S25) or {}).get("poder") for m in conp], "color": GRIS},
-                        {"name": "Nov 26", "values": [tab[m][S26]["poder"] for m in conp], "color": "#8B93B3", "colors": [NAVY if m == "Drean" else "#8B93B3" for m in conp]},
-                        {"name": LUC, "values": [pu(m) for m in conp], "color": UC}]),
-        [card(VERDE if rank == 1 else AMBAR, "Drean", f"Drean {f1(dr[S26]['poder'])}% ({rank}º)", txt1),
-         card(TEAL, "Competencia", f"{dsub[0]} es la que más sube", f"{sg(dsub[1])} pts de Poder vs nov-25.") if dsub[1] > 0 else
-         card(AMBAR, "Competencia", "Ninguna marca sube", f"La que menos cae es {dsub[0]}: {sg(dsub[1])} pts vs nov-25."),
-         card(GRIS, f"Tendencia · {LU.lower()}", f"Drean {f1(pu('Drean'))}% ({ranku}º)", f"{sg(pu('Drean') - dr[S26]['poder'])} sobre la muestra total."
-              + (f" Líder: {ultu[0]} {f1(pu(ultu[0]))}%." if ranku > 1 else ""))])))
+    # 3 · Poder de marca por marca
+    conp = sorted([m for m in marcas if val(c, m, S26, "poder") is not None], key=lambda m: -val(c, m, S26, "poder"))
+    rp = conp.index("Drean") + 1
+    lp = conp[0] if conp[0] != "Drean" else conp[1]
+    sp = max([m for m in conp if m not in ("Drean", lp) and val(c, m, S25, "poder") is not None], key=lambda m: val(c, m, S26, "poder") - val(c, m, S25, "poder"))
+    rsp = "mayor suba vs 2025" if val(c, sp, S26, "poder") > val(c, sp, S25, "poder") else "la que menos cae vs 2025"
+    slides.append((f"{c}-poder", content(f"{c}-poder", label, f"{label} · Poder de marca por marca",
+        f"Poder de marca por marca, ordenadas por 2026 · Drean {rp}º de {len(conp)} · %",
+        svg_bars(conp, [{"name": n, "values": [serie(c, m, "poder")[i] for m in conp], "color": col,
+                         **({"colors": [NAVY if m == "Drean" else "#5B6385" for m in conp]} if n == "2026" else {})}
+                        for i, (n, col) in enumerate(zip(L4, C4))]),
+        [evo(f"Drean · {rp}º", serie(c, "Drean", "poder"), k="poder", col=NAVY),
+         evo(f"{lp} · {'1º' if conp[0] == lp else '2º'}", serie(c, lp, "poder"), k="poder", col=GRIS),
+         evo(f"{sp} · {rsp}", serie(c, sp, "poder"), k="poder", col=GRIS)])))
 
-    conh = [m for m in marcas if tab[m][S26].get("sig") is not None]
+    # 4 · Componentes del Poder de marca
+    conh = sorted([m for m in marcas if val(c, m, S26, "sig") is not None], key=lambda m: -val(c, m, S26, "poder") if val(c, m, S26, "poder") else 0)
     hp = MU["helice_pesos"][c]
-    def celda(v):
-        bg = "#DFF3E8" if v >= 105 else "#FBE3E5" if v <= 95 else "#FFFFFF"
-        return f'<td style="background:{bg}">{f0(v)}</td>'
+    def celda(x, cl=""):
+        if x is None:
+            return f'<td class="{cl}">—</td>'
+        bg = "#DFF3E8" if x >= 105 else "#FBE3E5" if x <= 95 else "transparent"
+        return f'<td class="{cl}" style="background:{bg}">{f0(x)}</td>'
     filas = "".join(f'<tr class="{"dr" if m == "Drean" else ""}"><th>{E(m)}</th>'
-                    + "".join(celda(tab[m][S26][k]) + (celda(U[c][m][k]) if U[c].get(m, {}).get(k) is not None else "<td>—</td>") for k, _ in HELICE)
-                    + "</tr>" for m in sorted(conh, key=lambda m: -tab[m][S26]["sig"]))
-    tabla = (f'<table class="hx"><thead><tr><th></th>' + "".join(f'<th colspan="2">{E(l)}<small>importancia {hp[k]}%</small></th>' for k, l in HELICE)
-             + '</tr><tr class="sb"><th></th>' + '<th>Nov 26</th><th class="u">1 año</th>' * 3 + f"</tr></thead><tbody>{filas}</tbody></table>"
-             + '<p class="hxn"><span style="background:#DFF3E8"></span>≥ 105 sobre el promedio <span style="background:#FBE3E5"></span>≤ 95 bajo el promedio</p>')
-    top = lambda k: max(conh, key=lambda m: tab[m][S26][k])
-    h = lambda k: dr[S26][k]
-    hd = lambda k: dr[S26][k] - dr[S25][k]
-    hc = lambda k, l: card(VERDE if h(k) >= 105 else ROJO if h(k) <= 95 else AMBAR, "Sobre el promedio" if h(k) >= 105 else "Bajo el promedio" if h(k) <= 95 else "En el promedio",
-                           f"{l} {f0(h(k))}", f"{sg(hd(k), f0)} vs nov-25 · compradores 1 año {f0(U[c]['Drean'][k])}. Más alta: {top(k)} ({f0(tab[top(k)][S26][k])}).")
-    slides.append((f"{c}-helice", content(f"{c}-helice", label, TIT[c][3], "Hélice de Kantar · Nov 2026 y compradores 1 año · índice (100 = promedio de las marcas)",
-        tabla, [hc("sig", "Significativa"), hc("dif", "Diferente"), hc("sal", "Saliente")])))
+                    + "".join("".join(celda(x, cl) for x, cl in zip(serie(c, m, k), ["", "", "cur", "u"])) for k, _ in HELICE) + "</tr>" for m in conh)
+    tabla = (f'<table class="hx hx4"><thead><tr><th></th>' + "".join(f'<th colspan="4" class="cg">{E(l)}<small>peso {hp[k]}%</small></th>' for k, l in HELICE)
+             + '</tr><tr class="sb"><th></th>' + "".join(f'<th>{h}</th>' for h in ["24", "25", "26", "Ú.a."]) * 3 + f"</tr></thead><tbody>{filas}</tbody></table>"
+             + '<p class="hxn"><span style="background:#DFF3E8"></span>105 o más: sobre el promedio de las marcas <span style="background:#FBE3E5"></span>95 o menos: debajo</p>')
+    slides.append((f"{c}-helice", content(f"{c}-helice", label, f"{label} · Componentes del Poder de marca",
+        "Significativa, Diferente y Saliente · índice (100 = promedio de las marcas)",
+        tabla, "".join(evo(f"Drean · {l}", serie(c, "Drean", k), k="sig", col=NAVY) for k, l in HELICE))))
 
 # Cierre
-fin = [("Drean total", f"Salud de Marca {f1(GLOBAL[3])}: {sg(GLOBAL[3]-GLOBAL[2])} vs nov-25 y {sg(GLOBAL[3]-GOB)} vs el objetivo {f1(GOB)}.", AMBAR),
-       ("Lavado", f"{f1(v['lav'][2])} → {f1(v['lav'][3])} ({sg(v['lav'][3]-v['lav'][2])}): sube en los 4 indicadores y lidera la categoría.", VERDE),
-       ("Refrigeración", f"{f1(v['ref'][2])} → {f1(v['ref'][3])} ({sg(v['ref'][3]-v['ref'][2])}): cae en los 4 indicadores y explica la baja del total.", ROJO),
-       ("Cocción", f"{f1(v['coc'][2])} → {f1(v['coc'][3])} ({sg(v['coc'][3]-v['coc'][2])}): sube la intención (+5); queda 4º de 5 marcas.", VERDE),
-       ("Hélice", f"Drean es la más saliente en Lavado ({D['lav']['Drean'][S26]['sal']}); en Refrigeración queda en el promedio.", TEAL),
-       ("Tendencia", f"Compradores 1 año: {f1(GU)}. Quienes compraron en el último año valoran mejor a Drean en Lavado y Cocción.", GRIS)]
+vu = {c: smu(c) for c, _ in CATS}
+fin = [("Drean total", f"{f1(GLOBAL[2])} → {f1(GLOBAL[3])} ({sg(GLOBAL[3]-GLOBAL[2])}), {sg(GLOBAL[3]-GOB)} frente al objetivo de {f0(GOB)}.", AMBAR),
+       ("Lavado", f"Sube en los 4 componentes y lidera la categoría.", VERDE),
+       ("Refrigeración", f"Cae en los 4 componentes y explica la baja del total.", ROJO),
+       ("Cocción", f"Mejora por la intención de compra; sigue 4º entre las marcas.", VERDE),
+       ("Poder de marca", f"Drean lidera en Lavado; en Refrigeración y Cocción queda 5º.", TEAL),
+       ("Tendencia", f"Los compradores del último año valoran mejor a Drean en Lavado y Cocción ({f1(GU)} en el total).", GRIS)]
 slides.append(("fin", '<section id="fin" class="dark">\n<img class="logo-w" src="' + LOGO_W + '" alt="Drean">\n<p class="eyebrow-l">Conclusiones</p>\n<h2 class="h2l">Qué dicen los datos</h2>\n<div class="fin">'
                + "".join(f'<div class="fin-row" style="border-left-color:{col}"><h3>{E(a)}</h3><p>{E(b)}</p></div>' for a, b, col in fin) + "</div>\n</section>\n"))
 
 CSS = f"""
+.ev {{ background:#F3F5FA; border-radius:18px; border-left:10px solid {TEAL}; padding:12px 22px 10px; }}
+.ev .evt {{ font-size:19px; font-weight:700; text-transform:uppercase; letter-spacing:2px; color:#5B6385; margin:0 0 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }}
+.ev .evr {{ display:flex; }}
+.ev .evr div {{ flex:1; text-align:center; border-right:1px solid #DDE1EC; }}
+.ev .evr div:last-child {{ border-right:none; }}
+.ev .evr span {{ display:block; font-size:16px; color:#8A91AE; }}
+.ev .evr b {{ display:block; font-size:26px; color:#4A5277; font-weight:600; }}
+.ev .evr .cur b {{ font-family:Fraunces, Georgia, serif; color:{NAVY}; font-size:34px; font-weight:800; }}
+.ev .evr .u b {{ color:#9AA1BD; font-weight:400; font-size:22px; }}
+.ev .evd {{ font-size:19px; color:#3D4466; margin:6px 0 0; text-align:center; }}
+.ev.big {{ background:{NOCHE}; color:#fff; }}
+.ev.big .evt {{ color:{ORO2}; }}
+.ev.big .evr div {{ border-right-color:#2B3B58; }}
+.ev.big .evr span {{ color:#9AA6C4; }}
+.ev.big .evr b {{ color:#C9D2EC; }}
+.ev.big .evr .cur b {{ color:#fff; font-size:42px; }}
+.ev.big .evd {{ color:#C9D2EC; }}
+.cards:has(.ev) {{ gap:14px; }}
+.ctb, .cal, .hx4 {{ border-collapse:collapse; width:100%; font-size:21px; color:#3D4466; }}
+.ctb th, .ctb td, .cal th, .cal td {{ text-align:center; padding:7px 6px; border-bottom:1px solid #DDE1EC; }}
+.ctb th:first-child, .cal th:first-child {{ text-align:left; font-weight:600; }}
+.ctb thead th, .cal thead th {{ font-size:16px; color:#8A91AE; font-weight:600; border-bottom:2px solid {NAVY}; }}
+.ctb td.cur, .cal td:not(.u) {{ color:{NAVY}; font-weight:700; }}
+.ctb td.u, .cal td.u, .cal th.u {{ color:#9AA1BD; }}
+.ctb td.dv {{ font-weight:700; }}
+.calc2 {{ display:flex; gap:40px; align-items:center; margin-top:44px; }}
+.cal {{ width:1330px; font-size:26px; }}
+.cal th, .cal td {{ padding:14px 8px; }}
+.cal thead th.cg {{ font-size:24px; color:{NAVY}; font-weight:800; text-transform:none; border-left:24px solid #fff; }}
+.cal tr.sb th {{ border-bottom:2px solid {NAVY}; }}
+.cal td:nth-child(2n), .cal tr.sb th:nth-child(2n) {{ border-left:24px solid #fff; }}
+.cal tr.agg th, .cal tr.agg td {{ background:#E7ECF8; font-size:30px; border-top:2px solid {NAVY}; border-bottom:none; }}
+.cal tr.agg th {{ color:{NAVY}; font-weight:800; }}
+.cal tr.agg td:not(.u) {{ font-family:Fraunces, Georgia, serif; font-weight:800; font-size:36px; }}
+.hx4 {{ font-size:19px; }}
+.hx4 th, .hx4 td {{ text-align:center; padding:6px 4px; border-bottom:1px solid #E3E6EF; }}
+.hx4 th:first-child {{ text-align:left; }}
+.hx4 thead th {{ font-size:15px; color:#8A91AE; }}
+.hx4 thead th.cg {{ font-size:19px; color:{NAVY}; font-weight:800; border-bottom:2px solid {NAVY}; }}
+.hx4 thead th.cg small {{ display:block; font-size:14px; color:#8A91AE; font-weight:400; }}
+.hx4 td:nth-child(4n+2) {{ border-left:2px solid #C5CBDB; }}
+.hx4 td.cur {{ font-weight:700; color:{NAVY}; }}
+.hx4 td.u {{ color:#9AA1BD; }}
+.hx4 tr.dr th, .hx4 tr.dr td {{ font-weight:800; }}
+
 section {{ padding:96px 112px; font-family:'Inter', Arial, sans-serif; color:{TINTA}; }}
 h1, h2 {{ font-family:Fraunces, Georgia, serif; font-weight:400 !important; margin:0; }}
 h3 {{ font-family:Inter, Arial, sans-serif; margin:0; }}
