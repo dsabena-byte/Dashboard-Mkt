@@ -660,7 +660,8 @@ fin = [("Drean total", f"{f1(GLOBAL[2])} → {f1(GLOBAL[3])} ({sg(GLOBAL[3]-GLOB
        ("Refrigeración", f"Cae en los 4 componentes y explica la baja del total.", ROJO),
        ("Cocción", f"Mejora por la intención de compra; sigue 4º entre las marcas.", VERDE),
        ("Poder de marca", f"Drean lidera en Lavado; en Refrigeración y Cocción queda 5º.", TEAL),
-       ("Tendencia", f"Los compradores del último año valoran mejor a Drean en Lavado y Cocción ({f1(GU)} en el total).", GRIS)]
+       ("Tendencia", "Compradores del último año: Drean llega a " + f1(GU) + " (" + sg(GU - GLOBAL[2]) + " vs 2025); "
+        + "; ".join(f"{l} {sg(smu(c) - sm(D[c]['Drean'][S25]))}" for c, l in CATS) + ".", GRIS)]
 slides.append(("fin", '<section id="fin" class="dark">\n<img class="logo-w" src="' + LOGO_W + '" alt="Drean">\n<p class="eyebrow-l">Conclusiones</p>\n<h2 class="h2l">Qué dicen los datos</h2>\n<div class="fin">'
                + "".join(f'<div class="fin-row" style="border-left-color:{col}"><h3>{E(a)}</h3><p>{E(b)}</p></div>' for a, b, col in fin) + "</div>\n</section>\n"))
 
