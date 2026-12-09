@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ETAPAS, MESES, conceptosDeCuenta, etapaDe, normTxt, parseMonto, plantillaPresupuesto, tipoDeVersion, type Etapa,
@@ -142,6 +142,9 @@ function Gastos({ datos, version, cargando, onVersion, onCambio }: {
   useEffect(() => { try { setOcultas(JSON.parse(localStorage.getItem(OCULTAS_KEY) ?? "[]")); } catch { /* sin preferencia guardada */ } }, []);
   const cambiarOcultas = (o: string[]) => { setOcultas(o); try { localStorage.setItem(OCULTAS_KEY, JSON.stringify(o)); } catch { /* navegador sin storage */ } };
   const cols = COLS.filter((c) => !ocultas.includes(c.key));
+  // El importe ($ / USD) va justo después de Detalle (o de la última columna visible antes de Solped si Detalle está oculta).
+  const iDet = COLS.findIndex((c) => c.key === "detalle");
+  const anclaMonto = [...cols].reverse().find((c) => COLS.indexOf(c) <= iDet)?.key ?? null;
   const [editando, setEditando] = useState<Linea | "nueva" | null>("nueva");
   const [nuevaN, setNuevaN] = useState(0);
 
@@ -193,6 +196,14 @@ function Gastos({ datos, version, cargando, onVersion, onCambio }: {
     XLSX.writeFile(wb, `${version.replace(/[^a-z0-9+]+/gi, "-")}.xlsx`);
   }
 
+  const thMonto = <th className="whitespace-nowrap px-1.5 py-2 text-right font-semibold">Importe $ / USD</th>;
+  const tdMonto = (l: Linea) => (
+    <td className="whitespace-nowrap px-1.5 py-1.5 text-right font-medium tabular-nums">
+      <Celda col="ars" linea={l} catalogo={datos.catalogo} editable={puede} texto={ars(l.ars)} onGuardar={(p) => guardarCelda(l, p)} />
+      <div className="text-[10px] text-muted-foreground">{usdTxt(usdDe(l))}</div>
+    </td>
+  );
+
   return (
     <section className="space-y-6">
       {v?.cerrada && <p className="text-xs text-muted-foreground">{v.nombre} está cerrada: se puede ver pero no modificar.</p>}
@@ -234,13 +245,16 @@ function Gastos({ datos, version, cargando, onVersion, onCambio }: {
         <table className="w-full text-[11px]">
           <thead className="bg-muted/50 text-left text-[10px] uppercase tracking-wide text-muted-foreground">
             <tr>
+              {!anclaMonto && thMonto}
               {cols.map((c) => (
-                <th key={c.key} className={`px-1.5 py-2 font-semibold ${c.num ? "whitespace-nowrap" : ""}`}>
-                  <ColFiltro label={c.label} valores={lineas.map(c.get)} orden={c.orden} filtro={filtros[c.key]}
-                    onChange={(f) => setFiltros((p) => ({ ...p, [c.key]: f }))} />
-                </th>
+                <Fragment key={c.key}>
+                  <th className={`px-1.5 py-2 font-semibold ${c.num ? "whitespace-nowrap" : ""}`}>
+                    <ColFiltro label={c.label} valores={lineas.map(c.get)} orden={c.orden} filtro={filtros[c.key]}
+                      onChange={(f) => setFiltros((p) => ({ ...p, [c.key]: f }))} />
+                  </th>
+                  {c.key === anclaMonto && thMonto}
+                </Fragment>
               ))}
-              <th className="whitespace-nowrap px-1.5 py-2 text-right font-semibold">$ / USD</th>
               <th />
             </tr>
           </thead>
@@ -248,15 +262,15 @@ function Gastos({ datos, version, cargando, onVersion, onCambio }: {
             {filtradas.map((l, i) => (
               <tr key={l.id} id={`linea-${l.id}`}
                 className={`border-t align-top hover:bg-amber-50/50 ${resaltada === l.id || (editando !== "nueva" && editando?.id === l.id) ? "bg-amber-50" : zebra(i)}`}>
+                {!anclaMonto && tdMonto(l)}
                 {cols.map((c) => (
-                  <td key={c.key} className={`px-1.5 py-1.5 ${c.num ? "whitespace-nowrap tabular-nums" : "break-words"}`}>
-                    <Celda col={c.key} linea={l} catalogo={datos.catalogo} editable={puede} texto={c.get(l)} onGuardar={(p) => guardarCelda(l, p)} />
-                  </td>
+                  <Fragment key={c.key}>
+                    <td className={`px-1.5 py-1.5 ${c.num ? "whitespace-nowrap tabular-nums" : "break-words"}`}>
+                      <Celda col={c.key} linea={l} catalogo={datos.catalogo} editable={puede} texto={c.get(l)} onGuardar={(p) => guardarCelda(l, p)} />
+                    </td>
+                    {c.key === anclaMonto && tdMonto(l)}
+                  </Fragment>
                 ))}
-                <td className="whitespace-nowrap px-1.5 py-1.5 text-right tabular-nums">
-                  <Celda col="ars" linea={l} catalogo={datos.catalogo} editable={puede} texto={ars(l.ars)} onGuardar={(p) => guardarCelda(l, p)} />
-                  <div className="text-[10px] text-muted-foreground">{usdTxt(usdDe(l))}</div>
-                </td>
                 <td className="whitespace-nowrap px-1 py-1.5 text-right">
                   {puede && <>
                     <button type="button" title="Copiar renglón" aria-label="Copiar renglón" className="px-0.5 text-sm text-primary hover:opacity-70" onClick={() => copiar(l)}>⧉</button>
