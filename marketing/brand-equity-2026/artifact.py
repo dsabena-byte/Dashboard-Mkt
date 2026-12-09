@@ -2,7 +2,7 @@
 Datos: datos-bt-nov.json (mismos que build.js). Uso: python3 artifact.py <carpeta de salida>
 Escribe <out>/project/deck.json, deck.css y slides/*.html con gráficos SVG."""
 import html
-import json
+import json, re
 import os
 import sys
 
@@ -430,9 +430,7 @@ def apt_html():
             f'{ej}<p class="gc gl gtt">Salud de Marca Drean</p><p class="gc gtt"></p><p class="gc gtt">100%</p><p class="gc gtt">{f1(GLOBAL[3])}</p></div>'
             f'<p class="aph">Evolución del aporte por categoría</p>'
             f'<div class="gt apg"><p class="gh gl">Categoría</p>' + "".join(f'<p class="gh">{h}</p>' for h in ["2024", "2025", "2026", "vs 2025"]) + rows + '</div>'
-            f'<div class="apo"><div class="apb"><p class="apl">Objetivo 2026</p><p class="apv">{f0(GOB)}</p></div>'
-            f'<div class="apb"><p class="apl">Desvío vs objetivo</p><p class="apv apd">{sg(GLOBAL[3]-GOB)}</p></div>'
-            '</div>')
+            )
 
 
 slides.append(("general", content("general", "Drean total", "Aporte de cada categoría a la Salud de Marca",
@@ -759,6 +757,9 @@ table.hx {{ width:100%; border-collapse:separate; border-spacing:0 6px; font-siz
 /* Slide "resultado" = diseño de "Evolución Salud de Marca" del deck Plan de Mkt 2026-2027 */
 section.bts {{ background:#FFFFFF; color:#0B1E6E; padding:96px 112px; display:flex; flex-direction:column; gap:24px; }}
 .bts .eyebrow {{ margin:0; }}
+.eyi {{ display:flex; align-items:center; gap:14px; margin:-10px 0 2px; }}
+.eyi .eyebrow {{ margin:0; }}
+.sepi {{ position:absolute; right:160px; top:420px; }}
 .bts .axc.axw {{ background:#E9EEF8; font-weight:600; border-bottom:none; }}
 .bts .kick {{ font-size:24px; letter-spacing:4px; font-weight:600; color:#B08D5E; margin:0; }}
 .bts .t {{ font-family:Fraunces, Georgia, serif; font-size:60px; font-weight:400; line-height:1.08; color:#0B1E6E; margin:-12px 0 0; }}
@@ -849,6 +850,19 @@ section.bts {{ background:#FFFFFF; color:#0B1E6E; padding:96px 112px; display:fl
 """
 
 os.makedirs(os.path.join(OUT, "project/slides"), exist_ok=True)
+# ícono de la categoría: junto al rótulo en cada slide de la categoría y grande en su separador
+def _icono(sid, html):
+    c = sid.split("-")[0]
+    if c not in ICON:
+        return html
+    if sid.endswith("-sep"):
+        big = ICON[c].replace('stroke="#0B1E6E"', 'stroke="#D8C3A5"').replace('width="44" height="44"', 'width="140" height="140"').replace('stroke-width="1.6"', 'stroke-width="1.2"')
+        return html.replace('<p class="eyebrow-l">', f'<div class="sepi">{big}</div>\n<p class="eyebrow-l">', 1)
+    i = html.index('<p class="eyebrow">')
+    j = html.index("</p>", i) + 4
+    return html[:i] + f'<div class="eyi">{ICON[c]}{html[i:j]}</div>' + html[j:]
+slides = [(sid, _icono(sid, h)) for sid, h in slides]
+slides = [(sid, re.sub(r'<p class="foot">.*?</p>\n?', '', h)) for sid, h in slides]  # sin fuentes al pie (pedido del user)
 for sid, h in slides:
     open(os.path.join(OUT, f"project/slides/{sid}.html"), "w").write(h)
 open(os.path.join(OUT, "project/deck.css"), "w").write(CSS)
