@@ -550,15 +550,6 @@ def gap(c):
 gaps = {c: gap(c) for c, _ in CATS}
 gd_dr = [dict(gaps[c])["Drean"] for c, _ in CATS]
 gd_cp = [sum(x for m, x in gaps[c] if m != "Drean") / (len(gaps[c]) - 1) for c, _ in CATS]
-slides.append(("ventaja", content("ventaja", "Tendencia", "Compradores del último año frente a la competencia",
-    "Salud de Marca: compradores del último año menos muestra total, 2026 · puntos",
-    svg_bars([l for _, l in CATS], [{"name": "Drean", "values": gd_dr, "color": NAVY}, {"name": "Promedio competencia", "short": "Competencia", "values": gd_cp, "color": GRIS}], fmt=sg),
-    [(f'<div class="ev" style="border-left-color:{tono(gd_dr[i] - gd_cp[i])}"><p class="evt">{E(l)}</p>'
-      f'<div class="evr3" style="grid-template-columns:1fr 1fr"><div class="evc"><p class="evl">Drean</p><p class="evn">{sg(gd_dr[i])}</p></div>'
-      f'<div class="evc"><p class="evl">Promedio competencia</p><p class="evu">{sg(gd_cp[i])}</p></div></div>'
-      f'<p class="evnote">{E({"lav": f"La que más mejora después de Drean: {[m for m, _ in gaps["lav"] if m != "Drean"][0]}.", "ref": "Sin diferencia frente al total de la muestra.", "coc": "La mayor diferencia del estudio: Top of Mind 13% vs 6%, significativa."}[c])}</p></div>')
-     for i, (c, l) in enumerate(CATS)])))
-
 for c, label in CATS:
     tab, dr = D[c], D[c]["Drean"]
     marcas = list(tab)
@@ -608,7 +599,15 @@ for c, label in CATS:
             ms = max(otros, key=lambda m: val(c, m, S26, k) - val(c, m, S25, k))
             dm = val(c, ms, S26, k) - val(c, ms, S25, k)
             t += (f"La mayor suba del mercado es {ms} ({sg2(dm)} pts). " if dm > 0 else f"Todas las marcas caen vs 2025; la que menos, {ms} ({sg2(dm)} pts). ")
-        if dr[3] is not None:
+        if dr[3] is not None and k == "salud":  # compradores del último año (incluye el ex slide de tendencia)
+            ci = [x for x, _ in CATS].index(c)
+            t += (f"Compradores del último año: Drean llega a {fk(k, dr[3])} ({sg2(dr[3]-dr[1])} vs 2025) y {sg2(gd_dr[ci])} pts"
+                  f" vs la muestra total; la competencia, {sg2(gd_cp[ci])} pts.")
+            otro = [m for m, _ in gaps[c] if m != "Drean"][0]
+            t += {"lav": f" Después de Drean, la que más mejora con esos compradores es {otro}.",
+                  "ref": "",
+                  "coc": " Mayor diferencia del estudio: Top of Mind de Drean 13,0% vs 6,0%, significativa."}[c]
+        elif dr[3] is not None:
             t += f"Entre los compradores del último año Drean llega a {fk(k, dr[3])}: {sg2(dr[3]-dr[1])} pts vs 2025."
         return t
 
@@ -690,7 +689,7 @@ p, h1, h2, h3, ul {{ margin:0; }}
 .mkcl {{ display:flex; flex-direction:column; justify-content:center; padding:18px 22px; background:#F3F5FA; border-left:6px solid {ORO}; border-radius:10px; }}
 .mkcl p.mkclt {{ font-size:14px; letter-spacing:2px; text-transform:uppercase; color:{ORO}; font-weight:700; margin-bottom:6px; }}
 .mkul {{ margin:0; padding-left:22px; }}
-.mkul li {{ font-size:18px; color:{NAVY}; line-height:1.35; margin-bottom:20px; }}
+.mkul li {{ font-size:16px; color:{NAVY}; line-height:1.3; margin-bottom:11px; }}
 .mkul li:last-child {{ margin-bottom:0; }}
 .mkcl p.mkclx {{ font-size:18px; color:{NAVY}; line-height:1.4; }}
 .mkg {{ flex:1; grid-template-columns:1.6fr 1fr 1fr 1fr 1fr; grid-template-rows:auto; grid-auto-rows:1fr; flex:1; border-radius:10px; overflow:hidden; background:#F3F5FA; }}
@@ -1082,12 +1081,11 @@ open(os.path.join(OUT, "project/deck.css"), "w").write(CSS)
 ids = [s for s, _ in slides]
 ids.remove("metodo"); ids.insert(1, "metodo")  # cómo se mide, enseguida de la portada
 ids.remove("resultado"); ids.insert(2, "resultado")
-ids.remove("ventaja"); ids.insert(ids.index("fin"), "ventaja")  # la tendencia va al final, no compite con el resultado
 deck = {"v": 5, "createdOnFiles": {"v": 1, "at": "2026-12-09T11:29:03Z"}, "lists": "css", "format": {"v": 1, "shared": ["project/deck.css"]},
         "title": "Resultado Brand Tracking 2026", "order": ids, "cover": "cover",
         "sections": {"g": {"description": "Resultado Brand Tracking 2026", "start": "cover"}, "m": {"description": "Metodología", "start": "metodo"},
                      "t": {"description": "Drean total", "start": "general"}, "lav": {"description": "Lavado", "start": "lav-sep"},
-                     "ref": {"description": "Refrigeración", "start": "ref-sep"}, "coc": {"description": "Cocción", "start": "coc-sep"}, "ten": {"description": "Tendencia", "start": "ventaja"},
+                     "ref": {"description": "Refrigeración", "start": "ref-sep"}, "coc": {"description": "Cocción", "start": "coc-sep"},
                      "fin": {"description": "Conclusiones", "start": "fin"}},
         "faces": {"fraunces": {"family": "Fraunces", "href": "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&display=swap"}, "inter": {"family": "Inter", "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"}},
         "designSystems": []}
