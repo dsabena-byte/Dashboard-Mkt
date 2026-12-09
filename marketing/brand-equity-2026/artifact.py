@@ -40,7 +40,7 @@ def sg(v, f=f1):
 def sm(o):
     if not o or any(o.get(k) is None for k in ("tom", "som", "int", "poder")):
         return None
-    return (o["tom"] + o["som"] + o["int"] + o["poder"]) / 4
+    return round((o["tom"] + o["som"] + o["int"] + o["poder"]) / 4, 1)  # las variaciones salen del número que se muestra
 
 
 def sm_serie(c, m="Drean"):
@@ -51,7 +51,11 @@ def glob(fn):
     return [sum(D["pesos"][w][c] * fn(c, w) for c, _ in CATS) for w in W]
 
 
-GLOBAL = glob(lambda c, w: sm(D[c]["Drean"][w]))
+def sm_raw(o):
+    return (o["tom"] + o["som"] + o["int"] + o["poder"]) / 4
+
+
+GLOBAL = [round(x, 1) for x in glob(lambda c, w: sm_raw(D[c]["Drean"][w]))]  # total sin redondeo intermedio (= Kantar); se redondea al final
 U, MU = D["uno"], D["muestra"]  # compradores del último año (columna "1 año" de Kantar)
 LU, LUC = "Compradores 1 año", "Compr. 1 año"
 
@@ -60,7 +64,7 @@ def smu(c, m="Drean"):
     return sm(U[c].get(m))
 
 
-GU = sum(D["pesos"][W[3]][c] * smu(c) for c, _ in CATS)
+GU = round(sum(D["pesos"][W[3]][c] * sm_raw(U[c]["Drean"]) for c, _ in CATS), 1)
 
 
 def tono(d, u=0.5):
@@ -177,7 +181,7 @@ def content(sid, eyebrow, title, sub, chart, cards, notes=""):
 slides = []  # (id, html)
 OB = D["objetivo_2026"]
 ob_sm = {c: sm(OB[c]) for c, _ in CATS}
-GOB = sum(D["pesos"][W[3]][c] * ob_sm[c] for c, _ in CATS)
+GOB = round(sum(D["pesos"][W[3]][c] * sm_raw(OB[c]) for c, _ in CATS), 1)
 S25, S26 = W[2], W[3]
 L4 = ["Nov 25", "Nov 26", "Objetivo 26", LUC]  # las 4 lecturas que se comparan siempre
 C4 = [GRIS, NAVY, "#C9CEDD", TEAL]
