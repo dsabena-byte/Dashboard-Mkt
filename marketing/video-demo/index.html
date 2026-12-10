@@ -158,7 +158,7 @@
   /* ---------- optimizar ---------- */
   .opt-row{display:flex;align-items:center;gap:20px;padding:0 34px;height:82px}
   .opt-row .nm{width:210px;font-size:23px;font-weight:600}
-  .delta{font-size:20px;font-weight:700;padding:7px 13px;border-radius:9px;width:96px;text-align:center}
+  .delta{font-size:20px;font-weight:700;padding:7px 13px;border-radius:9px;width:118px;white-space:nowrap;text-align:center}
   .d-up{background:var(--green-s);color:#15803D}
   .d-dn{background:var(--red-s);color:var(--red)}
   .ring-lbl{position:absolute;font-size:19px;font-weight:600;color:#334155;text-align:center;width:150px}
@@ -177,6 +177,16 @@
   .corr{font-size:15px;font-weight:600;color:#15803D;background:var(--green-s);padding:5px 10px;border-radius:8px}
   .hy{font-size:17px;color:var(--muted);margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* ---------- cursor ---------- */
+  .ctx{flex:1;display:flex;align-items:center;gap:22px;padding:30px 32px;border-radius:20px;background:rgba(255,255,255,.07);border:1px solid rgba(127,168,220,.35);color:#e6f0fb;font-size:30px;font-weight:600}
+  .ctx .ci{width:64px;height:64px;border-radius:16px;background:rgba(18,166,244,.18);color:#6fd3ff;display:flex;align-items:center;justify-content:center;font-size:34px;flex:0 0 auto}
+  .cr{display:flex;align-items:center;gap:16px;padding:0 30px;height:68px}
+  .cr .cn{width:190px;font-size:20px;font-weight:600;color:#475569}
+  .cr .cv{width:96px;text-align:right;font-size:21px;font-weight:700;color:#475569;font-variant-numeric:tabular-nums}
+  .cr.own{background:#eaf1fb}
+  .cr.own .cn,.cr.own .cv{color:#0a4da0}
+  .res-row{display:flex;align-items:center;justify-content:space-between;padding:0 34px;height:108px;border-top:1px solid #eef3f9}
+  .res-row .nm{font-size:28px;font-weight:600;color:#334155}
+  .res-row .big{font-size:44px;font-weight:800;padding:8px 22px;border-radius:14px;font-variant-numeric:tabular-nums}
   #cursor{position:absolute;left:0;top:0;width:34px;height:34px;z-index:999;opacity:0;
           filter:drop-shadow(0 5px 12px rgba(16,32,46,.32));pointer-events:none}
   #ring{position:absolute;left:0;top:0;width:78px;height:78px;border-radius:50%;

@@ -63,6 +63,8 @@ function scene(id, start, end, html, init) {
   return o;
 }
 
+function skip() {}
+
 /* ---------------------------- cursor ---------------------------- */
 const cursorEl = mk(`<div id="cursor"><svg viewBox="0 0 24 24" width="34" height="34">
   <path d="M5 2.4l13.2 8.1-5.9.9 3.3 6.6-2.6 1.3-3.3-6.6-4.7 3.7z" fill="#fff" stroke="#0F172A" stroke-width="1.5" stroke-linejoin="round"/></svg></div>`);
@@ -114,9 +116,9 @@ scene('s1', 0, 2.4, `
     <div class="tag">Business<br>Impact<br>Platform</div>
   </div>
   <div class="hero-copy">
-    <div class="eyebrow">Marketing Intelligence</div>
-    <h1>De tu estrategia<br><span class="grad">a mejores resultados.</span></h1>
-    <p>Simple. Conectado. Inteligente.</p>
+    <div class="eyebrow">2027 · Marketing Intelligence</div>
+    <h1>2027 empieza distinto.<br><span class="grad">Invertí menos. Ganá más mercado.</span></h1>
+    <p>Cada peso tiene que rendir más que el de tu competencia.</p>
   </div>`,
   (node) => {
     const ribs = [...node.querySelectorAll('.rb')];
@@ -136,6 +138,34 @@ scene('s1', 0, 2.4, `
   });
 
 /* =========================================================================
+   ESCENA 1b · Contexto 2027  (2.4 – 5.0)
+   ========================================================================= */
+const CTX = [
+  { i: '↘', t: 'Un mercado que se achica' },
+  { i: '✂', t: 'Menos presupuesto, costos y estructura' },
+  { i: '⚔', t: 'Más competencia por cada afiliado' }
+];
+scene('c1', 2.4, 5.0, `
+  <div class="dark" style="position:absolute;inset:0"></div>
+  <div class="hero-glow"></div>
+  <div style="position:absolute;left:150px;top:190px;width:1620px">
+    <div class="eyebrow">El contexto</div>
+    <div style="display:flex;gap:34px;margin-top:46px">
+      ${CTX.map((c, i) => `<div class="ctx" data-c="${i}"><div class="ci">${c.i}</div><div>${c.t}</div></div>`).join('')}
+    </div>
+    <h2 id="c1t" style="margin-top:80px;font-size:62px;font-weight:700;color:#fff;letter-spacing:-.02em;line-height:1.15">
+      En 2027 gana quien saca más<br><span class="grad">de cada peso invertido.</span></h2>
+  </div>`,
+  (node) => {
+    const cs = [...node.querySelectorAll('.ctx')];
+    return (lt) => {
+      inUp(node.querySelector('.eyebrow'), eo(S(lt, 0, .3)), 16);
+      cs.forEach((c, i) => inUp(c, eo(S(lt, .2 + i * .25, .6 + i * .25)), 26));
+      inUp(node.querySelector('#c1t'), eo(S(lt, 1.1, 1.6)), 26);
+    };
+  });
+
+/* =========================================================================
    ESCENA 2 · Objetivos sugeridos por BIP  (2.4 – 9.4)
    BIP analiza los últimos 24 meses y propone los objetivos; se marcan con un clic
    y la ponderación sugerida se completa sola (suma 100%).
@@ -151,17 +181,17 @@ function spark(vals, w = 150, h = 42, col = '#0a4da0') {
   return `<svg viewBox="0 0 ${w} ${h}" style="width:${w}px;height:${h}px;flex:0 0 auto"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 }
 const OBJ = [
-  { nm: 'Facturación ($)', ic: ICON.bars, cls: 't-pri', bar: '#0a4da0', peso: 35, med: 'Se mide directo', s: serie(24, .32, 0) },
-  { nm: 'Facturación (unid.)', ic: ICON.bag, cls: 't-grn', bar: '#0a7fce', peso: 25, med: 'Se mide directo', s: serie(24, .04, 2) },
+  { nm: 'Afiliados nuevos', ic: ICON.lead, cls: 't-pri', bar: '#0a4da0', peso: 35, med: 'Se mide directo', s: serie(24, .10, 0) },
+  { nm: 'Costo por afiliado', ic: ICON.bag, cls: 't-grn', bar: '#0a7fce', peso: 30, med: 'Se calcula', s: serie(24, -.12, 2) },
   { nm: 'Inversión Mkt ÷ Facturación', ic: ICON.ratio, cls: 't-amb', bar: '#D97706', peso: 20, med: 'Se calcula', s: serie(24, -.05, 5) },
-  { nm: 'Costo del lead', ic: ICON.lead, cls: 't-pri', bar: '#12a6f4', peso: 20, med: 'Se calcula', s: serie(24, .18, 8) }
+  { nm: 'Share of search vs. competencia', ic: ICON.bars, cls: 't-pri', bar: '#12a6f4', peso: 15, med: 'Se mide directo', s: serie(24, .06, 8) }
 ];
 const OY = i => 345 + 106 * i;                  // centro y de cada fila
-scene('s2', 2.4, 9.4, `
+scene('s2', 5.0, 10.2, `
   <div class="lead">
     <div class="step">Paso 1</div>
     <h2>Elegí tus objetivos estratégicos</h2>
-    <p>BIP analiza tus últimos 24 meses y te sugiere qué objetivos medir y cuánto pesa cada uno.</p>
+    <p>BIP conecta tu pauta, tu web, tus redes y tu competencia, y te sugiere qué medir para invertir menos y crecer más.</p>
   </div>
   <div class="card" id="s2c" style="left:748px;top:212px;width:1040px;padding-bottom:30px">
     <div class="card-h"><h3>Objetivos sugeridos</h3><div class="sub" id="s2sub">0 de 4 elegidos</div></div>
@@ -211,7 +241,7 @@ const KS = [
   { nm: 'Alcance único', r: .41, ap: 15, h: 'Más personas que conocen la marca, más demanda.', s: serie(24, .12, 9) }
 ];
 const KY = i => 212 + 92 + 118 * i + 52;
-scene('s3', 9.4, 14.0, `
+skip('s3', 9.4, 14.0, `
   <div class="lead">
     <div class="step">Paso 2</div>
     <h2>BIP conecta cada objetivo con sus KPIs</h2>
@@ -264,7 +294,7 @@ const HIST = serie(24, .30, 0).map(v => v * 100);                  // últimos 2
 const PROY = SEAS.map((s, i) => HIST[12 + i] * 1.24);              // proyección: mismo mes × inflación
 const META = PROY.map(v => v * 1.065);                              // meta: +6,5% real
 const MESES6 = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'];
-scene('s4', 14.0, 19.2, `
+skip('s4', 14.0, 19.2, `
   <div class="top-b" style="top:104px"><div class="step">Paso 3</div><h2>Metas proyectadas, mes a mes</h2></div>
   <div class="card" id="s4a" style="left:132px;top:216px;width:1000px;height:700px">
     <div class="card-h"><div><h3>Facturación ($)</h3><div class="sub" style="margin-top:6px">Últimos 24 meses y próximos 12</div></div></div>
@@ -313,7 +343,7 @@ scene('s4', 14.0, 19.2, `
 /* =========================================================================
    ESCENA 5 · Mapa activo  (19.2 – 20.3)
    ========================================================================= */
-scene('s5', 19.2, 20.3, `
+skip('s5', 19.2, 20.3, `
   <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
     <div class="ok-circle" id="s5r"><span id="s5k" style="color:#0a4da0;display:flex">
       <svg viewBox="0 0 24 24" width="74" height="74" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path id="s5p" d="M20 6L9 17l-5-5"/></svg></span></div>
@@ -332,6 +362,42 @@ scene('s5', 19.2, 20.3, `
     };
   });
 /* =========================================================================
+   ESCENA 5b · Competencia con datos reales  (10.2 – 15.4)
+   Una prepaga real (anonimizada como «Tu marca») y su set competitivo, octubre 2026, tal cual lo guarda BIP
+   (seo_monthly, competitor_web_monthly, competitor_social_monthly).
+   ========================================================================= */
+const COMP = [
+  { t: 'Share of search', f: 'Búsquedas en Google', fmt: v => nf(v, 1) + '%', rows: [['SanCor Salud', 48.6], ['OSDE', 32.5], ['Prevención Salud', 8.0], ['Avalian', 5.4], ['Tu marca', 3.6], ['Jerárquicos Salud', 2.0]] },
+  { t: 'Visitas web', f: 'SimilarWeb', fmt: v => v >= 1e6 ? nf(v / 1e6, 2) + 'M' : nf(v / 1e3, 0) + ' mil', rows: [['OSDE', 3026227], ['SanCor Salud', 1157651], ['Avalian', 560058], ['Prevención Salud', 258544], ['Tu marca', 132757], ['Jerárquicos Salud', 93140]] },
+  { t: 'Engagement Instagram', f: 'Interacciones ÷ seguidores', fmt: v => nf(v, 2) + '%', rows: [['Jerárquicos Salud', .356], ['Tu marca', .347], ['SanCor Salud', .316], ['Prevención Salud', .248], ['OSDE', .110], ['Avalian', .109]] }
+];
+const OWN = 'Tu marca';
+scene('comp', 10.2, 15.4, `
+  <div class="top-b"><div class="step">Paso 2</div><h2>Tu competencia, con datos reales</h2><div class="mpill">Octubre 2026</div></div>
+  ${COMP.map((c, k) => `<div class="card cmp" data-k="${k}" style="left:${132 + k * 562}px;top:216px;width:530px;padding-bottom:22px">
+    <div class="card-h" style="flex-direction:column;align-items:flex-start;gap:4px"><h3>${c.t}</h3><div class="sub">${c.f}</div></div>
+    ${c.rows.map(([nm, v], i) => `<div class="cr${nm === OWN ? ' own' : ''}"><div class="cn">${nm}</div>
+      <div class="track" style="height:12px"><i data-w="${v / c.rows.reduce((m, r) => Math.max(m, r[1]), 0) * 100}" style="background:${nm === OWN ? '#0a4da0' : '#CBD5E1'}"></i></div>
+      <div class="cv">${c.fmt(v)}</div></div>`).join('')}
+  </div>`).join('')}
+  <div class="foot-bar" id="cf" style="position:absolute;left:132px;top:842px;width:1594px;margin:0">
+    Tu marca: 3,6% de las búsquedas, pero el 2.º mejor engagement en Instagram. Hay espacio para crecer sin invertir más.
+  </div>`,
+  (node) => {
+    const cards = [...node.querySelectorAll('.cmp')];
+    return (lt) => {
+      inUp(node.querySelector('.top-b'), eo(S(lt, 0, .3)), 16);
+      cards.forEach((c, k) => {
+        inUp(c, eo(S(lt, .15 + k * .2, .55 + k * .2)), 26);
+        [...c.querySelectorAll('[data-w]')].forEach((b, i) => {
+          b.style.width = (+b.dataset.w * eo(S(lt, .5 + k * .3 + i * .08, 1.2 + k * .3 + i * .08))) + '%';
+        });
+      });
+      inUp(node.querySelector('#cf'), eo(S(lt, 2.4, 2.8)), 16);
+    };
+  });
+
+/* =========================================================================
    ESCENA 6 · Seguimiento mensual: real vs meta y GAPs  (20.3 – 25.1)
    Convención de color del proyecto: real = azul, meta = gris pizarra,
    verde/amarillo/rojo SOLO como semáforo.
@@ -342,15 +408,15 @@ const TOM_REAL = [372, 376, 391, 396, 409, 418, 428, 436, 442];
 const ALC_META = [2.10, 2.20, 2.40, 2.50, 2.60, 2.70, 2.80, 2.85, 2.90];
 const ALC_REAL = [1.92, 2.08, 2.22, 2.35, 2.41, 2.52, 2.55, 2.48, 2.60];
 const RES = [
-  { nm: 'Facturación ($)', ic: ICON.bars, cls: 't-pri', a: '$ 3.512M', b: '$ 3.670M', g: '-4,3%' },
-  { nm: 'Facturación (unid.)', ic: ICON.bag, cls: 't-grn', a: '48.200', b: '50.100', g: '-3,8%' },
+  { nm: 'Afiliados nuevos', ic: ICON.lead, cls: 't-pri', a: '442', b: '470', g: '-6,0%' },
+  { nm: 'Costo por afiliado', ic: ICON.bag, cls: 't-grn', a: '$ 84.300', b: '$ 78.000', g: '+8,1%' },
   { nm: 'Inversión ÷ Fact.', ic: ICON.ratio, cls: 't-amb', a: '4,1%', b: '4,0%', g: '+0,1 pp' },
-  { nm: 'Costo del lead', ic: ICON.lead, cls: 't-pri', a: '$ 18.400', b: '$ 17.200', g: '+7,0%' }
+  { nm: 'Share of search', ic: ICON.bars, cls: 't-pri', a: '3,6%', b: '4,5%', g: '-0,9 pp' }
 ];
-scene('s6', 20.3, 25.1, `
+scene('s6', 15.4, 20.2, `
   <div class="top-b"><h2>Seguimiento mensual</h2><div class="mpill" id="s6m">Ene 2026</div></div>
   <div class="card" id="s6a" style="left:132px;top:196px;width:800px;height:474px">
-    <div class="card-h" style="padding-bottom:6px"><h3 style="display:flex;align-items:center;gap:14px"><span class="tile t-pri" style="width:40px;height:40px;border-radius:12px">${ICON.bars}</span>Facturación ($) <span style="font-size:20px;color:#94A3B8;font-weight:500">($ millones)</span></h3></div>
+    <div class="card-h" style="padding-bottom:6px"><h3 style="display:flex;align-items:center;gap:14px"><span class="tile t-pri" style="width:40px;height:40px;border-radius:12px">${ICON.lead}</span>Afiliados nuevos <span style="font-size:20px;color:#94A3B8;font-weight:500">(por mes · ilustrativo)</span></h3></div>
     <div class="kpi-head"><div class="kh"><div class="kl">Meta</div><div class="kv" id="s6am">380</div></div>
       <div class="kh"><div class="kl">Actual</div><div class="kv" id="s6ar" style="color:#0a4da0">372</div></div>
       <div class="gap" id="s6ag">-6,0%</div></div>
@@ -364,9 +430,9 @@ scene('s6', 20.3, 25.1, `
     <div class="legend" style="margin-top:4px"><span><i style="background:#0a4da0"></i>Real</span><span><i style="background:#94A3B8"></i>Meta</span></div>
   </div>
   <div class="card" id="s6b" style="left:988px;top:196px;width:800px;height:474px">
-    <div class="card-h" style="padding-bottom:6px"><h3 style="display:flex;align-items:center;gap:14px"><span style="width:14px;height:14px;border-radius:5px;background:#0a4da0;display:inline-block"></span>Tráfico web <span style="font-size:20px;color:#94A3B8;font-weight:500">(visitas)</span></h3></div>
-    <div class="kpi-head"><div class="kh"><div class="kl">Meta</div><div class="kv" id="s6bm">2,1M</div></div>
-      <div class="kh"><div class="kl">Actual</div><div class="kv" id="s6br" style="color:#0a4da0">1,9M</div></div>
+    <div class="card-h" style="padding-bottom:6px"><h3 style="display:flex;align-items:center;gap:14px"><span style="width:14px;height:14px;border-radius:5px;background:#0a4da0;display:inline-block"></span>Tráfico web <span style="font-size:20px;color:#94A3B8;font-weight:500">(visitas · ilustrativo)</span></h3></div>
+    <div class="kpi-head"><div class="kh"><div class="kl">Meta</div><div class="kv" id="s6bm">126 mil</div></div>
+      <div class="kh"><div class="kl">Actual</div><div class="kv" id="s6br" style="color:#0a4da0">115 mil</div></div>
       <div class="gap" id="s6bg">-10%</div></div>
     <svg id="s6svg2" viewBox="0 0 730 250" style="width:730px;height:250px;margin:6px 35px 0">
       <g id="s6grid2"></g><g id="s6bars"></g><g id="s6lab2"></g>
@@ -391,7 +457,7 @@ scene('s6', 20.3, 25.1, `
     // grillas
     const g1 = node.querySelector('#s6grid'), g2 = node.querySelector('#s6grid2');
     [360, 400, 440, 480].forEach(v => g1.insertAdjacentHTML('beforeend', `<line x1="34" y1="${YL(v)}" x2="710" y2="${YL(v)}" stroke="#EEF1F7" stroke-width="2"/><text x="6" y="${YL(v) + 6}" font-size="15" fill="#94A3B8" font-weight="600">${v}</text>`));
-    [0, 1, 2, 3].forEach(v => g2.insertAdjacentHTML('beforeend', `<line x1="34" y1="${YB(v)}" x2="710" y2="${YB(v)}" stroke="#EEF1F7" stroke-width="2"/><text x="6" y="${YB(v) + 6}" font-size="15" fill="#94A3B8" font-weight="600">${v}M</text>`));
+    [0, 1, 2, 3].forEach(v => g2.insertAdjacentHTML('beforeend', `<line x1="34" y1="${YB(v)}" x2="710" y2="${YB(v)}" stroke="#EEF1F7" stroke-width="2"/><text x="6" y="${YB(v) + 6}" font-size="15" fill="#94A3B8" font-weight="600">${v * 60} mil</text>`));
     const lab = node.querySelector('#s6lab'), lab2 = node.querySelector('#s6lab2');
     M9.forEach((m, i) => {
       lab.insertAdjacentHTML('beforeend', `<text x="${XS(i)}" y="248" font-size="15" fill="#94A3B8" text-anchor="middle" font-weight="600">${m}</text>`);
@@ -427,8 +493,8 @@ scene('s6', 20.3, 25.1, `
       dot.setAttribute('opacity', eo(S(lt, .35, .6)));
       node.querySelector('#s6am').textContent = nf(lerp(TOM_META[fi], TOM_META[fi + 1], ff));
       node.querySelector('#s6ar').textContent = nf(lerp(TOM_REAL[fi], TOM_REAL[fi + 1], ff));
-      node.querySelector('#s6bm').textContent = nf(lerp(ALC_META[fi], ALC_META[fi + 1], ff), 1) + 'M';
-      node.querySelector('#s6br').textContent = nf(lerp(ALC_REAL[fi], ALC_REAL[fi + 1], ff), 1) + 'M';
+      node.querySelector('#s6bm').textContent = nf(lerp(ALC_META[fi], ALC_META[fi + 1], ff) * 60) + ' mil';
+      node.querySelector('#s6br').textContent = nf(lerp(ALC_REAL[fi], ALC_REAL[fi + 1], ff) * 60) + ' mil';
       bm.forEach((r, i) => {
         const p = eo(clamp(vis - i + .55, 0, 1)), h = (230 - YB(ALC_META[i])) * p;
         r.setAttribute('y', 230 - h); r.setAttribute('height', Math.max(0, h));
@@ -453,15 +519,15 @@ scene('s6', 20.3, 25.1, `
    ESCENA 7 · Insights  (25.1 – 26.9)
    ========================================================================= */
 const INS = [
-  { i: '↑', bg: '#DCFCE7', c: '#16A34A', t: 'El <b>tráfico web</b> es el KPI que más explica tu facturación.' },
-  { i: '!', bg: '#FEF3C7', c: '#D97706', t: 'El <b>costo del lead</b> viene <b>7% arriba</b> de su meta.' },
-  { i: '◆', bg: '#eaf1fb', c: '#0a4da0', t: '<b>Inversión ÷ Facturación</b> en 4,1%: casi en meta, con margen para invertir.' }
+  { i: '↑', bg: '#DCFCE7', c: '#16A34A', t: 'Con <b>1/10 de los seguidores</b> de OSDE, tu engagement en Instagram (<b>0,35%</b>) <b>triplica</b> el suyo (0,11%).' },
+  { i: '!', bg: '#FEF3C7', c: '#D97706', t: '<b>SanCor Salud</b> sumó <b>40% más visitas</b> web en octubre; las tuyas bajaron 10%.' },
+  { i: '◆', bg: '#eaf1fb', c: '#0a4da0', t: '<b>Meta Ads</b> trae afiliados a un costo <b>32% menor</b> que Display: ahí conviene invertir.' }
 ];
-scene('s7', 25.1, 26.9, `
+scene('s7', 20.2, 23.0, `
   <div class="lead" style="top:330px">
-    <div class="step">Paso 4</div>
-    <h2>Aprendé y descubrí insights</h2>
-    <p>La plataforma identifica patrones y oportunidades en tus datos.</p>
+    <div class="step">Paso 3</div>
+    <h2>Detectá dónde ganarle a tu competencia</h2>
+    <p>BIP cruza tu performance con la del mercado y te dice qué hacer.</p>
   </div>
   <div style="position:absolute;left:748px;top:300px;width:1040px">
     ${INS.map(x => `<div class="ins"><div class="ic" style="background:${x.bg};color:${x.c}">${x.i}</div><p>${x.t}</p></div>`).join('')}
@@ -482,45 +548,38 @@ scene('s7', 25.1, 26.9, `
 /* =========================================================================
    ESCENA 8 · Optimizar inversión + recalibrar el ciclo anual  (26.9 – 28.9)
    ========================================================================= */
-const MEDIOS = [
-  { nm: 'Meta Ads', from: 38, to: 46, d: '+8' },
-  { nm: 'YouTube', from: 22, to: 29, d: '+7' },
-  { nm: 'Display', from: 25, to: 10, d: '-15' }
+/* inversión 100 → 85 (−15%), afiliados +8% → costo por afiliado 0,85 / 1,08 − 1 = −21% */
+const RESU = [
+  { nm: 'Inversión', v: '−15%', ok: true },
+  { nm: 'Afiliados nuevos', v: '+8%', ok: true },
+  { nm: 'Costo por afiliado', v: '−21%', ok: true }
 ];
-scene('s8', 26.9, 28.9, `
-  <div class="top-b"><div class="step">Paso 5</div><h2>Optimizá y recalibrá el modelo</h2></div>
+const MEDIOS = [
+  { nm: 'Meta Ads', from: 40, to: 46, d: '+6' },
+  { nm: 'YouTube', from: 25, to: 24, d: '-1' },
+  { nm: 'Display', from: 35, to: 15, d: '-20' }
+];
+scene('s8', 23.0, 26.8, `
+  <div class="top-b"><div class="step">Paso 4</div><h2>Invertí menos, rendí más</h2></div>
   <div class="card" id="s8a" style="left:132px;top:216px;width:800px;padding-bottom:30px">
-    <div class="card-h"><h3>Reasignación de inversión</h3><div class="sub">próximo ciclo</div></div>
+    <div class="card-h"><h3>Reasignación de inversión</h3><div class="sub">% del presupuesto actual</div></div>
     ${MEDIOS.map((m, i) => `<div class="opt-row"><div class="nm">${m.nm}</div>
       <div class="track" style="height:14px"><i data-b="${i}" style="background:${m.d[0] === '+' ? '#0a4da0' : '#CBD5E1'}"></i></div>
       <div class="pct" data-p="${i}">0%</div>
       <div class="delta ${m.d[0] === '+' ? 'd-up' : 'd-dn'}" data-d="${i}">${m.d} pts</div></div>`).join('')}
   </div>
   <div class="card" id="s8b" style="left:988px;top:216px;width:800px;height:560px">
-    <div class="card-h"><h3>Recalibrá con la evidencia</h3><div class="sub">cierre de ciclo</div></div>
-    <div style="position:relative;width:800px;height:376px">
-      <svg viewBox="0 0 380 380" style="position:absolute;left:210px;top:0;width:380px;height:380px">
-        <circle cx="190" cy="190" r="118" fill="none" stroke="#EEF1F7" stroke-width="15"/>
-        <circle id="s8arc" cx="190" cy="190" r="118" fill="none" stroke="#0a4da0" stroke-width="15"
-                stroke-linecap="round" transform="rotate(-90 190 190)"/>
-      </svg>
-      <div class="cyc-mid" style="left:400px;top:190px"><b>4 ciclos</b><span>al año</span></div>
-      <div class="ring-lbl" id="c0" style="left:325px;top:22px">Planificar</div>
-      <div class="ring-lbl" id="c1" style="left:497px;top:178px">Medir</div>
-      <div class="ring-lbl" id="c2" style="left:325px;top:334px">Optimizar</div>
-      <div class="ring-lbl" id="c3" style="left:153px;top:178px">Aprender</div>
-    </div>
-    <div id="s8ok" style="margin:0 34px;padding:20px 24px;border-radius:14px;background:#F6F7FD;
+    <div class="card-h"><h3>Resultado proyectado</h3><div class="sub">ilustrativo</div></div>
+    ${RESU.map((r, i) => `<div class="res-row" data-r2="${i}"><div class="nm">${r.nm}</div><div class="big ${r.ok ? 'd-up' : 'd-dn'}">${r.v}</div></div>`).join('')}
+    <div id="s8ok" style="margin:18px 34px 0;padding:20px 24px;border-radius:14px;background:#F6F7FD;
          display:flex;align-items:center;gap:14px;font-size:22px;font-weight:600;color:#334155">
-      <span style="color:#16A34A;display:flex">${ICON.check}</span> Conexiones KPI → objetivo actualizadas
+      <span style="color:#16A34A;display:flex">${ICON.check}</span> El costo por afiliado más bajo de tu mercado
     </div>
-  </div>`,
+  </div>  </div>`,
   (node) => {
     const A = node.querySelector('#s8a'), B = node.querySelector('#s8b');
     const bars = [...node.querySelectorAll('[data-b]')], pcts = [...node.querySelectorAll('[data-p]')], ds = [...node.querySelectorAll('[data-d]')];
-    const arc = node.querySelector('#s8arc');
-    const L = 2 * Math.PI * 118; arc.style.strokeDasharray = L;
-    const labs = [0, 1, 2, 3].map(i => node.querySelector('#c' + i));
+    const res = [...node.querySelectorAll('[data-r2]')];
     return (lt, alpha) => {
       inUp(A, eo(S(lt, 0, .36)), 24); inUp(B, eo(S(lt, .08, .44)), 24);
       MEDIOS.forEach((m, i) => {
@@ -532,21 +591,21 @@ scene('s8', 26.9, 28.9, `
         const dp = eo(S(lt, .95 + i * .10, 1.25 + i * .10));
         ds[i].style.opacity = dp; ds[i].style.transform = `scale(${lerp(.8, 1, dp)})`;
       });
-      arc.style.strokeDashoffset = (1 - eo(S(lt, .45, 1.55))) * L;
-      labs.forEach((l, i) => { const p = eo(S(lt, .55 + i * .16, .90 + i * .16)); l.style.opacity = p; });
-      inUp(node.querySelector('#s8ok'), eo(S(lt, 1.45, 1.80)), 16);
+      res.forEach((r, i) => inUp(r, eo(S(lt, 1.35 + i * .25, 1.75 + i * .25)), 18));
+      inUp(node.querySelector('#s8ok'), eo(S(lt, 2.30, 2.70)), 16);
     };
   });
 
 /* =========================================================================
    ESCENA 9 · Cierre  (28.9 – 30.0)
    ========================================================================= */
-scene('s9', 28.9, 30.0, `
+scene('s9', 26.8, 30.0, `
   <div class="out-wrap"></div>
   <div class="out-copy">
-    <h1 id="s9a">Learn what matters.</h1>
-    <h1 id="s9b" style="background:linear-gradient(92deg,#0a4da0,#12a6f4 65%,#5bc8fb);-webkit-background-clip:text;background-clip:text;color:transparent">Drive results.</h1>
-    <div class="cta" id="s9c">Comenzar ahora →</div>
+    <h1 id="s9a">Invertí menos.</h1>
+    <h1 id="s9b" style="background:linear-gradient(92deg,#0a4da0,#12a6f4 65%,#5bc8fb);-webkit-background-clip:text;background-clip:text;color:transparent">Ganale a tu competencia.</h1>
+    <p id="s9d" style="margin-top:26px;font-size:30px;color:#64748B;font-weight:600">Learn what matters. Drive results.</p>
+    <div class="cta" id="s9c">Agendá tu BIP Executive Demo →</div>
   </div>
   <div class="out-foot" id="s9f">
     <div class="logo">
@@ -559,6 +618,7 @@ scene('s9', 28.9, 30.0, `
     return (lt, alpha) => {
       inUp(a, eo(S(lt, .04, .48)), 30);
       inUp(b, eo(S(lt, .16, .60)), 30);
+      inUp(node.querySelector('#s9d'), eo(S(lt, .30, .74)), 20);
       const p = eo(S(lt, .38, .82));
       c.style.opacity = p; c.style.transform = `translateY(${(1 - p) * 22}px) scale(${lerp(.94, 1, p)})`;
       f.style.opacity = eo(S(lt, .55, .95)) * .9;

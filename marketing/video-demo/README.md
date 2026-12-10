@@ -55,19 +55,23 @@ fuentes del sistema.
   y devuelve un `draw(lt, alpha)` que posiciona todo en función del tiempo local.
 - `render.mjs` — captura y encodeo.
 
-## Timeline (segundos)
+## Timeline (dic-2026: «Invertí menos. Ganale a tu competencia.»)
 
-| # | Escena | Rango | Contenido |
+Concepto (pedido del user 10-dic-2026): 2027 como motor de cambio; mercado que se achica y empresas que recortan
+inversión/estructura; BIP = invertir menos, bajar el costo por afiliado y rendir más que la competencia.
+
+| # | Escena | Rango (s) | Contenido |
 |---|---|---|---|
-| 1 | Intro | 0,0 – 4,0 | “De tu estrategia a mejores resultados.” |
-| 2 | Objetivos sugeridos | 4,0 – 15,7 | BIP sugiere **Facturación ($)**, **Facturación (unid.)**, **Inversión Mkt ÷ Facturación** y **Costo del lead**; se marcan y la ponderación sugerida (35/25/20/20) se completa sola |
-| 3 | KPIs sugeridos | 15,7 – 23,3 | Para Facturación ($): KPIs con **correlación**, **hipótesis** y aporte (35/30/20/15 = 100%) → «Usar esta sugerencia» |
-| 4 | Metas proyectadas | 23,3 – 32,0 | 24 meses de historia + proyección (inflación INDEC + REM) → «¿Cuánto querés crecer?» +32% → metas mes a mes |
-| 5 | Mapa activo | 32,0 – 33,8 | 4 objetivos · KPIs conectados · metas mes a mes |
-| 6 | Seguimiento | 33,8 – 41,8 | Facturación ($) y tráfico web real vs meta + los 4 objetivos |
-| 7 | Insights | 41,8 – 44,8 | Aprendizajes detectados |
-| 8 | Optimizar + recalibrar | 44,8 – 48,2 | Reasignación de inversión y cierre del ciclo anual |
-| 9 | Cierre | 48,2 – 50,0 | “Learn what matters. Drive results.” |
+| 1 | Intro | 0 – 4 | «2027 empieza distinto. Invertí menos. Ganá más mercado.» |
+| 2 | Contexto | 4 – 8,3 | Mercado que se achica · menos presupuesto · más competencia |
+| 3 | Objetivos | 8,3 – 17 | Afiliados nuevos, Costo por afiliado, Inversión ÷ Facturación, Share of search |
+| 4 | Competencia real | 17 – 25,7 | SoS, visitas web (SimilarWeb) y engagement IG de oct-2026 del set de una prepaga cliente; la marca propia se muestra como «Tu marca» |
+| 5 | Seguimiento | 25,7 – 33,7 | Real vs meta (ilustrativo) |
+| 6 | Insights | 33,7 – 38,3 | 2 hallazgos reales (engagement vs OSDE, visitas de SanCor) + 1 ilustrativo |
+| 7 | Optimizar | 38,3 – 44,7 | Reasignación → inversión −15%, afiliados +8%, costo por afiliado −21% (ilustrativo) |
+| 8 | Cierre | 44,7 – 50 | «Invertí menos. Ganale a tu competencia.» + CTA Executive Demo |
+
+Las escenas s3/s4/s5 viejas (KPIs, metas, mapa) quedan en el código con `skip()` (no se dibujan).
 
 ### Ritmo
 
