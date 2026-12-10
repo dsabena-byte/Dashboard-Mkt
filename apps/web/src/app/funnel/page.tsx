@@ -1,6 +1,7 @@
+import { CuatrisGrid } from "@/components/inversion/cuatris-grid";
 import { getBgtData, hasVersion } from "@/lib/bgt-queries";
 import { getFacturacionMensual, sumFacturacion } from "@/lib/facturacion-queries";
-import { computeCuatris, MAX_DESVIO, MAX_INV_FACT, MESES_CAP } from "@/lib/bgt-dashboard";
+import { computeAnual, computeCuatris, MAX_DESVIO, MAX_INV_FACT, MESES_CAP } from "@/lib/bgt-dashboard";
 import { InversionComparador } from "@/components/inversion/inversion-comparador";
 import { DashTabBar } from "@/components/diagnostico/dash-tabs";
 import { HowToRead } from "@/components/knowledge/how-to-read";
@@ -245,9 +246,9 @@ export default async function InversionMarketingPage() {
             No se pudo cargar la data de BGT. Verificá la conectividad o la variable <code>BGT_DATA_JSON_URL</code>.
           </div>
         )}
-        <div className="grid gap-4 lg:grid-cols-3">
+        <CuatrisGrid anual={<CuatriCard c={computeAnual(cuatris, YEAR)} />}>
           {cuatris.map((c) => <CuatriCard key={c.id} c={c} />)}
-        </div>
+        </CuatrisGrid>
       </section>
 
       {/* ===== Comparador libre A vs B ===== */}

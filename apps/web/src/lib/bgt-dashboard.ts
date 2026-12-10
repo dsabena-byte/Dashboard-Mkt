@@ -85,7 +85,7 @@ export const CUENTAS_FUERA = new Set(["6202010084"]);
 export const cuentaFuera = (cuenta: string) => CUENTAS_FUERA.has(CUENTA_NUM[cuenta] ?? cuenta);
 
 export interface CuatriDef {
-  id: "T1" | "T2" | "T3";
+  id: "T1" | "T2" | "T3" | "Año";
   label: string;
   meses: number[]; // 1-12
   bgtVersion: string;
@@ -139,9 +139,12 @@ export function computeCuatris(
 ): CuatriResult[] {
   const REAL = `REAL ${year}`;
   return cuatrisDef(year).map((c) => {
-    const estado = estadoCuatri(c.meses, curYear, year, curMonth);
     const bgtAvailable = hasVersion(c.bgtVersion);
-    const closedMonths = c.meses.filter((m) => (curYear > year ? true : curYear < year ? false : m < curMonth));
+    // Mes cerrado = ya pasó o finanzas ya cargó su facturación (pedido del user 10-dic-2026: dic con facturación = dato real).
+    const factCargada = (m: number) => sumFact([`${year}-${String(m).padStart(2, "0")}-01`]) != null;
+    const closedMonths = c.meses.filter((m) => (curYear > year ? true : curYear < year ? false : m < curMonth || factCargada(m)));
+    const est0 = estadoCuatri(c.meses, curYear, year, curMonth);
+    const estado: EstadoCuatri = closedMonths.length === c.meses.length ? "cerrado" : est0 === "futuro" && closedMonths.length ? "en curso" : est0;
     const partial = estado === "en curso" && closedMonths.length > 0;
     const useMonths = partial ? closedMonths : c.meses;
     const mesesUp = useMonths.map((m) => MESES_UP[m - 1]!);
@@ -171,6 +174,28 @@ export function computeCuatris(
     });
     return { ...c, estado, bgtAvailable, partial, coverage, bgtVal, realVal, fact, desvio, invFact, evaluable, desvioOk, invFactOk, porMes };
   });
+}
+
+// Consolidado anual = suma de los 3 cuatrimestres (cada uno contra su BGT vigente).
+export function computeAnual(cuatris: CuatriResult[], year: number): CuatriResult {
+  const sum = (f: (c: CuatriResult) => number) => cuatris.reduce((a, c) => a + f(c), 0);
+  const conFact = cuatris.filter((c) => c.realVal > 0 || c.fact != null);
+  const factOk = conFact.length > 0 && conFact.every((c) => c.fact != null);
+  const realVal = sum((c) => c.realVal), bgtVal = sum((c) => c.bgtVal), fact = factOk ? sum((c) => c.fact ?? 0) : null;
+  const bgtAvailable = cuatris.every((c) => c.bgtAvailable);
+  const porMes = cuatris.flatMap((c) => c.porMes);
+  const cerrados = porMes.filter((m) => !m.abierto).map((m) => m.mes);
+  const estado: EstadoCuatri = cuatris.every((c) => c.estado === "cerrado") ? "cerrado" : cuatris.every((c) => c.estado === "futuro") ? "futuro" : "en curso";
+  const partial = estado === "en curso" && cerrados.length > 0;
+  const desvio = bgtAvailable && bgtVal > 0 ? ((realVal - bgtVal) / bgtVal) * 100 : null;
+  const invFact = fact && fact > 0 ? (realVal / fact) * 100 : null;
+  const evaluable = cuatris.some((c) => c.evaluable);
+  return {
+    id: "Año", label: `Ene–Dic ${year}`, meses: porMes.map((m) => m.mes), bgtVersion: "", bgtLabel: "BGT vig.",
+    estado, bgtAvailable, partial, coverage: partial ? coverageLabel(cerrados) : null,
+    bgtVal, realVal, fact, desvio, invFact, evaluable,
+    desvioOk: desvio != null ? desvio < MAX_DESVIO : null, invFactOk: invFact != null ? invFact <= MAX_INV_FACT : null, porMes,
+  };
 }
 
 function coverageLabel(meses: number[]): string {
