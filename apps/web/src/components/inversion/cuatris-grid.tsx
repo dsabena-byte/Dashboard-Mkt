@@ -10,7 +10,7 @@ export function CuatrisGrid({ children, anual }: { children: ReactNode; anual: R
         <button type="button" onClick={() => setAbierto(false)} className="rounded-md border bg-card px-3 py-1 text-xs font-semibold text-muted-foreground shadow-sm hover:bg-muted">
           ‹ Ver cuatrimestres
         </button>
-        <div className="max-w-2xl">{anual}</div>
+        <div className="lg:w-1/2">{anual}</div>
       </div>
     );
   return (
