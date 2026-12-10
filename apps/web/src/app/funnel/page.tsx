@@ -83,7 +83,7 @@ function MesAMes({ c }: { c: ReturnType<typeof computeCuatris>[number] }) {
     <table data-noexcel className="mt-3 w-full table-fixed border-t pt-2 text-[11px] tabular-nums">
       <thead className="text-[10px] uppercase tracking-wide text-muted-foreground">
         <tr>
-          <th className="w-[14%] py-1.5 text-left font-medium">Mes</th>
+          <th className="w-[14%] py-1.5 text-left font-medium">{c.id === "Año" ? "Cuatr." : "Mes"}</th>
           <th className="py-1.5 text-right font-medium" title="Inversión">Inv.</th>
           <th className="py-1.5 text-right font-medium">{c.bgtLabel}</th>
           <th className="py-1.5 text-right font-medium">Desvío</th>
@@ -94,7 +94,7 @@ function MesAMes({ c }: { c: ReturnType<typeof computeCuatris>[number] }) {
       <tbody>
         {c.porMes.map((m) => (
           <tr key={m.mes} className={`border-t ${m.abierto ? "text-muted-foreground/60" : ""}`}>
-            <td className="py-1">{MESES_CAP[m.mes - 1]!.slice(0, 3)}</td>
+            <td className="py-1">{m.etiqueta ?? MESES_CAP[m.mes - 1]!.slice(0, 3)}</td>
             <td className="py-1 text-right">{m.real ? fmtCorto(m.real) : "—"}</td>
             <td className="py-1 text-right">{m.bgt ? fmtCorto(m.bgt) : "—"}</td>
             <td className={`py-1 text-right ${m.desvio == null ? "" : rojo(m.desvio >= MAX_DESVIO, m.abierto)}`}>{m.desvio == null || (m.abierto && !m.real) ? "—" : `${m.desvio >= 0 ? "+" : ""}${m.desvio.toFixed(1)}%`}</td>

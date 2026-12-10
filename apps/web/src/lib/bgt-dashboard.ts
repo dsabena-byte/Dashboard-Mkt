@@ -124,7 +124,7 @@ export interface CuatriResult extends CuatriDef {
   desvioOk: boolean | null;
   invFactOk: boolean | null;
   /** Mes a mes del cuatrimestre (USD), para ver en qué mes estuvo el desvío. abierto = mes en curso o futuro. */
-  porMes: { mes: number; real: number; bgt: number; fact: number | null; desvio: number | null; invFact: number | null; abierto: boolean }[];
+  porMes: { mes: number; etiqueta?: string; real: number; bgt: number; fact: number | null; desvio: number | null; invFact: number | null; abierto: boolean }[];
 }
 
 // Calcula los 3 cuatrimestres (todo en USD). rows = filas BGT; sumFact = suma de
@@ -183,15 +183,18 @@ export function computeAnual(cuatris: CuatriResult[], year: number): CuatriResul
   const factOk = conFact.length > 0 && conFact.every((c) => c.fact != null);
   const realVal = sum((c) => c.realVal), bgtVal = sum((c) => c.bgtVal), fact = factOk ? sum((c) => c.fact ?? 0) : null;
   const bgtAvailable = cuatris.every((c) => c.bgtAvailable);
-  const porMes = cuatris.flatMap((c) => c.porMes);
-  const cerrados = porMes.filter((m) => !m.abierto).map((m) => m.mes);
+  const cerrados = cuatris.flatMap((c) => c.porMes).filter((m) => !m.abierto).map((m) => m.mes);
+  // En el anual la tabla va por cuatrimestre (pedido del user 10-dic-2026), no por mes.
+  const porMes = cuatris.map((c, i) => ({
+    mes: i + 1, etiqueta: c.id, real: c.realVal, bgt: c.bgtVal, fact: c.fact, desvio: c.desvio, invFact: c.invFact, abierto: !c.evaluable,
+  }));
   const estado: EstadoCuatri = cuatris.every((c) => c.estado === "cerrado") ? "cerrado" : cuatris.every((c) => c.estado === "futuro") ? "futuro" : "en curso";
   const partial = estado === "en curso" && cerrados.length > 0;
   const desvio = bgtAvailable && bgtVal > 0 ? ((realVal - bgtVal) / bgtVal) * 100 : null;
   const invFact = fact && fact > 0 ? (realVal / fact) * 100 : null;
   const evaluable = cuatris.some((c) => c.evaluable);
   return {
-    id: "Año", label: `Ene–Dic ${year}`, meses: porMes.map((m) => m.mes), bgtVersion: "", bgtLabel: "BGT vig.",
+    id: "Año", label: `Ene–Dic ${year}`, meses: cerrados, bgtVersion: "", bgtLabel: "BGT vig.",
     estado, bgtAvailable, partial, coverage: partial ? coverageLabel(cerrados) : null,
     bgtVal, realVal, fact, desvio, invFact, evaluable,
     desvioOk: desvio != null ? desvio < MAX_DESVIO : null, invFactOk: invFact != null ? invFact <= MAX_INV_FACT : null, porMes,
