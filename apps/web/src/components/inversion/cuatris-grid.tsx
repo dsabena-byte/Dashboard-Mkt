@@ -1,26 +1,28 @@
 "use client";
 import { useState, type ReactNode } from "react";
 
-// Grilla de cuatrimestres + card del consolidado anual que se despliega a la derecha.
+// Cuatrimestres + botón a la derecha que cambia la vista al consolidado anual (solo esa card, ancha y legible).
 export function CuatrisGrid({ children, anual }: { children: ReactNode; anual: ReactNode }) {
   const [abierto, setAbierto] = useState(false);
-  return (
-    <div className={`grid gap-4 ${abierto ? "lg:grid-cols-4" : "lg:grid-cols-[1fr_1fr_1fr_auto]"}`}>
-      {children}
-      {abierto ? (
-        <div className="relative">
-          <button type="button" onClick={() => setAbierto(false)} className="absolute -right-2 -top-2 z-10 rounded-full border bg-card px-1.5 text-xs text-muted-foreground hover:bg-muted" title="Ocultar consolidado anual">✕</button>
-          {anual}
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setAbierto(true)}
-          className="flex items-center justify-center rounded-xl border bg-card px-2 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground shadow-sm hover:bg-muted lg:[writing-mode:vertical-rl]"
-        >
-          Consolidado anual ›
+  if (abierto)
+    return (
+      <div className="space-y-2">
+        <button type="button" onClick={() => setAbierto(false)} className="rounded-md border bg-card px-3 py-1 text-xs font-semibold text-muted-foreground shadow-sm hover:bg-muted">
+          ‹ Ver cuatrimestres
         </button>
-      )}
+        <div className="max-w-2xl">{anual}</div>
+      </div>
+    );
+  return (
+    <div className="grid gap-4 lg:grid-cols-[1fr_1fr_1fr_auto]">
+      {children}
+      <button
+        type="button"
+        onClick={() => setAbierto(true)}
+        className="flex items-center justify-center rounded-xl border bg-card px-2 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground shadow-sm hover:bg-muted lg:[writing-mode:vertical-rl]"
+      >
+        Consolidado anual ›
+      </button>
     </div>
   );
 }
