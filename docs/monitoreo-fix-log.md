@@ -412,3 +412,8 @@ causa raíz · qué se hizo.
 ## 2026-12-09 (UTC) — Issue #1139 (watchdog 9-dic 11:27)
 - **CB Sell In (ventas FC + BO):** 190 h sin carga (esperado 24 h, **crítico**). Carga manual (Excel «FC + BO 2026 - Hanna» → Office Script/macro) → pendiente humano, comentado en el Issue.
 - **SEO · Interés (Google Trends):** mismo falso «corre sin traer datos» del 8-dic (última corrida con Trends = 5-nov; el 30-nov fue `only=volume` y el horario pasó al día 20). Se pone al día solo el 20-dic. NO relanzado (pago, requiere aprobación).
+
+## 2026-12-10 (UTC) — Issue #1139 (watchdog 10-dic 03:04)
+- **Floor Share** y **Cuadros Básicos (Trade):** 223 h sin carga (esperado 168 h, atrasado). Carga manual semanal (archivos de la semana en /cuadros-basicos → Cargar datos) → pendiente humano, comentado en el Issue.
+- **SEO · Interés (Google Trends):** mismo falso «corre sin traer datos» del 8 y 9-dic (última corrida con Trends = 5-nov; el 30-nov fue `only=volume`; horario pasó al día 20). Se pone al día solo el 20-dic. NO relanzado (pago, requiere aprobación).
+- **CB Sell In:** ya no figura en el Issue (se cargó desde el 9-dic). Sin fallos de workflows en esta vuelta.
