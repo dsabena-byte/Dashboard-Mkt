@@ -57,7 +57,7 @@ function CompRow({ label, metaTxt, sem, chip, barPct }: {
   return (
     <div>
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-baseline gap-1.5 text-xs">
+        <div className="flex items-baseline gap-1.5 whitespace-nowrap text-xs">
           <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />
           <span className="text-muted-foreground">{label}</span>
           <span className="text-muted-foreground/60">·</span>
@@ -138,7 +138,7 @@ function CuatriCard({ c }: { c: ReturnType<typeof computeCuatris>[number] }) {
       ) : (
         <>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tracking-tight tabular-nums">{fmtUSD(c.realVal)}</span>
+            <span className="whitespace-nowrap text-3xl font-bold tracking-tight tabular-nums">{fmtUSD(c.realVal)}</span>
             <span className="text-[11px] font-medium text-muted-foreground">Real ejecutado{c.partial ? " (a la fecha)" : ""}</span>
           </div>
           <div className="mt-0.5 text-[11px] text-muted-foreground">
