@@ -417,3 +417,8 @@ causa raíz · qué se hizo.
 - **Floor Share** y **Cuadros Básicos (Trade):** 223 h sin carga (esperado 168 h, atrasado). Carga manual semanal (archivos de la semana en /cuadros-basicos → Cargar datos) → pendiente humano, comentado en el Issue.
 - **SEO · Interés (Google Trends):** mismo falso «corre sin traer datos» del 8 y 9-dic (última corrida con Trends = 5-nov; el 30-nov fue `only=volume`; horario pasó al día 20). Se pone al día solo el 20-dic. NO relanzado (pago, requiere aprobación).
 - **CB Sell In:** ya no figura en el Issue (se cargó desde el 9-dic). Sin fallos de workflows en esta vuelta.
+
+## 2026-12-11 (UTC) — Issue #1139 (watchdog 10-dic 22:48)
+- **Floor Share** y **Cuadros Básicos (Trade):** 243 h sin carga (esperado 168 h, atrasado). Carga manual semanal (archivos de la semana en /cuadros-basicos → Cargar datos) → pendiente humano, comentado en el Issue.
+- **SEO · Interés (Google Trends):** mismo falso «corre sin traer datos» del 8–10-dic (verificado de nuevo en los runs: último con Trends = 5-nov 42048060631; 30-nov 46468539185 = manual `only=volume`; horario pasó al día 20). Se pone al día solo el 20-dic. NO relanzado (pago, requiere aprobación del user).
+- Sin fallos de workflows en esta vuelta.
