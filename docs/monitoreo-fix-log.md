@@ -434,3 +434,9 @@ causa raíz · qué se hizo.
 - **CB Sell In (ventas FC + BO):** 79 h sin carga (esperado 24 h, crítico). Carga manual (Excel «FC + BO 2026 - Hanna» → Office Script/macro) → pendiente humano.
 - **SEO · Interés (Google Trends)** y **SEO · Interés por provincia** (nuevo en el Issue): falso «corre sin traer datos». Verificado en los runs de `trends-sync.yml`: Trends = 5-nov (42048060631), provincias = 10-nov manual (42831819059), 30-nov = `only=volume` (46468539185); el horario pasó al día 20 → se ponen al día solos el 20-dic. NO relanzados (pagos, requieren aprobación del user).
 - Sin workflows fallados desde el 12-dic 09:00 UTC.
+
+## 2026-12-14 (UTC) — Issue #1139 (watchdog 13-dic 21:40)
+- **Floor Share** y **Cuadros Básicos (Trade):** 314 h sin carga (esperado 168 h, atrasado). Carga manual semanal (/cuadros-basicos → Cargar datos) → pendiente humano, comentado en el Issue.
+- **CB Sell In (ventas FC + BO):** 97 h sin carga (esperado 24 h, crítico). Carga manual (Excel «FC + BO 2026 - Hanna» → Office Script/macro) → pendiente humano.
+- **SEO · Interés (Google Trends)** y **por provincia:** mismo falso «corre sin traer datos» (runs de `trends-sync.yml` sin cambios: 5-nov schedule, 10-nov region, 30-nov `only=volume`); se ponen al día solos el 20-dic. NO relanzados (pagos, requieren aprobación del user).
+- Sin workflows fallados desde el 13-dic 00:00 UTC.
