@@ -79,7 +79,9 @@ export function pickSite(sites: { siteUrl: string; permissionLevel?: string }[],
   const ok = sites.filter((s) => s.permissionLevel !== "siteUnverifiedUser").map((s) => s.siteUrl);
   const dom = cleanDomain(domain);
   const matches = ok.filter((s) => { const d = cleanDomain(s); return d === dom || dom.endsWith(`.${d}`) || d.endsWith(`.${dom}`); });
-  return matches.find((s) => s.startsWith("sc-domain:")) ?? matches.find((s) => s.startsWith("https://")) ?? matches[0] ?? null;
+  // drean.com.ar sin www es el sitio real (www redirige 301): una propiedad https sin www gana a la de www.
+  const https = matches.filter((s) => s.startsWith("https://"));
+  return matches.find((s) => s.startsWith("sc-domain:")) ?? https.find((s) => !s.includes("://www.")) ?? https[0] ?? matches[0] ?? null;
 }
 
 type ApiRow = { keys: string[]; clicks: number; impressions: number; ctr: number; position: number };
