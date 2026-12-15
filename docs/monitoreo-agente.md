@@ -18,6 +18,9 @@ Trabajá solo por GitHub (este entorno no llega a Vercel ni a Supabase). Si el r
 (owner `dsabena-byte`, repo `Dashboard-Mkt`, access `push`) y clonalo.
 
 1. Leé el Issue abierto del watchdog (`gh issue view <n> --comments`) y quedate con el ÚLTIMO comentario. Sin Issue abierto → terminá.
+   **Si ese comentario tiene más de 6 h** (GitHub atrasa los horarios del watchdog: el 15-dic se reportaron Floor Share y CB «sin cargar»
+   con un comentario de 22 h, y ya estaban cargados), relanzá `watchdog.yml` (`gh workflow run watchdog.yml`, gratis), esperá que termine y
+   usá el comentario NUEVO. Nunca reportes al user un ítem sacado de un análisis viejo.
 2. Por cada ítem de «Necesita corrección»:
    - Mirá el log completo (`gh run view <id> --log-failed`), la ruta del cron (`apps/web/src/app/api/cron/<x>/route.ts`) y el workflow.
      Diagnóstico con evidencia; sin evidencia, decilo en el log (no inventar).
