@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { partFacebook, partInstagram, partWeb, partFbFollowers, newCtx } from "@/lib/competencia-scraper";
+import { partFacebook, partInstagram, partWeb, partFbFollowers, newCtx, ultimaCorridaFb } from "@/lib/competencia-scraper";
 import { igApifyToca, fbToca, FB_DIAS_DEFAULT, IG_APIFY_DIAS_DEFAULT } from "@/lib/competencia-scraper-core";
 
 // Scraper de competencia en CÓDIGO — reemplaza a n8n (ver docs/n8n-migracion.md). Workflow competencia-social.yml.
@@ -37,7 +37,8 @@ export async function GET(request: Request) {
   for (const p of parts) {
     try {
       if (p === "fb") {
-        results.fb = force || dry || fbToca(process.env.COMPETENCIA_FB_DIAS, new Date())
+        // Recupera el lunes/jueves si GitHub atrasó la corrida al día siguiente (ver diaTocaConAtraso).
+        results.fb = force || dry || fbToca(process.env.COMPETENCIA_FB_DIAS, new Date(), await ultimaCorridaFb())
           ? await partFacebook(ctx, { limit: num("limit"), analizarTodos: u.searchParams.get("analizar") === "todos" })
           : { estado: "no_toca_hoy", dias: process.env.COMPETENCIA_FB_DIAS ?? `${FB_DIAS_DEFAULT} (lun y jue)` };
       }

@@ -40,6 +40,14 @@ async function restGet<T>(path: string): Promise<T[]> {
   if (!r.ok) throw new Error(`Supabase GET ${r.status}: ${(await r.text()).slice(0, 160)}`);
   return (await r.json()) as T[];
 }
+/** Última escritura del scraper de FB (cada corrida pone updated_at a todas las filas que escribe). null = no se sabe. */
+export async function ultimaCorridaFb(): Promise<Date | null> {
+  try {
+    const rows = await restGet<{ updated_at: string | null }>("social_posts?select=updated_at&red_social=eq.FACEBOOK&order=updated_at.desc.nullslast&limit=1");
+    const t = rows[0]?.updated_at ? new Date(rows[0].updated_at) : null;
+    return t && Number.isFinite(t.getTime()) ? t : null;
+  } catch { return null; }
+}
 async function restUpsert(table: string, onConflict: string, rows: unknown[]): Promise<{ ok: boolean; error?: string }> {
   if (!rows.length) return { ok: true };
   const c = sb();

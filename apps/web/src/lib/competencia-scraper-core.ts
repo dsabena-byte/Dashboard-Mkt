@@ -365,9 +365,24 @@ export function diaToca(env: string | undefined, def: string, now: Date): boolea
   if (v === "*" || v === "") return true;
   return v.split(",").map((x) => Number(x.trim())).includes(now.getUTCDay());
 }
+/**
+ * Igual que `diaToca`, pero recupera un día programado que se salteó: GitHub Actions llega a atrasar
+ * los `schedule` ~20 h (17-dic-2026: la corrida del lunes 14 corrió el martes 15 03:27 UTC → "no_toca_hoy"
+ * y la competencia FB quedó 6 días sin actualizar). Toca si hoy es día programado, o si alguno de los
+ * últimos `atrasoMax` días lo fue y desde el inicio de ese día (UTC) no hubo corrida (`ultima`).
+ */
+export function diaTocaConAtraso(env: string | undefined, def: string, now: Date, ultima: Date | null, atrasoMax = 2): boolean {
+  if (diaToca(env, def, now)) return true;
+  for (let k = 1; k <= atrasoMax; k++) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - k));
+    if (diaToca(env, def, d) && (!ultima || ultima.getTime() < d.getTime())) return true;
+  }
+  return false;
+}
 /** IG por Apify (comentarios): `COMPETENCIA_IG_APIFY_DIAS`, default lunes. */
 export const igApifyToca = (env: string | undefined, now: Date) => diaToca(env, IG_APIFY_DIAS_DEFAULT, now);
 /** FB: `COMPETENCIA_FB_DIAS`, default lunes y jueves (las marcas publican ~10–18 posts/mes en FB). */
-export const fbToca = (env: string | undefined, now: Date) => diaToca(env, FB_DIAS_DEFAULT, now);
+export const fbToca = (env: string | undefined, now: Date, ultima: Date | null = null) =>
+  ultima === null ? diaToca(env, FB_DIAS_DEFAULT, now) : diaTocaConAtraso(env, FB_DIAS_DEFAULT, now, ultima);
 export const IG_APIFY_DIAS_DEFAULT = "1";
 export const FB_DIAS_DEFAULT = "1,4";
