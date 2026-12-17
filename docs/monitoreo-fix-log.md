@@ -450,3 +450,8 @@ causa raíz · qué se hizo.
 
 ## 2026-12-16 (UTC) — Issue #1139 (watchdog 16-dic 08:36)
 - **SEO · Interés (Google Trends)** y **por provincia:** únicos ítems de «Necesita corrección»; mismo falso «corre sin traer datos» (runs de `trends-sync.yml` sin cambios: 5-nov schedule 42048060631, 10-nov region 42831819059, 30-nov `only=volume` 46468539185); se ponen al día solos con la corrida programada del 20-dic. NO relanzados (pagos, requieren aprobación del user).
+
+## 2026-12-17 (UTC) — Issue #1139 (watchdog relanzado 12:05, run 50048594024; el comentario anterior tenía 6 h)
+- **Competencia FB (5 marcas):** 156 h sin datos con `competencia-social.yml` «OK». Causa [verificado en los logs]: GitHub atrasó los horarios (07:05 UTC) hasta ~20 h; la corrida del lunes 14 se ejecutó el martes 15 03:27 UTC → `{"fb":{"estado":"no_toca_hoy","dias":"1,4 (lun y jue)"}}` (runs 49455095728, 49705291089, 49864665262). Arreglo ya en `main` (commit cedd13f, 17-dic 10:52 UTC: `diaTocaConAtraso` recupera un lunes/jueves salteado de los últimos 2 días). Hoy es jueves → la corrida programada de hoy scrapea; NO relanzado a mano (pago: evitar comprar dos veces el mismo día).
+- **SEO · Interés por provincia:** 886 h vs cadencia 768 h; último run con provincias = 10-nov (42831819059); corre el día 20 (`trends-sync.yml`) → se pone al día el 20-dic. NO relanzado (pago).
+- **CB Sell In (ventas FC + BO):** 48 h sin carga (esperado 24 h). Carga manual (Excel «FC + BO 2026 - Hanna» → Office Script/macro) → pendiente humano, comentado en el Issue.
