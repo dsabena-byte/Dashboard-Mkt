@@ -112,6 +112,14 @@ ok("cupo: 500 no", !isApifyQuotaText(500, "limit"));
 const lunes = new Date("2026-09-28T07:05:00Z"), martes = new Date("2026-09-29T07:05:00Z");
 ok("cadencia IG default lunes", igApifyToca(undefined, lunes) && !igApifyToca(undefined, martes));
 ok("cadencia FB default lun y jue", fbToca(undefined, lunes) && !fbToca(undefined, martes) && fbToca(undefined, new Date(lunes.getTime() + 3 * 86400000)));
+{
+  // 17-dic-2026: la corrida del lunes llegó el martes 03:27 UTC → se recupera si el lunes no hubo corrida.
+  const mar0327 = new Date("2026-12-15T03:27:00Z"), jueAnt = new Date("2026-12-10T23:57:00Z"), lunMediodia = new Date("2026-12-14T12:00:00Z");
+  ok("FB atrasado: martes recupera el lunes sin corrida", fbToca(undefined, mar0327, jueAnt));
+  ok("FB atrasado: martes no repite si el lunes corrió", !fbToca(undefined, mar0327, lunMediodia));
+  ok("FB atrasado: sin dato de última corrida no recupera", !fbToca(undefined, mar0327, null));
+  ok("FB atrasado: domingo no recupera (jueves fue hace 3 días)", !fbToca(undefined, new Date("2026-12-13T22:44:00Z"), new Date("2026-12-09T10:00:00Z")));
+}
 ok("cadencia IG '*' diaria y CSV", igApifyToca("*", martes) && igApifyToca("2,5", martes));
 
 console.log(`competencia-scraper: ${p} OK, ${f} fallas`);
