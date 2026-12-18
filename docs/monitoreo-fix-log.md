@@ -455,3 +455,9 @@ causa raíz · qué se hizo.
 - **Competencia FB (5 marcas):** 156 h sin datos con `competencia-social.yml` «OK». Causa [verificado en los logs]: GitHub atrasó los horarios (07:05 UTC) hasta ~20 h; la corrida del lunes 14 se ejecutó el martes 15 03:27 UTC → `{"fb":{"estado":"no_toca_hoy","dias":"1,4 (lun y jue)"}}` (runs 49455095728, 49705291089, 49864665262). Arreglo ya en `main` (commit cedd13f, 17-dic 10:52 UTC: `diaTocaConAtraso` recupera un lunes/jueves salteado de los últimos 2 días). Hoy es jueves → la corrida programada de hoy scrapea; NO relanzado a mano (pago: evitar comprar dos veces el mismo día).
 - **SEO · Interés por provincia:** 886 h vs cadencia 768 h; último run con provincias = 10-nov (42831819059); corre el día 20 (`trends-sync.yml`) → se pone al día el 20-dic. NO relanzado (pago).
 - **CB Sell In (ventas FC + BO):** 48 h sin carga (esperado 24 h). Carga manual (Excel «FC + BO 2026 - Hanna» → Office Script/macro) → pendiente humano, comentado en el Issue.
+
+## 2026-12-18 (UTC) — Issue #1139 (watchdog relanzado 12:04, run 50291540983; el comentario anterior tenía 6,6 h)
+- **Competencia FB (5 marcas):** ya no figura. La corrida programada del jueves 17-dic (run 50071833808) scrapeó con el arreglo `diaTocaConAtraso` (cedd13f).
+- **SEO · Interés por provincia:** 910 h vs cadencia 768 h. Último run con provincias = 10-nov (42831819059); el del 16-dic (49799015811) fue manual `only=trends` (trends=1497 filas, sin provincias). Corre solo el 20-dic 06:40 UTC (`trends-sync.yml`). NO relanzado (pago).
+- **CB Sell In (ventas FC + BO):** 72 h sin carga (esperado 24 h). Carga manual (Excel «FC + BO 2026 - Hanna» → Office Script/macro) → pendiente humano, comentado en el Issue.
+- Sin workflows fallados en el análisis de esta vuelta.
