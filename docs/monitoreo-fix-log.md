@@ -466,3 +466,8 @@ causa raíz · qué se hizo.
 - **SEO · Interés por provincia:** 934 h vs cadencia 768 h. Sin cambios en los runs de `trends-sync.yml` (último con provincias = 10-nov 42831819059; 16-dic `only=trends`). La corrida programada `40 6 20 * *` (mañana 20-dic) lo pone al día. NO relanzado (pago).
 - **CB Sell In (ventas FC + BO):** 96 h sin carga (esperado 24 h, crítico). Carga manual (Excel «FC + BO 2026 - Hanna» → Office Script/macro) → pendiente humano, comentado en el Issue.
 - Sin workflows fallados en el análisis de esta vuelta.
+
+## 2026-12-20 (UTC) — Issue #1139 (watchdog relanzado 12:04, run 50622732108; el comentario anterior tenía 7 h)
+- **SEO · Interés por provincia:** 958 h vs cadencia 768 h. Las corridas programadas de hoy de `trends-sync.yml` (`20 6 20 * *` y `40 6 20 * *`) todavía no arrancaron a las 12:06 UTC (último run = 16-dic `only=trends`, 49799015811); GitHub viene atrasando los horarios hasta ~20 h. NO relanzado (pago: si arranca la programada se compraría dos veces). Si mañana sigue sin run del 20-dic → pendiente de aprobación del user para `only=region` (~US$0,35).
+- **CB Sell In (ventas FC + BO):** 120 h sin carga (esperado 24 h, crítico). Carga manual (Excel «FC + BO 2026 - Hanna» → Office Script/macro) → pendiente humano, comentado en el Issue.
+- Sin workflows fallados en el análisis de esta vuelta.
