@@ -5,6 +5,7 @@ import { canUseTableros, currentAllowed } from "@/lib/tableros-server";
 import { runNl } from "@/lib/tableros-nl";
 import { CHART_TYPES, sanitizeWidget, type AiDataset, type Prepared } from "@/lib/viz";
 import { aiQuotaGate } from "@/lib/ai-quota";
+import { modeloIA, sinRazonar } from "@/lib/openai-modelo";
 
 // IA de Mis tableros (portado de BIP; modelo OPENAI_INSIGHTS_MODEL, default gpt-4o-mini; respuesta JSON):
 //   mode "widgets"   → arma gráficos a partir de un pedido ("¿Qué querés ver?")
@@ -19,7 +20,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const MODEL = () => process.env.OPENAI_INSIGHTS_MODEL || "gpt-4o-mini";
+const MODEL = () => modeloIA(process.env.OPENAI_INSIGHTS_MODEL);
 
 const WIDGET_SPEC = `Formato de respuesta (SOLO JSON): {"widgets":[Widget...],"calcs":[Calc...]}
 Widget = {
@@ -62,7 +63,7 @@ async function openai(messages: { role: string; content: string }[], maxTokens: 
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-    body: JSON.stringify({ model: MODEL(), temperature: 0.2, max_tokens: maxTokens, response_format: { type: "json_object" }, messages }),
+    body: JSON.stringify({ model: MODEL(), ...sinRazonar(MODEL()), temperature: 0.2, max_completion_tokens: maxTokens, response_format: { type: "json_object" }, messages }),
   });
   if (!res.ok) throw Object.assign(new Error(`La IA respondió con error (${res.status}).`), { status: 502 });
   const d = await res.json();

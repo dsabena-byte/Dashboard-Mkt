@@ -347,7 +347,7 @@ export default function CalendarioPage() {
             <ul className="list-disc space-y-1 pl-5">
               <li><strong>Imágenes:</strong> fal.ai — <strong>Nano Banana</strong> (Gemini 2.5 Flash Image) usa el packshot real del producto; <strong>Ideogram v3</strong> para genéricos y contenido creativo.</li>
               <li><strong>Video:</strong> fal.ai — <strong>Kling</strong> / <strong>Veo</strong> (image-to-video, anima la pieza; ~5–8s).</li>
-              <li><strong>Copy y concepto:</strong> OpenAI <strong>gpt-4o-mini</strong> (escena, caption, hashtags, título + bajada de la placa).</li>
+              <li><strong>Copy y concepto:</strong> OpenAI <strong>gpt-6-luna</strong> (escena, caption, hashtags, título + bajada de la placa).</li>
               <li><strong>Datos:</strong> Supabase — top posts por pilar (insumo del brief), catálogo de modelos (Drive), calendario y <strong>storage</strong> del contenido propio.</li>
               <li><strong>Tipografía de placa:</strong> <strong>Manrope</strong> (marca).</li>
             </ul>

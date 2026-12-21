@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { MODELO_IA } from "@/lib/openai-modelo";
 
 // Analiza con LLM los comentarios de cada pieza UGC (de ugc_comments) y guarda el
 // resultado en ugc_piece_analysis: credibilidad, intención de compra, percepción de
@@ -149,10 +150,10 @@ Si hay pocos comentarios, apoyate más en las señales cuantitativas y aclará l
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: "gpt-4o-mini",
+      model: MODELO_IA, reasoning_effort: "none",
       messages: [{ role: "user", content: prompt }],
       response_format: { type: "json_object" },
-      max_tokens: 850,
+      max_completion_tokens: 850,
       temperature: 0.4,
     }),
   });

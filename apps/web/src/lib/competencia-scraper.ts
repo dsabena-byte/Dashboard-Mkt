@@ -7,6 +7,7 @@ import {
   parseAnalysisContent, mapToSocialRows, mergeSocialRow, normalizeWeb, webHasData, cleanDomain,
   type Analysis, type TaggedPost, type SocialRow, type ExistingRow, type WebRow,
 } from "@/lib/competencia-scraper-core";
+import { modeloIA, sinRazonar } from "@/lib/openai-modelo";
 
 // Scraper de competencia en código (reemplaza los workflows de n8n; ver docs/n8n-migracion.md).
 // Partes: fb (diario), ig (comentarios → sentimiento, semanal), web (SimilarWeb, semanal), fbfol (seguidores FB, semanal).
@@ -78,13 +79,13 @@ export async function analyze(posts: TaggedPost[]): Promise<{ map: Map<string, A
   const errores: string[] = [];
   const key = process.env.OPENAI_API_KEY;
   if (!key) return { map, errores: ["OPENAI_API_KEY no configurado"] };
-  const model = process.env.COMPETENCIA_SCRAPER_MODEL || "gpt-4o-mini";
+  const model = modeloIA(process.env.COMPETENCIA_SCRAPER_MODEL);
   for (let i = 0; i < posts.length; i += LLM_BATCH) {
     const lote = posts.slice(i, i + LLM_BATCH);
     try {
       const res = await fetch("https://api.openai.com/v1/chat/completions", {
         method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, cache: "no-store",
-        body: JSON.stringify({ model, temperature: 0, response_format: { type: "json_object" }, messages: [{ role: "system", content: N8N_SYSTEM_PROMPT }, { role: "user", content: n8nAnalysisPrompt(lote) }] }),
+        body: JSON.stringify({ model, ...sinRazonar(model), temperature: 0, response_format: { type: "json_object" }, messages: [{ role: "system", content: N8N_SYSTEM_PROMPT }, { role: "user", content: n8nAnalysisPrompt(lote) }] }),
       });
       if (!res.ok) { errores.push(`OpenAI ${res.status}`); continue; }
       const j = (await res.json()) as { choices?: { message?: { content?: string } }[] };

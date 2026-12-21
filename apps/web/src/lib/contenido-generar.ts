@@ -4,6 +4,7 @@ import { BRAND_LOOK } from "@/lib/contenido-shared";
 import { getModelo, getModelos, driveImageUrl } from "@/lib/producto-catalog";
 import { diferencialesTexto } from "@/lib/diferenciales";
 import { falImage, FAL_SIZES, type FalSizeKey } from "@/lib/fal-client";
+import { MODELO_IA } from "@/lib/openai-modelo";
 
 // Generación de piezas de contenido (brief OpenAI + imagen fal). Extraído del
 // endpoint /api/generar-contenido para que lo reuse también el calendario.
@@ -139,7 +140,7 @@ Devolvé JSON con:
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: "gpt-4o-mini",
+      model: MODELO_IA, reasoning_effort: "none",
       messages: [{ role: "system", content: sys }, { role: "user", content: user }],
       response_format: { type: "json_object" },
       temperature: 0.9,
@@ -225,7 +226,7 @@ Devolvé JSON con:
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ model: "gpt-4o-mini", messages: [{ role: "system", content: sys }, { role: "user", content: user }], response_format: { type: "json_object" }, temperature: 1 }),
+    body: JSON.stringify({ model: MODELO_IA, reasoning_effort: "none", messages: [{ role: "system", content: sys }, { role: "user", content: user }], response_format: { type: "json_object" }, temperature: 1 }),
     cache: "no-store",
   });
   if (!res.ok) throw new Error(`OpenAI ${res.status}: ${(await res.text()).slice(0, 300)}`);
@@ -392,7 +393,7 @@ async function instruccionRetoqueEnIngles(instruccion: string): Promise<string> 
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "gpt-4o-mini",
+        model: MODELO_IA, reasoning_effort: "none",
         messages: [
           { role: "system", content: "Convert the user's Spanish photo-editing request into ONE concise, literal English image-editing instruction for an AI image editor (FLUX Kontext). Output ONLY the instruction: imperative, no quotes, no explanation. Preserve the EXACT intent and nothing more: 'sacar/quitar/eliminar X' = 'remove X', 'agregar/poner X' = 'add X', 'cambiar X por Y' = 'change X to Y', 'cerrar/abrir X' = 'close/open X'. Never invent extra changes." },
           { role: "user", content: instruccion },

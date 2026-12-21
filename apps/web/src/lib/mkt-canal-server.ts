@@ -1,10 +1,12 @@
 import "server-only";
 import { PLATAFORMAS, claveFila, mergeConAnterior, sanearFilas, type FilaCanal } from "./mkt-canal-core";
+import { modeloIA, sinRazonar } from "@/lib/openai-modelo";
 
 // Mkt Canal: la IA lee un reporte de un retailer (PDF, imagen o Excel/CSV) y devuelve filas de
 // `mkt_canal_acciones`; el usuario las revisa y recién ahí se guardan (upsert por cliente·acción·mes·plataforma).
-const MODEL = process.env.OPENAI_MKT_CANAL_MODEL || "gpt-4o-mini";
+const MODEL = modeloIA(process.env.OPENAI_MKT_CANAL_MODEL);
 // PDF/imágenes (slides con capturas): gpt-4o-mini se salteaba tablas (Naldo jul-26) → modelo más potente, ~US$0,05 por PDF.
+// shortcut: sigue en gpt-4o (se apaga 14-ene-2027) hasta probar que gpt-6-luna lee PDF/imágenes (PENDIENTES D26).
 const MODEL_VISION = process.env.OPENAI_MKT_CANAL_VISION_MODEL || "gpt-4o";
 
 const PROMPT = `Sos analista de marketing de Drean (electrodomésticos, Argentina). Te paso el reporte de una acción de marketing
@@ -52,13 +54,15 @@ export async function extraerReporte(file: File, cliente?: string): Promise<{ fi
   if (!key) throw Object.assign(new Error("Falta OPENAI_API_KEY."), { status: 503 });
   const partes = await contenido(file);
   const pista = cliente ? `El retailer es ${cliente}.` : "";
+  const modelo = partes.some((p) => (p as { type?: string }).type !== "text") ? MODEL_VISION : MODEL;
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
     body: JSON.stringify({
-      model: partes.some((p) => (p as { type?: string }).type !== "text") ? MODEL_VISION : MODEL,
+      model: modelo,
+      ...sinRazonar(modelo),
       temperature: 0,
-      max_tokens: 4000,
+      max_completion_tokens: 4000,
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: PROMPT },

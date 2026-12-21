@@ -11,6 +11,7 @@ import { isDiagDash, EMPTY_INSIGHTS, type Insights, type InsItem, type InsHallaz
 import { aiQuotaGate } from "@/lib/ai-quota";
 import { exigirEdicion, puedeVerTablero } from "@/lib/usuarios-server";
 import { areaDeDash } from "@/lib/usuarios-core";
+import { modeloIA, sinRazonar } from "@/lib/openai-modelo";
 
 // ============================================================================
 // DIAGNÓSTICO IA por tablero (portado de BIP, sep-2026). Correlaciona indicadores con metas,
@@ -139,7 +140,7 @@ export async function POST(req: Request) {
   const cuota = await aiQuotaGate("insights"); // tope diario persistido (D-10)
   if (cuota) return cuota;
   const f = FOCO[dash]!;
-  const model = process.env.OPENAI_INSIGHTS_MODEL || "gpt-4o-mini";
+  const model = modeloIA(process.env.OPENAI_INSIGHTS_MODEL);
   const year = new Date().getFullYear();
   const ctx = new LoadCtx({ timeoutMs: 25_000 }); // más margen que las señales sueltas: el pack de la IA espera más fuentes
 
@@ -193,7 +194,7 @@ Hasta 5 ítems en evolucion, hallazgos, planAccion y oportunidades; hasta 4 en m
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model, temperature: 0.25, response_format: { type: "json_object" },
+        model, ...sinRazonar(model), temperature: 0.25, response_format: { type: "json_object" },
         messages: [
           { role: "system", content: system },
           { role: "user", content: `Analizá "${f.label}" y devolvé el diagnóstico en JSON.${segCtx}${packCtx}${notasCtx}${sigCtx}${prevCtx}` },

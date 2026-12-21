@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { MODELO_IA } from "@/lib/openai-modelo";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -113,11 +114,11 @@ Devolvé SOLO un JSON: {"categoria":"<una de las categorías>","pilar":"<uno de 
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: "gpt-4o-mini",
+      model: MODELO_IA, reasoning_effort: "none",
       messages: [{ role: "user", content }],
       temperature: 0.1,
       response_format: { type: "json_object" },
-      max_tokens: 200,
+      max_completion_tokens: 200,
     }),
   });
   if (!res.ok) throw new Error(`OpenAI ${res.status}: ${(await res.text()).slice(0, 120)}`);

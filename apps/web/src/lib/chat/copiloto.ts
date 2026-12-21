@@ -1,17 +1,16 @@
 import "server-only";
 import type { DashContexto } from "./contexto";
 import { hoyAR, MES } from "./util";
+import { modeloIA } from "@/lib/openai-modelo";
 
 // ============================================================================
 // Copiloto v2 (motor de BIP adaptado a Drean): tools de render + system prompt con el
 // método de cruce de datos. Las tools de datos viven en registry.ts.
 // ============================================================================
 
-export const CHAT_MODELS = ["gpt-4o-mini", "gpt-4o"] as const;
-/** Modelo por env OPENAI_CHAT_MODEL (default gpt-4o-mini por costo; se permite gpt-4o). */
+/** Modelo por env OPENAI_CHAT_MODEL (los retirados caen a gpt-6-luna, lib/openai-modelo). */
 export function chatModel(): string {
-  const m = (process.env.OPENAI_CHAT_MODEL ?? "").trim();
-  return (CHAT_MODELS as readonly string[]).includes(m) ? m : "gpt-4o-mini";
+  return modeloIA(process.env.OPENAI_CHAT_MODEL);
 }
 
 // Tools de render: la UI dibuja; el servidor no devuelve datos nuevos.

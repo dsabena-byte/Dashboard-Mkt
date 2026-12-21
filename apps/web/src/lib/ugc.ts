@@ -3,6 +3,7 @@ import { falImage, falQueueSubmit, falQueueVideoStatus, FAL_SIZES } from "@/lib/
 import { getModelo, driveImageUrl } from "@/lib/producto-catalog";
 import { UGC_VOCES } from "@/lib/ugc-opciones";
 import { diferencialesTexto } from "@/lib/diferenciales";
+import { MODELO_IA } from "@/lib/openai-modelo";
 
 // Generación de contenido UGC (persona hablando a cámara) para Drean.
 // Pipeline sobre fal.ai: guion (OpenAI) → voz (ElevenLabs en fal) → avatar
@@ -114,7 +115,7 @@ async function comprimirGuion(apiKey: string, guion: string, maxPal: number, cta
     const res = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "gpt-4o-mini", messages: [{ role: "system", content: sys }, { role: "user", content: guion }], temperature: 0.5 }),
+      body: JSON.stringify({ model: MODELO_IA, reasoning_effort: "none", messages: [{ role: "system", content: sys }, { role: "user", content: guion }], temperature: 0.5 }),
       cache: "no-store",
     });
     if (!res.ok) return guion;
@@ -155,7 +156,7 @@ export async function generarGuionUgc(params: GuionParams): Promise<string> {
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ model: "gpt-4o-mini", messages: [{ role: "system", content: sys }, { role: "user", content: user }], temperature: 1 }),
+    body: JSON.stringify({ model: MODELO_IA, reasoning_effort: "none", messages: [{ role: "system", content: sys }, { role: "user", content: user }], temperature: 1 }),
     cache: "no-store",
   });
   if (!res.ok) throw new Error(`OpenAI ${res.status}: ${(await res.text()).slice(0, 300)}`);

@@ -6,6 +6,7 @@ import {
   aiSchema, annotateSchema, explainResolution, fallbackPlan, prepare, rankDatasets, resolvePrompt, validateNlOutput,
   type AiDataset, type NlOutput,
 } from "@/lib/viz";
+import { sinRazonar } from "@/lib/openai-modelo";
 
 // ============================================================================
 // "Armame el tablero" en lenguaje natural (mode "nl" de /api/tableros/ai). Portado de BIP (sep-2026).
@@ -40,7 +41,7 @@ async function openaiJson(messages: { role: string; content: string }[], model: 
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-    body: JSON.stringify({ model, temperature: 0.1, max_tokens: MAX_TOKENS, response_format: { type: "json_object" }, messages }),
+    body: JSON.stringify({ model, ...sinRazonar(model), temperature: 0.1, max_completion_tokens: MAX_TOKENS, response_format: { type: "json_object" }, messages }),
   });
   if (!res.ok) throw Object.assign(new Error(`OpenAI ${res.status}`), { status: 502 });
   const d = await res.json();

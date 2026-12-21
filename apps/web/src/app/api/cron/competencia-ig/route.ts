@@ -6,6 +6,7 @@ import { snapshotRows, postKey, type RedSnap, type SnapInputPost } from "@/lib/p
 import { recordPostSnapshots } from "@/lib/post-snapshots";
 import { temasExistentes, temasPrompt, parseTemas, TEMAS_LOTE } from "@/lib/redes-temas";
 import { bdMetricPatch, pilarPrompt, parsePilares, PILAR_LOTE, type MetricRow } from "@/lib/bd-paridad";
+import { MODELO_IA } from "@/lib/openai-modelo";
 
 // Competencia de redes — refresco DIARIO (workflow competencia-ig.yml). Tres partes (`?part=`):
 //  · bd     : cuentas de Instagram de la competencia por Business Discovery (Graph OFICIAL, token de la
@@ -151,7 +152,7 @@ async function partTemas(maxLotes: number) {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: "gpt-4o-mini", temperature: 0.1, response_format: { type: "json_object" }, max_tokens: 2500,
+          model: MODELO_IA, reasoning_effort: "none", temperature: 0.1, response_format: { type: "json_object" }, max_completion_tokens: 2500,
           messages: [{ role: "user", content: temasPrompt(lote.map((p, j) => ({ i: j + 1, marca: p.marca, copy: p.copy ?? "" })), existentes) }],
         }),
       });
@@ -188,7 +189,7 @@ async function partPilar(maxLotes: number) {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: "gpt-4o-mini", temperature: 0, response_format: { type: "json_object" }, max_tokens: 2500,
+          model: MODELO_IA, reasoning_effort: "none", temperature: 0, response_format: { type: "json_object" }, max_completion_tokens: 2500,
           messages: [{ role: "user", content: pilarPrompt(lote.map((p, j) => ({ i: j + 1, marca: p.marca, copy: p.copy ?? "" }))) }],
         }),
       });

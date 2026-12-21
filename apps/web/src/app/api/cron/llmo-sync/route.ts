@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { CATEGORIAS, marcasDeCategoria } from "@/lib/competitive-config";
 import { llmoPromptSet, pickPromptsForRun, weekIndex, aggregateLlmo, LLMO_WINDOW_DAYS, LLMO_CALLS_MAX } from "@/lib/llmo-stats";
 import { extraerCitas, textoRespuesta } from "@/lib/llmo-fuentes";
+import { modeloIA, sinRazonarResp } from "@/lib/openai-modelo";
 
 // LLMO (LLM Optimization / GEO) — visibilidad de marca en respuestas de IA, con DISEÑO ESTADÍSTICO
 // (portado de BIP, sep-2026; lib/llmo-stats.ts):
@@ -21,7 +22,7 @@ import { extraerCitas, textoRespuesta } from "@/lib/llmo-fuentes";
 // → 12 × 3 categorías × ~4,3 corridas/mes ≈ US$4,6/mes.
 
 export const maxDuration = 300;
-const MODEL = process.env.OPENAI_LLMO_MODEL?.trim() || "gpt-4.1-mini";
+const MODEL = modeloIA(process.env.OPENAI_LLMO_MODEL);
 const CONC = 4;
 
 function env(key: string): string {
@@ -44,6 +45,7 @@ async function sb(path: string, init?: RequestInit): Promise<Response> {
 function llmoRequestBody(prompt: string) {
   return {
     model: MODEL,
+    ...sinRazonarResp(MODEL),
     input: prompt,
     max_output_tokens: 800,
     // Búsqueda web obligatoria y geolocalizada en Argentina (no resultados globales).

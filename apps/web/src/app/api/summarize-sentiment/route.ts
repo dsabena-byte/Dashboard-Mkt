@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { aiQuotaGate } from "@/lib/ai-quota";
+import { MODELO_IA } from "@/lib/openai-modelo";
 
 function env(key: string): string {
   const v = process.env[key];
@@ -81,9 +82,9 @@ NO menciones posts individuales. Hablá de tendencias generales. Formato: texto 
       method: "POST",
       headers: { Authorization: `Bearer ${openaiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "gpt-4o-mini",
+        model: MODELO_IA, reasoning_effort: "none",
         messages: [{ role: "user", content: prompt }],
-        max_tokens: 200,
+        max_completion_tokens: 200,
         temperature: 0.3,
       }),
     });

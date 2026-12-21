@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { MODELO_IA } from "@/lib/openai-modelo";
 
 function env(key: string): string {
   const v = process.env[key];
@@ -106,9 +107,9 @@ Respuesta: UNA sola oración de máximo 120 caracteres. Formato: "Pos: [tema]. N
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: "gpt-4o-mini",
+      model: MODELO_IA, reasoning_effort: "none",
       messages: [{ role: "user", content: prompt }],
-      max_tokens: 80,
+      max_completion_tokens: 80,
       temperature: 0.3,
     }),
   });

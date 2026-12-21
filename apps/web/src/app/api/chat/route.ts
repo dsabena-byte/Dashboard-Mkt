@@ -10,6 +10,7 @@ import { validateArgs, errorDeArgs, toOpenAiStrict, type JsonSchema } from "@/li
 import { elegirVerificadas, bloqueVerificadas } from "@/lib/chat/verified";
 import { verificadasActivas } from "@/lib/chat/feedback-server";
 import { aiQuotaGate } from "@/lib/ai-quota";
+import { sinRazonar } from "@/lib/openai-modelo";
 
 // ============================================================================
 // Motor del copiloto "Preguntale a tus datos" (v2, portado de BIP). Loop de
@@ -98,7 +99,7 @@ export async function POST(req: Request) {
           const res = await fetch("https://api.openai.com/v1/chat/completions", {
             method: "POST",
             headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-            body: JSON.stringify({ model, temperature: 0.2, messages, tools: openaiTools, parallel_tool_calls: true, ...(last ? { tool_choice: "none" } : {}) }),
+            body: JSON.stringify({ model, ...sinRazonar(model), temperature: 0.2, messages, tools: openaiTools, parallel_tool_calls: true, ...(last ? { tool_choice: "none" } : {}) }),
             cache: "no-store",
           });
           const json = await res.json().catch(() => null);
