@@ -1,10 +1,11 @@
 import "server-only";
+import { META_GRAPH } from "@/lib/meta-version";
 
 // Publicación en IG/FB vía Graph API (Fase 2 del calendario). Usa el token de
 // system user (META_SYSTEM_USER_TOKEN) para obtener el Page token y publicar.
 // Requiere los scopes pages_manage_posts + instagram_content_publish.
 
-const GRAPH = "https://graph.facebook.com/v22.0";
+const GRAPH = META_GRAPH;
 export const PAGE_ID = "257587170945975";   // Página FB Drean
 export const IG_ID = "17841404990509161";   // IG @dreanargentina
 

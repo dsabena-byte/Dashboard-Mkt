@@ -3,6 +3,7 @@ import { postKey } from "@/lib/post-snapshots-core";
 import { guardarComentarios, type ComentarioRow } from "@/lib/social-comments";
 import { analyze } from "@/lib/competencia-scraper";
 import type { TaggedPost } from "@/lib/competencia-scraper-core";
+import { META_GRAPH } from "@/lib/meta-version";
 
 // Comentarios de los posts PROPIOS de Instagram (dreanargentina) por la API de Meta (gratis, con el token de la
 // Página) → social_post_comments + sentimiento de social_posts con el mismo prompt del scraper (gpt-4o-mini).
@@ -14,7 +15,7 @@ import type { TaggedPost } from "@/lib/competencia-scraper-core";
 export const maxDuration = 300;
 export const dynamic = "force-dynamic";
 
-const GRAPH = "https://graph.facebook.com/v22.0";
+const GRAPH = META_GRAPH;
 const MARCA = "dreanargentina";
 const DAY = 86_400_000;
 

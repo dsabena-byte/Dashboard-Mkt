@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { mirrorMetaImage } from "@/lib/meta-image-mirror";
 import { parseIsFromAds, PAID_SPLIT_DAYS, type ViewsSplit } from "@/lib/fb-paid";
+import { META_GRAPH } from "@/lib/meta-version";
 
 export const maxDuration = 300;
 
 const PAGE_ID = "257587170945975";
-const GRAPH_API = "https://graph.facebook.com/v22.0";
+const GRAPH_API = META_GRAPH;
 
 function env(key: string): string {
   const v = process.env[key];
@@ -236,7 +237,7 @@ export async function GET(request: Request) {
     }
     results.page_metric_probe = pageMetricDiag;
 
-    // Última variable: la VERSIÓN de la API. Usamos v22.0 (vieja); el reemplazo
+    // Última variable: la VERSIÓN de la API. Usamos META_GRAPH (lib/meta-version); el reemplazo
     // 'views' puede existir solo en versiones nuevas. Probamos views (y un control
     // que ya anda) en v23/v25 para saber si conviene subir de versión.
     const versionProbe: Record<string, unknown> = {};
@@ -363,7 +364,7 @@ export async function GET(request: Request) {
     // el 2026-06-15 y reemplaza 'impressions' por 'views'. NO asumimos cuál anda: se
     // prueba cada uno contra un post real y se reporta status + valor de muestra / error.
     const postMetricTests = [
-      // Nombres UNIFICADOS (los que usa Instagram y sí funcionan en v22): Meta unificó
+      // Nombres UNIFICADOS (los que usa Instagram): Meta unificó
       // métricas cross-platform; probamos si los posts de FB ya los adoptaron.
       "reach",
       "impressions",

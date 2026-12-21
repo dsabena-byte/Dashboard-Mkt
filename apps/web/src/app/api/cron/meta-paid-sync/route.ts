@@ -3,6 +3,7 @@ import { mirrorMetaImage } from "@/lib/meta-image-mirror";
 import { esLanzamientoLavado } from "@/lib/pauta-categoria";
 import { guardarEdad } from "@/lib/pauta-edad-server";
 import { cruzarMeta } from "@/lib/pauta-edad";
+import { META_GRAPH } from "@/lib/meta-version";
 
 // El mirroring (descarga de Meta + subida al bucket) + los insights de muchos
 // ads pueden pasar de 60s en meses con más pauta (junio daba 504
@@ -15,7 +16,7 @@ export const maxDuration = 300;
 // forzar una cuenta. Si no se pasa, autodescubre la cuenta cuyo nombre matchee
 // /drean/i (case-insensitive) entre las cuentas accesibles por el token.
 
-const GRAPH_API = "https://graph.facebook.com/v22.0";
+const GRAPH_API = META_GRAPH;
 
 const MES_NAME_ES = [
   "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",

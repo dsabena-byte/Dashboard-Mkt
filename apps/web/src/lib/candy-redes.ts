@@ -1,12 +1,13 @@
 import "server-only";
 import type { IgOrganicSummary, IgPostRow, IgMonthlyDatum } from "@/lib/meta-ig-queries";
 import type { FbOrganicSummary, FbPostRow, FbMonthlyDatum, FbKpiTotals } from "@/lib/meta-fb-queries";
+import { META_GRAPH } from "@/lib/meta-version";
 
 // Redes orgánicas de Candy (AR / PY) leídas EN VIVO de Graph con el mismo token del sync de Drean.
 // No se guardan en meta_posts: esa tabla la leen ~10 lectores de Drean sin filtrar por cuenta.
 // shortcut: lectura en cada visita (1 llamada por post); si Candy pasa a tener metas/historia, pasar a cron + tabla propia.
 
-const GRAPH = "https://graph.facebook.com/v22.0";
+const GRAPH = META_GRAPH;
 const MES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
 const MAX_POSTS = 150;
 

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { META_GRAPH } from "@/lib/meta-version";
 
 // Trae los comentarios de las piezas UGC vía Graph API (no solo el post público que
 // ve Apify). Para cada pieza: saca del ad el effective_instagram_media_id (IG) y/o
@@ -8,7 +9,7 @@ import { NextResponse } from "next/server";
 
 export const maxDuration = 60;
 
-const GRAPH_API = "https://graph.facebook.com/v22.0";
+const GRAPH_API = META_GRAPH;
 
 function env(key: string): string {
   const v = process.env[key];

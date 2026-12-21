@@ -1,12 +1,13 @@
 import "server-only";
 import { bdFieldsParam, parseBd, usagePct, classifyBdError, bdPlan, normHandle, validHandle, BD_USAGE_STOP_PCT, type BdErrorKind, type BdPost } from "@/lib/ig-discovery-core";
+import { META_GRAPH } from "@/lib/meta-version";
 
 // Cliente de Business Discovery (Graph API oficial) para la competencia de Instagram. Usa el token de
 // la Página de Drean (META_SYSTEM_USER_TOKEN → page token, el mismo del ig-sync). Secuencial por marca,
 // con corte por uso de rate limit (headers de Meta) y sin reintentos agresivos: si Meta limita, la
 // corrida para y lo que falta queda con el dato del scraper (n8n + Apify). Nunca tira.
 
-const GRAPH = "https://graph.facebook.com/v22.0";
+const GRAPH = META_GRAPH;
 
 /** Cuenta propia de IG con la que se consulta (Business Discovery corre "desde" la cuenta propia). */
 export interface BdAsset { igId: string; pageToken: string }

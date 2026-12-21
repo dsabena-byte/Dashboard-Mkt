@@ -3,11 +3,12 @@ import { mirrorMetaImage } from "@/lib/meta-image-mirror";
 import { parseNavigation, mergeStoryMax, type StoryMetricRow, type StoryNav } from "@/lib/ig-stories";
 import { snapshotRows, type SnapInputPost } from "@/lib/post-snapshots-core";
 import { recordPostSnapshots } from "@/lib/post-snapshots";
+import { META_GRAPH } from "@/lib/meta-version";
 
 export const maxDuration = 300;
 
 const PAGE_ID = "257587170945975";
-const GRAPH_API = "https://graph.facebook.com/v22.0";
+const GRAPH_API = META_GRAPH;
 
 function env(key: string): string {
   const v = process.env[key];
@@ -175,7 +176,7 @@ export async function GET(request: Request) {
 
     results.media_count = mediaData.length;
 
-    // 5. Fetch insights per media (v22.0 supported metrics)
+    // 5. Fetch insights per media (métricas vigentes en la versión de META_GRAPH)
     const MEDIA_INSIGHT_METRICS_DEFAULT = "reach,saved,shares,total_interactions";
     const MEDIA_INSIGHT_METRICS_REEL = "reach,saved,shares,total_interactions,views";
 
@@ -220,7 +221,7 @@ export async function GET(request: Request) {
         }
       }
 
-      // Nota: el breakdown=follow_type NO está soportado a nivel media en v22
+      // Nota: el breakdown=follow_type NO está soportado a nivel media
       // (error #100 "Incompatible breakdowns"). Lo dejamos null y resolvemos
       // el split FOLLOWER/NON_FOLLOWER a nivel account en la query de /redes.
 
@@ -269,7 +270,7 @@ export async function GET(request: Request) {
       const storiesData = (storiesRaw.body as { data?: IgMedia[] }).data ?? [];
       storyCount = storiesData.length;
       const storyRows: Array<StoryMetricRow & Record<string, unknown>> = [];
-      // Métricas válidas para IG Stories en v22.0.
+      // Métricas válidas para IG Stories.
       const STORY_INSIGHT_METRICS = "reach,views,replies,total_interactions,profile_visits";
       for (const s of storiesData) {
         let reach = 0;
