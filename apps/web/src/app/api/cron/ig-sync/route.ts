@@ -401,9 +401,11 @@ export async function GET(request: Request) {
 
     results.demographics = demoDiag;
     results.demo_rows = demoRows.length;
+    // Meta a veces repite una categoría en la misma respuesta → un upsert con la misma clave dos veces da error 21000.
+    const demoUnicas = [...new Map(demoRows.map((r) => [`${r.dimension}|${r.category}`, r])).values()];
     results.demo_upsert = await supabaseUpsert(
       "meta_fb_audience_demographics",
-      demoRows,
+      demoUnicas,
       "fecha,page_id,audience_type,dimension,category",
     );
 
