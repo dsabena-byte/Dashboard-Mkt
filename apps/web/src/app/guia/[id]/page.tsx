@@ -1,16 +1,20 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  getModulo, modulosByIds, dashLinks, ETAPA_LABEL, ETAPA_NUM, NIVEL_LABEL, FUNNEL_LABEL, PLATAFORMA_LABEL,
+  dashLinks, ETAPA_LABEL, ETAPA_NUM, NIVEL_LABEL, FUNNEL_LABEL, PLATAFORMA_LABEL,
 } from "@/lib/guia";
 import { KPI_KNOW } from "@/lib/knowledge";
 import { LearnButton } from "@/components/knowledge/learn-button";
+import { getModulosVivos, getEdiciones } from "@/lib/guia-server";
+import { puedeEditarActual } from "@/lib/usuarios-server";
+import { EditarModulo } from "../_components/editar-modulo";
 import { MdLite, MdInline } from "../_components/md-lite";
 
 // Detalle de un módulo del Proceso Estratégico: secciones, paso a paso, checklist, referencias y el
 // bloque "En la plataforma" con los tableros de Drean donde se aplica.
-export function generateMetadata({ params }: { params: { id: string } }) {
-  const m = getModulo(params.id);
+export const dynamic = "force-dynamic";
+export async function generateMetadata({ params }: { params: { id: string } }) {
+  const m = (await getModulosVivos()).find((x) => x.id === params.id);
   return { title: m ? `${m.titulo} · Proceso Estratégico` : "Proceso Estratégico" };
 }
 
@@ -26,10 +30,12 @@ const K = "mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-40
 const CHIP = "rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-500 hover:text-slate-800";
 const BOX = "mb-5 rounded-2xl border bg-card px-5 py-4";
 
-export default function ModuloPage({ params }: { params: { id: string } }) {
-  const m = getModulo(params.id);
+export default async function ModuloPage({ params }: { params: { id: string } }) {
+  const [todos, ediciones, editable] = await Promise.all([getModulosVivos(), getEdiciones(), puedeEditarActual("marketing")]);
+  const m = todos.find((x) => x.id === params.id);
   if (!m) notFound();
-  const relacionados = modulosByIds(m.relacionados);
+  const relacionados = (m.relacionados ?? []).map((id) => todos.find((x) => x.id === id)).filter((x): x is NonNullable<typeof x> => !!x);
+  const edicion = ediciones.get(m.id);
   const dashes = dashLinks(m.dashSlugs);
   const kpis = m.kpiKeys.filter((k) => KPI_KNOW[k]);
 
@@ -61,6 +67,13 @@ export default function ModuloPage({ params }: { params: { id: string } }) {
       </div>
       <h2 className="max-w-[820px] text-2xl font-semibold tracking-tight text-slate-900">{m.titulo}</h2>
       <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-slate-500">{m.resumen}</p>
+      {editable && (
+        <EditarModulo
+          id={m.id}
+          inicial={{ titulo: m.titulo, resumen: m.resumen, secciones: m.secciones, enBip: m.enBip, pasos: m.pasos, checklist: m.checklist }}
+          editado={edicion ? { at: edicion.updated_at, by: edicion.updated_by } : null}
+        />
+      )}
 
       <div className="mt-6 grid items-start gap-7 xl:grid-cols-[minmax(0,1fr)_320px]">
         <article className="min-w-0 max-w-[780px]">

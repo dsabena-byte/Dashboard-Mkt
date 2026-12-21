@@ -1,5 +1,6 @@
 import "server-only";
-import { MODULOS, textoBusqueda, getModulo } from "@/lib/guia";
+import { textoBusqueda } from "@/lib/guia";
+import { getModulosVivos } from "@/lib/guia-server";
 import { KPI_KNOW } from "@/lib/knowledge";
 import type { ChatTool } from "./types";
 
@@ -23,8 +24,9 @@ export const guiaTools: ChatTool[] = [
       },
     },
     run: async (args) => {
+      const MODULOS = await getModulosVivos();
       if (typeof args.id === "string" && args.id) {
-        const m = getModulo(args.id);
+        const m = MODULOS.find((x) => x.id === args.id);
         if (!m) return { disponible: false, motivo: "Módulo inexistente" };
         return {
           id: m.id,

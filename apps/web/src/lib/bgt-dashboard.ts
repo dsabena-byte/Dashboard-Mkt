@@ -1,6 +1,6 @@
 // Helpers del dash "Inversión de Marketing" (/funnel): clasificación de cuentas,
 // lógica de cuatrimestres (comparación fija Real vs BGT vigente) y agregaciones.
-// Portado del HTML estático bgt-mkt para reconstruirlo nativo en React.
+// Portado del HTML estático bgt-mkt (ya borrado) para reconstruirlo nativo en React.
 
 // OJO: este módulo lo importan un client component (inversion-comparador) Y el
 // server (funnel/page). NO importar nada runtime de módulos `server-only`

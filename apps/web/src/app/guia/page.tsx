@@ -1,20 +1,22 @@
 import Link from "next/link";
 import {
-  MODULOS, textoBusqueda, ETAPAS, NIVELES, FUNNELS, PLATAFORMAS,
+  textoBusqueda, ETAPAS, NIVELES, FUNNELS, PLATAFORMAS,
   type Etapa, type Nivel, type Funnel, type Plataforma,
 } from "@/lib/guia";
+import { getModulosVivos } from "@/lib/guia-server";
 import { GuiaExplorer, type GuiaCard, type GuiaFiltros } from "./_components/guia-explorer";
 
 // Proceso Estratégico (portado de BIP, sep-2026) — el método que ordena la plataforma. Contenido
 // estático (lib/guia, sin DB); los filtros iniciales vienen por query (?etapa=aprender&…)
 // para poder linkear desde los tableros.
+export const dynamic = "force-dynamic";
 export const metadata = { title: "Proceso Estratégico" };
 
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const pick = <T extends string>(v: string | undefined, allowed: readonly T[]): T | undefined =>
   v && (allowed as readonly string[]).includes(v) ? (v as T) : undefined;
 
-export default function Guia({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
+export default async function Guia({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
   const one = (k: string) => {
     const v = searchParams?.[k];
     return Array.isArray(v) ? v[0] : v;
@@ -26,7 +28,7 @@ export default function Guia({ searchParams }: { searchParams: Record<string, st
     plataforma: pick<Plataforma>(one("plataforma"), PLATAFORMAS),
     q: one("q")?.slice(0, 80),
   };
-  const cards: GuiaCard[] = MODULOS.map((m) => ({
+  const cards: GuiaCard[] = (await getModulosVivos()).map((m) => ({
     id: m.id,
     titulo: m.titulo,
     resumen: m.resumen,

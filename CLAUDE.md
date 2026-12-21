@@ -739,6 +739,7 @@ reporte_existencia/cb_homologos).
   catálogo, reputación, ROAS/ACOS → panel de vendedor ML / Mercado Ads. Enlazado en "Cómo leer" de `/performance` (+
   práctica Mercado Ads) y `/mercado`, palancas de `roas`/`indice_precio`/`share_unidades`, relacionados de
   `plan-de-medios`/`trade-marketing`. guia-integridad valida fuentes oficiales y que no se cuele "Góndola"/"Lo más buscado".
+- **Editable sin deploy (21-dic-2026, D12):** quien edita Marketing toca «✎ Editar texto» en `/guia/<id>` (título, resumen, secciones, checklist, «En la plataforma»; la clasificación sigue en el código) → tabla `guia_modulos` (migración 0160, APLICADA) → `getModulosVivos` (`lib/guia-server.ts`) la aplica en /guia, /guia/[id] y `get_guia`; «Volver al texto original» borra la fila. Puro `lib/guia/edicion.ts` (test `scripts/guia-edicion.test.ts`). El 🎓 de KPIs (`lib/knowledge.ts`) sigue en el código.
 - Test: `cd apps/web && npx tsx scripts/guia-integridad.test.ts` (ids, títulos espejo, KPIs, rutas, términos
   BIP-only). Pendiente (igual que BIP): pasar el contenido a tabla para editar sin deploy.
 
