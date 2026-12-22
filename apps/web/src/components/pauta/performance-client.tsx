@@ -1,4 +1,5 @@
 "use client";
+import { perdidaEtapa } from "@/lib/embudo-perdida";
 import { DashDiagnostico } from "@/components/diagnostico/dash-diagnostico";
 import Link from "next/link";
 
@@ -1439,17 +1440,24 @@ export function PerformanceClient({ data: rawData, metaPaid = [], dv360 = [], dv
           <SectionTitle>Embudo de conversión del período</SectionTitle>
           <div className="rounded-xl border bg-card p-6">
             <div className="flex flex-col items-center gap-1.5">
-              {funnelStages.map((s) => (
-                <div key={s.label} className="flex items-center justify-between rounded-lg px-6 py-3.5 text-white" style={{ width: `${s.w}%`, backgroundColor: s.bg }}>
-                  <span className="text-[11px] font-medium uppercase tracking-wide opacity-90">{s.label}{s.real && <span className="ml-1.5 rounded bg-white/20 px-1 py-0.5 text-[8px]">EFECTIVO</span>}</span>
-                  <span className="text-xl font-bold">{fmtNum(s.value)}</span>
-                </div>
-              ))}
+              {funnelStages.map((s, i) => {
+                const p = perdidaEtapa(funnelStages.map((f) => f.value), i);
+                return (
+                  <div key={s.label} className="flex items-center justify-between rounded-lg px-6 py-3.5 text-white" style={{ width: `${s.w}%`, backgroundColor: s.bg }}>
+                    <span className="text-[11px] font-medium uppercase tracking-wide opacity-90">{s.label}{s.real && <span className="ml-1.5 rounded bg-white/20 px-1 py-0.5 text-[8px]">EFECTIVO</span>}</span>
+                    <span className="flex items-center gap-3">
+                      {p && <span title={`Se pierde el ${(p.pct * 100).toFixed(1)}% respecto de ${funnelStages[p.ref]!.label.toLowerCase()}`} className="whitespace-nowrap rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium tabular-nums">▼ {(p.pct * 100).toLocaleString("es-AR", { maximumFractionDigits: 1 })}%</span>}
+                      <span className="text-xl font-bold">{fmtNum(s.value)}</span>
+                    </span>
+                  </div>
+                );
+              })}
             </div>
             <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground">
               Los <strong>Video Views (general)</strong> cuentan reproducciones superficiales; el hito{" "}
               <span className="font-semibold text-green-700">Views completos reales (100%)</span> es el que el consumidor realmente vio
-              hasta el final (cuartil 100% de DV360 + Meta). La caída entre ambos es video que se pagó pero no se vio.
+              hasta el final (cuartil 100% de DV360 + Meta). La caída entre ambos es video que se pagó pero no se vio.{" "}
+              <strong>▼ %</strong> = lo que se pierde respecto de la etapa anterior (las reproducciones se comparan con las impresiones, porque son vistas y no personas).
             </p>
           </div>
 
