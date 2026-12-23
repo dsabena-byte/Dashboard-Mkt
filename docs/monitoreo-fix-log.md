@@ -476,3 +476,7 @@ causa raíz · qué se hizo.
 - **SEO · Interés por provincia:** ya no figura. Las corridas programadas del 20-dic de `trends-sync.yml` arrancaron 12:34 y 12:49 UTC (50625787982, 50627334569, ambas `success`).
 - **CB Sell In (ventas FC + BO):** 144 h sin carga (esperado 24 h, crítico). Carga manual (Excel «FC + BO 2026 - Hanna» → Office Script/macro) → pendiente humano, comentado en el Issue.
 - Sin workflows fallados en el análisis de esta vuelta.
+
+## 2026-12-23 (UTC) — Issue #1159 (watchdog relanzado 12:04, run 51327765640; el comentario anterior tenía 6 h)
+- **CB Sell In (ventas FC + BO):** 48 h sin carga (esperado 24 h, atrasado). Carga manual (Excel «FC + BO 2026 - Hanna» → Office Script/macro) → pendiente humano, comentado en el Issue.
+- Sin workflows fallados en el análisis de esta vuelta (último run fallado: 15-dic).
