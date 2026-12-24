@@ -480,3 +480,7 @@ causa raíz · qué se hizo.
 ## 2026-12-23 (UTC) — Issue #1159 (watchdog relanzado 12:04, run 51327765640; el comentario anterior tenía 6 h)
 - **CB Sell In (ventas FC + BO):** 48 h sin carga (esperado 24 h, atrasado). Carga manual (Excel «FC + BO 2026 - Hanna» → Office Script/macro) → pendiente humano, comentado en el Issue.
 - Sin workflows fallados en el análisis de esta vuelta (último run fallado: 15-dic).
+
+## 2026-12-24 (UTC) — Issue #1159 (watchdog relanzado 12:04, run 51581236948; el comentario anterior tenía 6 h)
+- **CB Sell In (ventas FC + BO):** 72 h sin carga (esperado 24 h, atrasado; última carga ≈ 21-dic 12 UTC). Carga manual (Excel «FC + BO 2026 - Hanna» → Office Script/macro) → pendiente humano, comentado en el Issue.
+- Sin workflows fallados en el análisis de esta vuelta (último run fallado: 15-dic).
